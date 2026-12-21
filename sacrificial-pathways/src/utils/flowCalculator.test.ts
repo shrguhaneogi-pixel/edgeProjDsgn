@@ -3,7 +3,8 @@ import {
   calculateManningVelocity,
   calculateSacrificialWeirFlow,
   calculateSectorRisk,
-  recalculateHydraulicTelemetry
+  recalculateHydraulicTelemetry,
+  totalExposureUsd
 } from './flowCalculator';
 
 export interface TestResult {
@@ -56,13 +57,13 @@ export function runFlowCalculatorUnitTests(): TestResult[] {
   // Test 3: Sacrificial Weir Flow Gate Open
   try {
     const qOpen = calculateSacrificialWeirFlow('OPEN', 1600);
-    const passed = qOpen > 300 && qOpen <= 1600 * 0.45;
+    const passed = qOpen === 95.4;
     results.push({
       name: 'Sacrificial Weir Flow (Gate OPEN)',
       passed,
       message: passed
-        ? `Diverted flow evaluated to ${qOpen} m³/s (capped <= 45%)`
-        : `Invalid diverted flow: ${qOpen} m³/s`
+        ? `Diverted flow evaluated to ${qOpen} m³/s`
+        : `Expected 95.4 m³/s, got ${qOpen} m³/s`
     });
   } catch (err: unknown) {
     results.push({
@@ -99,27 +100,42 @@ export function runFlowCalculatorUnitTests(): TestResult[] {
     });
   }
 
-  // Test 5: Downstream Depth Reduction Delta
-  try {
-    const stateClosed = recalculateHydraulicTelemetry(1600, 'CLOSED', 0, INITIAL_SECTOR_ASSETS);
-    const stateOpen = recalculateHydraulicTelemetry(1600, 'OPEN', 0, INITIAL_SECTOR_ASSETS);
-
-    const depthReduction = stateClosed.telemetry.downstreamDepthMeters - stateOpen.telemetry.downstreamDepthMeters;
-    const passed = depthReduction > 0.5 && stateOpen.telemetry.depthReductionMeters > 0;
-
-    results.push({
-      name: 'Downstream Inundation Depth Reduction Delta',
-      passed,
-      message: passed
-        ? `Opening gate reduces downstream inundation depth by ${depthReduction.toFixed(2)} meters`
-        : `Invalid depth reduction: ${depthReduction}`
-    });
-  } catch (err: unknown) {
-    results.push({
-      name: 'Downstream Inundation Depth Reduction Delta',
-      passed: false,
-      message: err instanceof Error ? err.message : String(err)
-    });
+  // Fixed zero-offset regression cases, independent of generated scenario descriptions.
+  const cases = [
+    { q: 800, diverted: 0, drop: 0, closedDepth: 1.50, openDepth: 1.50, closedUsd: 0, openUsd: 0 },
+    { q: 1600, diverted: 95.4, drop: 0.25, closedDepth: 3.50, openDepth: 3.25, closedUsd: 227_900_000, openUsd: 184_850_000 },
+    { q: 2400, diverted: 269.8, drop: 0.71, closedDepth: 5.50, openDepth: 4.79, closedUsd: 350_000_000, openUsd: 360_800_000 }
+  ];
+  for (const expected of cases) {
+    const { q } = expected;
+    const name = `Gate comparison at ${q} m³/s`;
+    try {
+      const closed = recalculateHydraulicTelemetry(q, 'CLOSED', 0, INITIAL_SECTOR_ASSETS);
+      const open = recalculateHydraulicTelemetry(q, 'OPEN', 0, INITIAL_SECTOR_ASSETS);
+      const closedUsd = totalExposureUsd(closed.sectorRisks);
+      const openUsd = totalExposureUsd(open.sectorRisks);
+      const closedDepth = closed.telemetry.downstreamDepthMeters;
+      const openDepth = open.telemetry.downstreamDepthMeters;
+      const { divertedFlowM3PerSec, depthReductionMeters } = open.telemetry;
+      results.push({
+        name,
+        passed: closed.telemetry.divertedFlowM3PerSec === 0 &&
+          divertedFlowM3PerSec === expected.diverted && depthReductionMeters === expected.drop &&
+          closedDepth === expected.closedDepth && openDepth === expected.openDepth &&
+          closedUsd === expected.closedUsd && openUsd === expected.openUsd,
+        message: `Diverted ${divertedFlowM3PerSec} m³/s; depth ${closedDepth} → ${openDepth} m ` +
+          `(drop ${depthReductionMeters} m); exposure $${closedUsd} → $${openUsd}`
+      });
+      const flows = [closed.telemetry, open.telemetry];
+      results.push({
+        name: `Flow conservation at ${q} m³/s`,
+        passed: flows.every(t => t.downstreamFlowM3PerSec + t.divertedFlowM3PerSec === q &&
+          t.divertedFlowM3PerSec <= q * 0.45),
+        message: flows.map(t => `${t.downstreamFlowM3PerSec} + ${t.divertedFlowM3PerSec}`).join(' → ') + ' m³/s'
+      });
+    } catch (err: unknown) {
+      results.push({ name, passed: false, message: err instanceof Error ? err.message : String(err) });
+    }
   }
 
   return results;

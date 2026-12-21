@@ -1,13 +1,13 @@
 # Sacrificial Pathways — Design Notes & Specification
 
 ## 1. Product Promise
-Make the consequences of every proposed urban floodwater route and sacrificial bypass channel visible before an emergency manager or civic engineer authorizes a diversion.
+Compare the effects of a bypass gate across four sectors. Results are illustrative and not hydraulically validated. They are not operational guidance.
 
 ## 2. Core User Journey
-1. **Intake & Baseline Assessment (0-15s):** Operator views the basin terrain contour map during peak surge ($1500\text{ m}^3/\text{s}$). Observe baseline inundation threatening the high-value Downtown Commercial Core.
+1. **Intake & Baseline Assessment (0-15s):** Select Scenario A at 1,600 m³/s with zero offset to view the closed-gate baseline.
 2. **Scenario Comparison (15-45s):** Operator toggles between Scenario A (Baseline Natural Channel Overflow) and Scenario B (Sacrificial Bypass Channel Activated).
 3. **Interactive Control & Gate Manipulation (45-90s):** Operator adjusts water discharge rate ($1000 - 2500\text{ m}^3/\text{s}$) and manually toggles the Sacrificial Diversion Gate (`#FF3D00`).
-4. **Consequence Analysis (90-120s):** Telemetry cards update in real time showing diverted flow volume, downstream inundation reduction ($-1.4\text{ m}$), and sectoral asset exposure diff (Commercial: $-82\%$, Agricultural Bypass Channel: $+35\%$).
+4. **Consequence Analysis (90-120s):** Compare diverted flow rate, main channel depth and total modeled exposure with the gate closed and open at the same discharge and offset. Exposure can rise, fall or stay unchanged.
 5. **Accessible Audit & Export (120s+):** Operator switches to the tabular fallback (`AccessibleElevationTable`) or runs automated system validation unit tests.
 
 ## 3. Screen Inventory
@@ -50,9 +50,9 @@ Cinematic terrain-analysis table: charcoal/navy controls (`#0D1117`, `#161B22`),
   Where $n = 0.035$ (paved channel), $S_0 = |\nabla Z|$ (elevation gradient).
 - **Sacrificial Channel Weir Diversion Flow $Q_{sacrificial}$:**
   $$Q_{sacrificial} = C_d \cdot b \cdot \max(0, h_{river} - h_{gate})^{3/2}$$
-  Where $C_d = 1.84$, $b = 15\text{ m}$.
+  The demo uses $C_d = 1.84$, $b = 15\text{ m}$ and estimated head `max(0, (Q − 800) / 350)`. Diversion `Qd` is capped at 45% of inflow. The channel depth reduction is `Qd / 380` before the depth floor, and basin water level is `7.0 + Qd / 250` m.
 - **Sector Net Inundation Risk Score:**
-  $$\text{Risk}_s = \min(100, \text{Depth}_s \times 25 \times \text{AssetWeight}_s)$$
+  Sector depth is water level above ground, floored at zero. Risk is `round(100 × min(1, depth / (threshold + 1)))` with lengths in metres. Exposure is asset value times this percentage, not measured damage.
 
 ## 6. Unverified Assumptions & Risk Mitigation
 - *Assumption:* High-resolution elevation raster GIS data requires Mapbox/Cesium GL keys.

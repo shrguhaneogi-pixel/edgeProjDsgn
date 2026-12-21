@@ -1,20 +1,22 @@
 import React from 'react';
-import { SectorRiskCalculation } from '../types';
+import { INITIAL_SECTOR_ASSETS } from '../data/demoTerrainScenarios';
+import { AppState } from '../types/stateModel';
+import { recalculateHydraulicTelemetry, totalExposureUsd } from '../utils/flowCalculator';
 
 interface Props {
-  sectorRisks: SectorRiskCalculation[];
-  gateStatus: 'OPEN' | 'CLOSED';
-  selectedSectorId: string | null;
+  state: Pick<AppState, 'sectorRisks' | 'telemetry' | 'gateStatus' | 'waterLevelOffsetMeters' | 'selectedSectorId'>;
   onSelectSector: (id: string) => void;
 }
 
-export const ConsequenceAnalyzer: React.FC<Props> = ({
-  sectorRisks,
-  gateStatus,
-  selectedSectorId,
-  onSelectSector
-}) => {
-  const totalExposedValueUsd = sectorRisks.reduce((sum, s) => sum + s.exposedAssetValueUsd, 0);
+export const ConsequenceAnalyzer: React.FC<Props> = ({ state, onSelectSector }) => {
+  const { sectorRisks, telemetry, gateStatus, waterLevelOffsetMeters, selectedSectorId } = state;
+  const alternate = recalculateHydraulicTelemetry(
+    telemetry.dischargeM3PerSec, gateStatus === 'OPEN' ? 'CLOSED' : 'OPEN',
+    waterLevelOffsetMeters, INITIAL_SECTOR_ASSETS
+  );
+  const [closed, open] = gateStatus === 'OPEN' ? [alternate, state] : [state, alternate];
+  const depthDrop = closed.telemetry.downstreamDepthMeters - open.telemetry.downstreamDepthMeters;
+  const exposureChange = totalExposureUsd(open.sectorRisks) - totalExposureUsd(closed.sectorRisks);
 
   return (
     <div style={{ background: '#161B22', borderRadius: '8px', border: '1px solid #30363D', padding: '1.25rem' }}>
@@ -25,7 +27,7 @@ export const ConsequenceAnalyzer: React.FC<Props> = ({
         <div style={{ fontSize: '0.825rem', color: '#8B949E' }}>
           Total Asset Risk Exposure:{' '}
           <strong style={{ color: '#FF2A6D', fontFamily: 'monospace', fontSize: '0.95rem' }}>
-            ${(totalExposedValueUsd / 1_000_000).toFixed(1)}M USD
+            ${(totalExposureUsd(sectorRisks) / 1_000_000).toFixed(2)}M USD
           </strong>
         </div>
       </div>
@@ -78,7 +80,7 @@ export const ConsequenceAnalyzer: React.FC<Props> = ({
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: '#8B949E' }}>
                 <span>Exposed Valuation:</span>
                 <strong style={{ color: risk.exposedAssetValueUsd > 0 ? '#FF2A6D' : '#00E676', fontFamily: 'monospace' }}>
-                  ${(risk.exposedAssetValueUsd / 1_000_000).toFixed(1)}M / ${(risk.assetValueUsd / 1_000_000).toFixed(0)}M
+                  ${(risk.exposedAssetValueUsd / 1_000_000).toFixed(2)}M / ${(risk.assetValueUsd / 1_000_000).toFixed(0)}M
                 </strong>
               </div>
             </div>
@@ -99,18 +101,16 @@ export const ConsequenceAnalyzer: React.FC<Props> = ({
         }}
       >
         <div style={{ fontWeight: 'bold', color: gateStatus === 'OPEN' ? '#FF3D00' : '#FF2A6D', marginBottom: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span>Sacrificial Bypass Channel Trade-off Rationale</span>
+          <span>Gate comparison · closed → open</span>
           <span style={{ fontSize: '0.75rem', opacity: 0.8 }}>(Gate: {gateStatus})</span>
         </div>
-        {gateStatus === 'OPEN' ? (
-          <span>
-            Sacrificial bypass gate is <strong>OPEN (`#FF3D00`)</strong>. Diverting 520 m³/s into the agricultural retention basin increases rural meadow inundation depth, but reduces downstream commercial inundation depth by <strong>1.4 meters</strong>, preventing an estimated <strong>$135M USD</strong> in urban infrastructure damage.
-          </span>
-        ) : (
-          <span>
-            Sacrificial bypass gate is <strong>CLOSED</strong>. Natural river channel carries full surge discharge (1,600 m³/s), leading to heavy overtopping in the high-density Downtown Commercial Core ($168M USD exposure).
-          </span>
-        )}
+        At {telemetry.dischargeM3PerSec} m³/s and {waterLevelOffsetMeters} m offset, opening the gate
+        diverts <strong>{open.telemetry.divertedFlowM3PerSec} m³/s</strong> into the basin.
+        {' '}Channel depth: {closed.telemetry.downstreamDepthMeters.toFixed(2)} m → {open.telemetry.downstreamDepthMeters.toFixed(2)} m
+        {' '}({depthDrop.toFixed(2)} m reduction). Total modeled exposure{' '}
+        {exposureChange === 0 ? 'is unchanged' :
+          `${exposureChange > 0 ? 'increases' : 'decreases'} by $${(Math.abs(exposureChange) / 1e6).toFixed(2)}M`}.
+        {' '}Exposure is not a damage estimate.
       </div>
     </div>
   );

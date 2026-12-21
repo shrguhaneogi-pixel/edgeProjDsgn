@@ -1,12 +1,12 @@
 import { GateStatus, SectorRiskCalculation, TerrainScenario } from './index';
 
 export interface HydraulicTelemetryState {
-  dischargeM3PerSec: number; // Total surge peak discharge Q (e.g. 1500 m3/s)
-  divertedFlowM3PerSec: number; // Sacrificial channel diverted Q (e.g. 520 m3/s)
-  downstreamFlowM3PerSec: number; // Remaining downstream channel Q (e.g. 980 m3/s)
-  downstreamDepthMeters: number; // Downstream inundation depth (e.g. 1.8 m)
-  manningVelocityMPerSec: number; // Kinematic flow velocity V (e.g. 3.4 m/s)
-  depthReductionMeters: number; // Inundation depth reduction from sacrificial diversion (e.g. -1.4 m)
+  dischargeM3PerSec: number;
+  divertedFlowM3PerSec: number;
+  downstreamFlowM3PerSec: number;
+  downstreamDepthMeters: number; // Main channel depth, not sector inundation
+  manningVelocityMPerSec: number;
+  depthReductionMeters: number; // Positive reduction before applying the channel depth floor
 }
 
 export interface AppState {

@@ -1,4 +1,5 @@
-import { SectorAsset, TerrainScenario } from '../types';
+import { GateStatus, SectorAsset, TerrainScenario } from '../types';
+import { recalculateHydraulicTelemetry, totalExposureUsd } from '../utils/flowCalculator';
 
 export const INITIAL_SECTOR_ASSETS: SectorAsset[] = [
   {
@@ -43,32 +44,30 @@ export const INITIAL_SECTOR_ASSETS: SectorAsset[] = [
   }
 ];
 
+function createScenario(
+  id: string,
+  name: string,
+  peakDischargeM3PerSec: number,
+  sacrificialGateDefault: GateStatus
+): TerrainScenario {
+  const { telemetry, sectorRisks } = recalculateHydraulicTelemetry(
+    peakDischargeM3PerSec, sacrificialGateDefault, 0, INITIAL_SECTOR_ASSETS
+  );
+  const { divertedFlowM3PerSec, downstreamDepthMeters } = telemetry;
+  return {
+    id,
+    name,
+    peakDischargeM3PerSec,
+    sacrificialGateDefault,
+    description: `${peakDischargeM3PerSec} m³/s, gate ${sacrificialGateDefault}. At zero offset: ` +
+      `${divertedFlowM3PerSec} m³/s diverted, ${downstreamDepthMeters.toFixed(2)} m channel depth.`,
+    expectedDownstreamDepthMeters: downstreamDepthMeters,
+    impactSummary: `Illustrative exposure at zero offset: $${(totalExposureUsd(sectorRisks) / 1e6).toFixed(2)}M.`
+  };
+}
+
 export const DEMO_SCENARIOS: TerrainScenario[] = [
-  {
-    id: 'scenario-baseline',
-    name: 'Scenario A: Baseline Overtopping',
-    description: 'Natural river channel at 1,600 m³/s peak surge without sacrificial diversion. High inundation risk for Commercial Core.',
-    peakDischargeM3PerSec: 1600,
-    sacrificialGateDefault: 'CLOSED',
-    expectedDownstreamDepthMeters: 3.2,
-    impactSummary: 'Severe inundation ($168M asset exposure) in Downtown Core; Sacrificial Basin dry.'
-  },
-  {
-    id: 'scenario-bypass-active',
-    name: 'Scenario B: Sacrificial Channel Active',
-    description: 'Sacrificial Diversion Gate OPEN at 1,600 m³/s surge. Diverts 520 m³/s into Agricultural Retention Basin.',
-    peakDischargeM3PerSec: 1600,
-    sacrificialGateDefault: 'OPEN',
-    expectedDownstreamDepthMeters: 1.8,
-    impactSummary: 'Downtown inundation depth reduced by 1.4m (-$135M risk Exposure); Sacrificial Basin flooded controlled.'
-  },
-  {
-    id: 'scenario-extreme-surge',
-    name: 'Scenario C: 100-Year Extreme Flash Surge',
-    description: 'Extreme catastrophic surge event at 2,400 m³/s peak discharge testing channel overtopping limits.',
-    peakDischargeM3PerSec: 2400,
-    sacrificialGateDefault: 'OPEN',
-    expectedDownstreamDepthMeters: 3.8,
-    impactSummary: 'Full channel diversion active; emergency evacuation protocol required for low-lying sectors.'
-  }
+  createScenario('scenario-baseline', 'Scenario A: Baseline Overtopping', 1600, 'CLOSED'),
+  createScenario('scenario-bypass-active', 'Scenario B: Sacrificial Channel Active', 1600, 'OPEN'),
+  createScenario('scenario-extreme-surge', 'Scenario C: Extreme Flash Surge', 2400, 'OPEN')
 ];

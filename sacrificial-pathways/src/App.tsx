@@ -104,7 +104,7 @@ export default function App() {
             </span>
           </h1>
           <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.85rem', color: '#8B949E' }}>
-            Cinematic hydraulic flood diversion command center & risk consequence simulator.
+            Illustrative flood simulation. Results are not hydraulically validated.
           </p>
         </div>
         <div style={{ textAlign: 'right', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -183,9 +183,7 @@ export default function App() {
 
             {/* Consequence Analyzer Breakdown Card */}
             <ConsequenceAnalyzer
-              sectorRisks={sectorRisks}
-              gateStatus={gateStatus}
-              selectedSectorId={selectedSectorId}
+              state={state}
               onSelectSector={id => dispatch({ type: 'SELECT_SECTOR', payload: id })}
             />
           </div>
@@ -212,7 +210,7 @@ export default function App() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
                   <span style={{ color: '#8B949E' }}>Exposed Asset Valuation:</span>
                   <strong style={{ color: '#F0F6FC', fontFamily: 'monospace' }}>
-                    ${(selectedSector.exposedAssetValueUsd / 1_000_000).toFixed(1)}M USD
+                    ${(selectedSector.exposedAssetValueUsd / 1_000_000).toFixed(2)}M USD
                   </strong>
                 </div>
               </div>

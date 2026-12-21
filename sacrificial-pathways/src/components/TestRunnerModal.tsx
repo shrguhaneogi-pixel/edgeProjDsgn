@@ -61,7 +61,7 @@ export const TestRunnerModal: React.FC<Props> = ({ isOpen, onClose }) => {
         </div>
 
         <p style={{ fontSize: '0.85rem', color: '#8B949E', marginBottom: '1.25rem' }}>
-          Execute in-app verification suite testing Manning velocity, sacrificial weir flow, sector exposure valuation, and depth reduction deltas.
+          Check velocity, flow conservation, diversion, exposure and depth. These illustrative results are not hydraulically validated.
         </p>
 
         {!hasRun ? (
@@ -84,7 +84,7 @@ export const TestRunnerModal: React.FC<Props> = ({ isOpen, onClose }) => {
         ) : (
           <div>
             <div style={{ marginBottom: '1rem', padding: '0.6rem 0.85rem', borderRadius: '6px', background: allPassed ? 'rgba(0, 230, 118, 0.15)' : 'rgba(255, 42, 109, 0.15)', border: `1px solid ${allPassed ? '#00E676' : '#FF2A6D'}`, color: allPassed ? '#00E676' : '#FF2A6D', fontSize: '0.85rem', fontWeight: 'bold' }}>
-              {allPassed ? '✓ ALL UNIT TESTS PASSED CLEAN (5/5 Assertions Succeeded)' : '✕ UNIT TEST SUITE DETECTED FAILURES'}
+              {allPassed ? `✓ All ${testResults.length} checks passed` : '✕ UNIT TEST SUITE DETECTED FAILURES'}
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', maxHeight: '280px', overflowY: 'auto', marginBottom: '1.25rem' }}>

@@ -131,7 +131,7 @@ export const AccessibleElevationTable: React.FC<Props> = ({ sectorRisks, gateSta
                     </span>
                   </td>
                   <td style={{ padding: '0.75rem 0.5rem', fontFamily: 'monospace', fontWeight: 600 }}>
-                    ${(risk.exposedAssetValueUsd / 1_000_000).toFixed(1)}M USD
+                    ${(risk.exposedAssetValueUsd / 1_000_000).toFixed(2)}M USD
                   </td>
                 </tr>
               );

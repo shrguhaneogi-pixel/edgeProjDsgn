@@ -83,9 +83,11 @@ export function calculateSectorRisk(
   };
 }
 
-/**
- * Re-computes full hydraulic state & sectoral exposure.
- */
+export function totalExposureUsd(sectorRisks: SectorRiskCalculation[]): number {
+  return sectorRisks.reduce((sum, sector) => sum + sector.exposedAssetValueUsd, 0);
+}
+
+/** Illustrative simulation only; not hydraulically validated. */
 export function recalculateHydraulicTelemetry(
   dischargeM3PerSec: number,
   gateStatus: GateStatus,
@@ -112,7 +114,7 @@ export function recalculateHydraulicTelemetry(
   const sectorRisks = sectorAssets.map(asset => {
     // Agricultural sector is inside the sacrificial bypass channel; its water level increases when gate is OPEN
     if (asset.id === 'agricultural-zone') {
-      const sacrificialWaterLevel = 7.5 + (divertedFlowM3PerSec / 250);
+      const sacrificialWaterLevel = 7.0 + (divertedFlowM3PerSec / 250);
       return calculateSectorRisk(asset, sacrificialWaterLevel);
     }
     return calculateSectorRisk(asset, riverLevelDatumMeters);
