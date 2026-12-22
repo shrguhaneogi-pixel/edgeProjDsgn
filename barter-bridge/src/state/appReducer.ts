@@ -1,14 +1,17 @@
 import { AppState, AppAction } from '../types/stateModel';
-import { demoProjects, demoASTNodes, demoRankings } from '../data/demoDistrictData';
+import { demoProjects, demoASTNodes, demoRankings, demoComparisons, initialCategoryWeights } from '../data/demoDistrictData';
 import { calculateSimulationDiff } from '../utils/astEvaluator';
 
-export const initialCategoryWeights: Record<string, number> = {
-  SAFETY: 0.30,
-  SUSTAINABILITY: 0.25,
-  HEALTH: 0.20,
-  INFRASTRUCTURE: 0.15,
-  EDUCATION: 0.10,
-};
+export { initialCategoryWeights };
+
+function validChoice(stepId: string, projectId: string) {
+  const step = demoComparisons.find(item => item.id === stepId);
+  return !!step && (step.projectA.id === projectId || step.projectB.id === projectId);
+}
+
+export function surveyComplete(choices: AppState['userChoices']) {
+  return demoComparisons.every(step => validChoice(step.id, choices[step.id]));
+}
 
 export const initialAppState: AppState = {
   viewMode: 'RESIDENT_SURVEY',
@@ -29,12 +32,14 @@ export const initialAppState: AppState = {
 export function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case 'SET_VIEW_MODE':
+      if (action.payload === 'PERSONAL_SUMMARY' && !surveyComplete(state.userChoices)) return state;
       return {
         ...state,
         viewMode: action.payload,
       };
 
     case 'RECORD_CHOICE': {
+      if (!validChoice(action.payload.stepId, action.payload.selectedProjectId)) return state;
       const newUserChoices = {
         ...state.userChoices,
         [action.payload.stepId]: action.payload.selectedProjectId,
@@ -45,11 +50,11 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       };
     }
 
-    case 'SET_SURVEY_STEP':
-      return {
-        ...state,
-        currentSurveyStep: Math.max(1, Math.min(5, action.payload)),
-      };
+    case 'SET_SURVEY_STEP': {
+      const firstMissing = demoComparisons.findIndex(step => !state.userChoices[step.id]);
+      const lastUnlocked = firstMissing === -1 ? demoComparisons.length : firstMissing + 1;
+      return { ...state, currentSurveyStep: Math.max(1, Math.min(lastUnlocked, action.payload)) };
+    }
 
     case 'RESET_SURVEY':
       return {

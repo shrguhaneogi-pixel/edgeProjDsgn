@@ -1,5 +1,5 @@
 import { useReducer } from 'react';
-import { initialAppState, appReducer } from './state/appReducer';
+import { initialAppState, appReducer, surveyComplete } from './state/appReducer';
 import { demoComparisons } from './data/demoDistrictData';
 import { Header } from './components/Header';
 import { EcosystemNav } from './components/EcosystemNav';
@@ -18,6 +18,7 @@ export default function App() {
   const currentComparison = demoComparisons[state.currentSurveyStep - 1] || demoComparisons[0];
   const selectedNode = state.selectedNodeId ? state.astNodes[state.selectedNodeId] || null : null;
   const currentSelectedChoice = state.userChoices[currentComparison.id];
+  const canViewSummary = surveyComplete(state.userChoices);
 
   const handleSelectChoice = (projectId: string) => {
     dispatch({
@@ -34,6 +35,7 @@ export default function App() {
       {/* Navigation Header */}
       <Header
         viewMode={state.viewMode}
+        canViewSummary={canViewSummary}
         onSetViewMode={(mode) => dispatch({ type: 'SET_VIEW_MODE', payload: mode })}
         onOpenTestRunner={() => dispatch({ type: 'TOGGLE_TEST_MODAL' })}
       />
@@ -43,6 +45,7 @@ export default function App() {
         {/* VIEW 1: RESIDENT FORCED-CHOICE SURVEY */}
         {state.viewMode === 'RESIDENT_SURVEY' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', alignItems: 'center' }}>
+            <p style={{ margin: 0 }}>Choose one project in each of the {demoComparisons.length} pairs. Your choices stay in this browser session.</p>
             <PairwiseChoiceCard
               comparison={currentComparison}
               selectedProjectId={currentSelectedChoice}
@@ -94,15 +97,16 @@ export default function App() {
               {state.currentSurveyStep < demoComparisons.length ? (
                 <button
                   onClick={() => dispatch({ type: 'SET_SURVEY_STEP', payload: state.currentSurveyStep + 1 })}
+                  disabled={!currentSelectedChoice}
                   style={{
-                    background: '#B2FF05',
+                    background: currentSelectedChoice ? '#B2FF05' : '#E4E4E7',
                     color: '#000000',
                     border: '2px solid #000000',
                     padding: '10px 20px',
                     fontWeight: 700,
                     fontFamily: 'Space Grotesk, sans-serif',
                     fontSize: '0.875rem',
-                    cursor: 'pointer',
+                    cursor: currentSelectedChoice ? 'pointer' : 'not-allowed',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
@@ -113,15 +117,16 @@ export default function App() {
               ) : (
                 <button
                   onClick={() => dispatch({ type: 'SET_VIEW_MODE', payload: 'PERSONAL_SUMMARY' })}
+                  disabled={!canViewSummary}
                   style={{
-                    background: '#10B981',
-                    color: '#FFFFFF',
+                    background: canViewSummary ? '#10B981' : '#E4E4E7',
+                    color: '#000000',
                     border: '2px solid #000000',
                     padding: '10px 20px',
                     fontWeight: 700,
                     fontFamily: 'Space Grotesk, sans-serif',
                     fontSize: '0.875rem',
-                    cursor: 'pointer',
+                    cursor: canViewSummary ? 'pointer' : 'not-allowed',
                   }}
                 >
                   VIEW MY SUMMARY

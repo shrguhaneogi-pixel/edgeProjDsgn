@@ -19,7 +19,7 @@ export const MethodologyPanel: React.FC = () => {
           <span>Observatory Methodology & Epistemological Boundaries</span>
         </h2>
         <p style={{ margin: '6px 0 0', fontSize: '13px', color: '#94A3B8' }}>
-          Documented atmospheric optical principles, validation criteria, and limitation statements.
+          The scenes, submissions and PM2.5 examples are simulated. No photos or sensor feeds are analyzed.
         </p>
       </div>
 
@@ -34,7 +34,7 @@ export const MethodologyPanel: React.FC = () => {
           }}
         >
           <h3 style={{ margin: '0 0 8px', fontSize: '14px', color: '#F87171' }}>
-            ⚠️ What This Photo Does NOT Prove
+            ⚠️ What the simulation cannot measure
           </h3>
           <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12px', color: '#CBD5E1', lineHeight: '1.6' }}>
             <li><strong>Not Calibrated PM2.5:</strong> Visual attenuation measures photon scattering along a line-of-sight path, NOT microgram mass per cubic meter.</li>
@@ -53,12 +53,12 @@ export const MethodologyPanel: React.FC = () => {
           }}
         >
           <h3 style={{ margin: '0 0 8px', fontSize: '14px', color: '#38BDF8' }}>
-            🔍 What This Observation Reveals
+            🔍 What you can compare
           </h3>
           <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12px', color: '#CBD5E1', lineHeight: '1.6' }}>
-            <li><strong>Local Boundary Layers:</strong> Identifies sharp thermal inversion boundaries that prevent vertical dispersion of surface emissions.</li>
-            <li><strong>Temporal Trajectory:</strong> Allows neighborhood residents to monitor relative improvement or degradation across hours or days.</li>
-            <li><strong>Spatial Inequality:</strong> Surfaces localized plume dynamics between official municipal monitoring stations.</li>
+            <li>Compare illustrated horizons with different amounts of haze.</li>
+            <li>Use the timeline to inspect the nearest simulated observation by hour.</li>
+            <li>The map uses example locations, not measured pollution patterns.</li>
           </ul>
         </div>
       </div>
@@ -76,14 +76,13 @@ export const MethodologyPanel: React.FC = () => {
         }}
       >
         <h4 style={{ margin: '0 0 6px', fontSize: '13px', color: '#FFD600' }}>
-          Mathematical Basis: Koschmieder Law & Dark Channel Prior (DCP)
+          Illustrative visibility model
         </h4>
         <p style={{ margin: '0 0 6px' }}>
-          Meteorological optical range is governed by Koschmieder's Law: <code>V = 3.912 / β_ext</code>, where <code>β_ext</code> represents the atmospheric extinction coefficient.
-          The Dark Channel Prior extracts the minimum pixel intensity across RGB color channels in non-sky patches, estimating medium transmission <code>t(x) = 1 - ω min(I^c(y) / A^c)</code>.
+          The demo uses <code>V = 3.912 / (0.1 + 1.8 × attenuation)</code> km, with attenuation limited to 0.05–1.00. The input comes from a fixture or sliders, not image processing.
         </p>
         <p style={{ margin: 0, color: '#94A3B8' }}>
-          Calibrated PM2.5 readings are solely displayed when a citizen capture is collocated within 500 meters of an EPA Federal Equivalent Method (FEM) ground monitor.
+          All PM2.5 values and the BAM-1020 collocation are simulated. No real monitor was paired with these examples. Visibility is not converted to PM2.5.
         </p>
       </div>
     </div>

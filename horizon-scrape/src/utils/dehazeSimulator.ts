@@ -1,4 +1,4 @@
-import { QualityCheckResult } from '../types';
+import type { HorizonObservation, QualityCheckResult } from '../types';
 
 /**
  * Simulates Koschmieder's Law for meteorological visibility distance:
@@ -14,7 +14,7 @@ export function calculateVisibilityDistanceKm(attenuation: number): number {
 }
 
 /**
- * Validates photo submission quality against exposure, blur, and horizon detection.
+ * Checks simulated slider values for exposure, sharpness and horizon position.
  */
 export function validateHorizonPhoto(
   brightness: number, // 0 - 255
@@ -44,8 +44,42 @@ export function validateHorizonPhoto(
     sharpnessValid,
     horizonDetected,
     overallValid,
-    message: overallValid ? 'Image quality verified: clear horizon line and balanced exposure.' : warnings.join(' | '),
+    qualityScore: Math.round((sharpness + (1 - Math.abs(0.5 - horizonYRatio)) * 50) / 1.5),
+    message: overallValid ? 'Simulated inputs pass the composition checks.' : warnings.join(' | '),
     opticalAttenuation: Math.min(0.95, Math.max(0.1, simulatedAttenuation)),
     visibilityKm: calculateVisibilityDistanceKm(simulatedAttenuation)
+  };
+}
+
+export function createSimulatedObservation(
+  neighborhood: string,
+  quality: QualityCheckResult,
+  { now = Date.now, random = Math.random } = {},
+): HorizonObservation {
+  const timestamp = now();
+  const date = new Date(timestamp);
+  return {
+    id: `obs-${timestamp}`,
+    title: `${neighborhood} — simulated observation`,
+    neighborhood,
+    timestamp: date.toISOString().replace('T', ' ').substring(0, 19) + ' UTC',
+    hour: date.getUTCHours(),
+    coordinates: {
+      lat: 37.77 + (random() - 0.5) * 0.05,
+      lng: -122.42 + (random() - 0.5) * 0.05,
+      x: Math.round(20 + random() * 60),
+      y: Math.round(20 + random() * 60),
+    },
+    opticalAttenuation: quality.opticalAttenuation,
+    visibilityEstimateKm: quality.visibilityKm,
+    simulatedPM25: null,
+    sensorSource: 'Simulated submission',
+    qualityScore: quality.qualityScore,
+    humidityPercent: Math.round(40 + random() * 35),
+    sunAngleDegrees: Math.round(15 + random() * 50),
+    cameraInfo: 'Simulated camera',
+    status: 'simulated',
+    originalDescription: `Local simulation for ${neighborhood}. No photo was uploaded.`,
+    methodologyNotes: 'The sliders determine attenuation. Location, humidity and sun angle are randomly generated.',
   };
 }

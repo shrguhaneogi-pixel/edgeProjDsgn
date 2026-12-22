@@ -49,7 +49,7 @@ export const ARIATreeFallback: React.FC<ARIATreeFallbackProps> = ({
             <strong>[{node.type}]</strong> {node.label}
           </div>
           <div>
-            <span style={{ fontSize: '0.75rem', color: '#71717A' }}>SCORE: {node.score}</span>
+            <span style={{ fontSize: '0.75rem', color: '#71717A' }}>BASELINE SCORE: {node.score}</span>
           </div>
         </div>
 

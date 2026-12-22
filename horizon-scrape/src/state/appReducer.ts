@@ -9,7 +9,7 @@ export const initialAppState: AppState = {
   viewMode: 'MAP_VIEW',
   isUploadModalOpen: false,
   filterStatus: 'all',
-  showOfficialSensors: true,
+  showSimulatedSensors: true,
   isPlayingTime: false,
   isLoading: false,
   hasError: false,
@@ -58,10 +58,10 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         ...state,
         filterStatus: action.payload,
       };
-    case 'TOGGLE_OFFICIAL_SENSORS':
+    case 'TOGGLE_SIMULATED_SENSORS':
       return {
         ...state,
-        showOfficialSensors: !state.showOfficialSensors,
+        showSimulatedSensors: !state.showSimulatedSensors,
       };
     case 'TOGGLE_PLAYBACK':
       return {

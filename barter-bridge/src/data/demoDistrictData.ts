@@ -1,4 +1,5 @@
-import { DistrictProject, PairwiseComparison, ASTNode, DistrictRanking } from '../types';
+import { DistrictProject, PairwiseComparison, ASTNode } from '../types';
+import { evaluateDistrictRankings } from '../utils/astEvaluator';
 
 export const demoProjects: DistrictProject[] = [
   {
@@ -86,6 +87,23 @@ export const demoComparisons: PairwiseComparison[] = [
   },
 ];
 
+export const initialCategoryWeights: Record<string, number> = {
+  SAFETY: 0.30,
+  SUSTAINABILITY: 0.25,
+  HEALTH: 0.20,
+  INFRASTRUCTURE: 0.15,
+  EDUCATION: 0.10,
+};
+
+export const demoRankings = evaluateDistrictRankings(demoProjects, initialCategoryWeights);
+
+// The demo tree has one project per category and describes the baseline.
+const baselineScores: Record<string, number> = {};
+for (const row of demoRankings) baselineScores[row.category] = row.baselineScore;
+const districtScore = Number(demoRankings.reduce(
+  (sum, row) => sum + row.baselineScore * initialCategoryWeights[row.category], 0
+).toFixed(2));
+
 export const demoASTNodes: Record<string, ASTNode> = {
   'node-root': {
     id: 'node-root',
@@ -93,8 +111,8 @@ export const demoASTNodes: Record<string, ASTNode> = {
     type: 'ROOT',
     operator: 'WEIGHTED_SUM',
     weight: 1.0,
-    score: 0.82,
-    description: 'Root evaluation node combining weighted category scores and civic preference inputs.',
+    score: districtScore,
+    description: 'Baseline weighted sum of category scores using seeded votes, not your survey choices.',
     childrenIds: ['node-op-weighted-sum'],
   },
   'node-op-weighted-sum': {
@@ -103,7 +121,7 @@ export const demoASTNodes: Record<string, ASTNode> = {
     type: 'OPERATOR',
     operator: 'WEIGHTED_SUM',
     weight: 1.0,
-    score: 0.82,
+    score: districtScore,
     description: 'Aggregates scores across Safety, Sustainability, Infrastructure, Health, and Education categories.',
     childrenIds: ['node-cat-safety', 'node-cat-sust', 'node-cat-health', 'node-cat-infra', 'node-cat-edu'],
   },
@@ -111,8 +129,8 @@ export const demoASTNodes: Record<string, ASTNode> = {
     id: 'node-cat-safety',
     label: 'Safety Category Node',
     type: 'CATEGORY',
-    weight: 0.30,
-    score: 0.91,
+    weight: initialCategoryWeights.SAFETY,
+    score: baselineScores.SAFETY,
     description: 'Evaluates life safety, disaster prevention, and flood protection impact.',
     childrenIds: ['proj-safety-1'],
   },
@@ -120,8 +138,8 @@ export const demoASTNodes: Record<string, ASTNode> = {
     id: 'node-cat-sust',
     label: 'Sustainability Category Node',
     type: 'CATEGORY',
-    weight: 0.25,
-    score: 0.84,
+    weight: initialCategoryWeights.SUSTAINABILITY,
+    score: baselineScores.SUSTAINABILITY,
     description: 'Evaluates clean energy, emissions reduction, and environmental resilience.',
     childrenIds: ['proj-sust-2'],
   },
@@ -129,8 +147,8 @@ export const demoASTNodes: Record<string, ASTNode> = {
     id: 'node-cat-health',
     label: 'Health Category Node',
     type: 'CATEGORY',
-    weight: 0.20,
-    score: 0.86,
+    weight: initialCategoryWeights.HEALTH,
+    score: baselineScores.HEALTH,
     description: 'Evaluates emergency medical triage and community health outcomes.',
     childrenIds: ['proj-health-4'],
   },
@@ -138,8 +156,8 @@ export const demoASTNodes: Record<string, ASTNode> = {
     id: 'node-cat-infra',
     label: 'Infrastructure Category Node',
     type: 'CATEGORY',
-    weight: 0.15,
-    score: 0.72,
+    weight: initialCategoryWeights.INFRASTRUCTURE,
+    score: baselineScores.INFRASTRUCTURE,
     description: 'Evaluates transport mobility, road quality, and transit safety.',
     childrenIds: ['proj-infra-3'],
   },
@@ -147,62 +165,9 @@ export const demoASTNodes: Record<string, ASTNode> = {
     id: 'node-cat-edu',
     label: 'Education Category Node',
     type: 'CATEGORY',
-    weight: 0.10,
-    score: 0.65,
+    weight: initialCategoryWeights.EDUCATION,
+    score: baselineScores.EDUCATION,
     description: 'Evaluates digital literacy, workforce training, and youth tech access.',
     childrenIds: ['proj-edu-5'],
   },
 };
-
-export const demoRankings: DistrictRanking[] = [
-  {
-    projectId: 'proj-safety-1',
-    projectTitle: 'River Basin Flood Barrier & Drainage',
-    category: 'SAFETY',
-    baselineScore: 0.91,
-    simulatedScore: 0.91,
-    rankBaseline: 1,
-    rankSimulated: 1,
-    rankDiff: 0,
-  },
-  {
-    projectId: 'proj-health-4',
-    projectTitle: 'Regional Emergency Medical Clinic',
-    category: 'HEALTH',
-    baselineScore: 0.86,
-    simulatedScore: 0.86,
-    rankBaseline: 2,
-    rankSimulated: 2,
-    rankDiff: 0,
-  },
-  {
-    projectId: 'proj-sust-2',
-    projectTitle: 'Community Solar Power Microgrid',
-    category: 'SUSTAINABILITY',
-    baselineScore: 0.84,
-    simulatedScore: 0.84,
-    rankBaseline: 3,
-    rankSimulated: 3,
-    rankDiff: 0,
-  },
-  {
-    projectId: 'proj-infra-3',
-    projectTitle: 'Main Street Transit & Road Resurfacing',
-    category: 'INFRASTRUCTURE',
-    baselineScore: 0.72,
-    simulatedScore: 0.72,
-    rankBaseline: 4,
-    rankSimulated: 4,
-    rankDiff: 0,
-  },
-  {
-    projectId: 'proj-edu-5',
-    projectTitle: 'Public Library Digital & Tech Hub',
-    category: 'EDUCATION',
-    baselineScore: 0.65,
-    simulatedScore: 0.65,
-    rankBaseline: 5,
-    rankSimulated: 5,
-    rankDiff: 0,
-  },
-];

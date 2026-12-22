@@ -63,7 +63,7 @@ export const ASTNodeInspector: React.FC<ASTNodeInspectorProps> = ({
           </p>
           <div style={{ marginTop: '8px', display: 'flex', gap: '12px', fontSize: '0.75rem', fontFamily: 'JetBrains Mono, monospace' }}>
             <span>TYPE: <strong>{selectedNode.type}</strong></span>
-            <span>SCORE: <strong>{selectedNode.score}</strong></span>
+            <span>BASELINE SCORE: <strong>{selectedNode.score}</strong></span>
           </div>
         </div>
       ) : (

@@ -75,7 +75,7 @@ export const CropPhotoSelector: React.FC<CropPhotoSelectorProps> = ({
 
               <div style={metricsRowStyle}>
                 <div>
-                  <div style={metricLabelStyle}>Damage Ratio (D_ratio)</div>
+                  <div style={metricLabelStyle}>Damage severity<br />Seeded demo data</div>
                   <div style={metricValueStyle}>{sample.damageSeverityPercent}%</div>
                 </div>
                 <div>

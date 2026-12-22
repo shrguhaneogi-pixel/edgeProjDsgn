@@ -69,7 +69,7 @@ export const ClaimSettlementCard: React.FC<ClaimSettlementCardProps> = ({
 
         <div style={paramsGridStyle}>
           <div style={paramItemStyle}>
-            <span style={paramLabelStyle}>Damage Ratio (D_ratio)</span>
+            <span style={paramLabelStyle}>Damage severity (D_ratio) · Seeded demo data</span>
             <span style={paramValueStyle}>{dRatio}%</span>
           </div>
           <div style={paramItemStyle}>

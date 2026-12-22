@@ -22,14 +22,14 @@ export const AccessibleObservationList: React.FC<AccessibleObservationListProps>
         overflowX: 'auto',
       }}
       role="region"
-      aria-label="Accessible observations data table"
+      aria-label="Simulated observations data table"
     >
       <div style={{ marginBottom: '12px' }}>
         <h2 style={{ margin: 0, fontSize: '16px', color: '#F8FAFC' }}>
-          Accessible Observation Records (Tabular View)
+          Simulated observations
         </h2>
         <span style={{ fontSize: '11px', color: '#94A3B8' }}>
-          Full screen-reader compatible alternative to interactive spatial canvas.
+          PM2.5 examples are simulated independently of visibility. No sensor readings are used.
         </span>
       </div>
 
@@ -48,7 +48,7 @@ export const AccessibleObservationList: React.FC<AccessibleObservationListProps>
             <th style={{ padding: '8px' }}>Hour (UTC)</th>
             <th style={{ padding: '8px' }}>Optical Attenuation</th>
             <th style={{ padding: '8px' }}>Est. Range</th>
-            <th style={{ padding: '8px' }}>Ground PM2.5</th>
+            <th style={{ padding: '8px' }}>Simulated PM2.5</th>
             <th style={{ padding: '8px' }}>Humidity</th>
             <th style={{ padding: '8px' }}>Data Source</th>
             <th style={{ padding: '8px' }}>Action</th>
@@ -74,8 +74,8 @@ export const AccessibleObservationList: React.FC<AccessibleObservationListProps>
                 <td style={{ padding: '8px', color: '#38BDF8', fontFamily: 'monospace' }}>
                   {obs.visibilityEstimateKm} km
                 </td>
-                <td style={{ padding: '8px', fontFamily: 'monospace', color: obs.calibratedPM25 !== null ? '#4ADE80' : '#64748B' }}>
-                  {obs.calibratedPM25 !== null ? `${obs.calibratedPM25} µg/m³` : 'Visual Proxy Only'}
+                <td style={{ padding: '8px', fontFamily: 'monospace', color: obs.simulatedPM25 !== null ? '#4ADE80' : '#64748B' }}>
+                  {obs.simulatedPM25 !== null ? `${obs.simulatedPM25} µg/m³` : 'Visual proxy only'}
                 </td>
                 <td style={{ padding: '8px' }}>{obs.humidityPercent}%</td>
                 <td style={{ padding: '8px', fontSize: '11px', color: '#94A3B8' }}>{obs.sensorSource}</td>

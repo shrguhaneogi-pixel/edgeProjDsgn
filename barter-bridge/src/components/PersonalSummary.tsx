@@ -53,7 +53,8 @@ export const PersonalSummary: React.FC<PersonalSummaryProps> = ({
       </div>
 
       <p style={{ margin: 0, color: '#52525B', fontSize: '0.9rem', lineHeight: 1.5 }}>
-        Based on your 5 forced pairwise trade-offs, here is your derived personal ranking of municipal projects. Your inputs have been submitted anonymously to the district AST aggregator.
+        Projects are ranked by how often you chose them. Your choices stay in this browser session.
+        Reloading or resetting clears them. They do not change the district demo rankings.
       </p>
 
       {/* Ranked Project List */}

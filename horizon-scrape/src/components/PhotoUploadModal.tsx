@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { HorizonObservation } from '../types';
-import { validateHorizonPhoto } from '../utils/dehazeSimulator';
+import { createSimulatedObservation, validateHorizonPhoto } from '../utils/dehazeSimulator';
 
 interface PhotoUploadModalProps {
   isOpen: boolean;
@@ -26,32 +26,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
     e.preventDefault();
     if (!qualityCheck.overallValid) return;
 
-    const newObs: HorizonObservation = {
-      id: `obs-${Date.now()}`,
-      title: `${neighborhood} Observation`,
-      neighborhood,
-      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC',
-      hour: new Date().getUTCHours(),
-      coordinates: {
-        lat: 37.77 + (Math.random() - 0.5) * 0.05,
-        lng: -122.42 + (Math.random() - 0.5) * 0.05,
-        x: Math.round(20 + Math.random() * 60),
-        y: Math.round(20 + Math.random() * 60),
-      },
-      opticalAttenuation: qualityCheck.opticalAttenuation,
-      visibilityEstimateKm: qualityCheck.visibilityKm,
-      calibratedPM25: null, // User uploads are uncalibrated visual proxies
-      sensorSource: 'Live Citizen Photo Submission',
-      qualityScore: Math.round((sharpness + (1 - Math.abs(0.5 - horizonRatio)) * 50) / 1.5),
-      humidityPercent: Math.round(40 + Math.random() * 35),
-      sunAngleDegrees: Math.round(15 + Math.random() * 50),
-      cameraInfo: 'Web Camera / Mobile Stream (sRGB)',
-      status: 'live',
-      originalDescription: `Citizen horizon photo submitted from ${neighborhood}.`,
-      methodologyNotes: 'Visual proxy derived from Dark Channel Prior baseline pipeline. Uncalibrated against EPA reference sampler.',
-    };
-
-    onSubmit(newObs);
+    onSubmit(createSimulatedObservation(neighborhood, qualityCheck));
   };
 
   return (
@@ -91,7 +66,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
           <h2 id="upload-modal-title" style={{ margin: 0, fontSize: '18px', color: '#FFD600' }}>
-            Submit Horizon Observation
+            Simulated Horizon Submission
           </h2>
           <button
             type="button"
@@ -122,7 +97,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
             lineHeight: '1.5',
           }}
         >
-          <strong>Composition Guidance:</strong> Ensure your frame includes roughly equal parts sky and distant landscape. Do NOT include recognizable faces or private residential interiors.
+          <strong>Local demo:</strong> Adjust the sliders to simulate a horizon observation. No photo or location is uploaded. Reloading clears your entries.
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -254,7 +229,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
                 cursor: qualityCheck.overallValid ? 'pointer' : 'not-allowed',
               }}
             >
-              Confirm & Submit Observation
+              Add simulated observation
             </button>
           </div>
         </form>

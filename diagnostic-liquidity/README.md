@@ -13,7 +13,7 @@
 ### Key Prototype Features
 1. **Case Intake Selector (`CropPhotoSelector.tsx`)**:
    - Deterministic case switching between Maize Northern Leaf Blight, Wheat Stem Rust, and Healthy Soybean.
-   - Live estimated payout displays and risk severity badges.
+   - Simulated payout estimates and severity badges based on seeded damage data.
 2. **HTML5 Canvas 2D Lesion Inspector (`LesionInspectorCanvas.tsx`)**:
    - Interactive leaf viewport with procedural vein and necrotic lesion rendering.
    - Neon magenta (`#FF00FF`) AI bounding box overlays and target reticle corners.
@@ -21,7 +21,7 @@
    - Real-time laser scanning line animation (`isScanAnimating`).
    - Tracking 2.5x magnification zoom lens previewing micro-level leaf pixel structure.
 3. **Explainable AI Confidence Engine (`DiagnosticConfidenceCard.tsx`)**:
-   - Transparent $C_{score}$ calculation breakdown based on verified pathological symptoms.
+   - $C_{score}$ is calculated from seeded symptom matches, including the healthy soybean canopy.
    - Interactive Confidence Threshold Scrubber (0% to 100%) for real-time bounding box filtering.
 4. **Simulated Claim Settlement (`ClaimSettlementCard.tsx`)**:
    - Instant calculation of parametric subsidy payout ($P_{subsidy}$) using $D_{ratio}$ damage ratio and $D_{threshold}$ eligibility threshold (15%).
@@ -37,10 +37,12 @@
 ## 📐 Mathematical Models & Formulas
 
 ### 1. Crop Damage Severity Ratio ($D_{ratio}$)
+Damage severity is seeded demo data: maize 38%, wheat 62%, healthy soy 4%. The settlement calculation uses these values directly. The separate lesion-area helper tested by the unit suite does not determine the demo payouts:
+
 $$D_{ratio} = \min\left(1.0, \frac{\sum \text{Area}(\text{Lesion Box}_i)}{0.45 \times \text{Total Canvas Area}}\right) \times 100\%$$
 
 ### 2. Explainable AI Diagnostic Confidence Score ($C_{score}$)
-$$C_{score} = \frac{1}{N} \sum_{i=1}^{N} \text{MatchScore}_i \quad \text{for all matched symptoms } s_i$$
+The evaluator averages all symptom scores (unmatched symptoms count as zero) and rounds to the nearest whole percent. Both the sample metadata and the assessment use that calculation: maize 92%, wheat 89%, healthy soy 98%. The soy match describes a healthy canopy, not disease.
 
 ### 3. Parametric Crop Subsidy Payout ($P_{subsidy}$)
 $$P_{subsidy} = \begin{cases} 
@@ -90,6 +92,9 @@ npm run dev
 
 # Run existing diagnostic checks and payout guard tests (tested on Node 24)
 npm run test:payouts
+
+# Verify the demo confidence scores and seeded damage labels
+npm run test:demo
 
 # Execute TypeScript type checking
 npm run lint

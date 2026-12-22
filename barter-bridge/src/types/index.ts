@@ -39,6 +39,7 @@ export interface DistrictRanking {
   projectId: string;
   projectTitle: string;
   category: ProjectCategory;
+  votes: number;
   baselineScore: number;
   simulatedScore: number;
   rankBaseline: number;

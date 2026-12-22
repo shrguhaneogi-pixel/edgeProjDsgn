@@ -9,7 +9,9 @@
 ## 1. Product Overview & Core Narrative
 The Barter Bridge is a civic participation experience that helps residents express trade-offs when a municipality or district cannot fund every desirable infrastructure project. Rather than asking for a vague upvote or star rating, it guides people through structured forced pairwise choices—such as *Stormwater Drainage* versus *Road Resurfacing*—and converts responses into a visible priority model.
 
-An Abstract Syntax Tree (AST) represents the evaluation logic, allowing administrators and residents to inspect how individual choices and category weightings influence an aggregate district recommendation.
+Complete all five pairs to unlock the personal summary. Your choices stay in this browser session and clear on reset or reload. They are not sent anywhere or added to the district demo.
+
+The tree shows the baseline. The district chart uses the same score for both baseline and simulation: `0.5 × (seeded votes / 200) + 0.5 × category weight`, rounded to two decimal places. Restoring a weight restores its original score.
 
 ---
 
@@ -20,7 +22,7 @@ An Abstract Syntax Tree (AST) represents the evaluation logic, allowing administ
 - **RankingChart (`src/components/RankingChart.tsx`):** Bar chart comparing baseline public preference rankings with policy simulation overrides and rank diff badges (`+1`, `-1`).
 - **PersonalSummary (`src/components/PersonalSummary.tsx`):** Individual participant priority matrix card summarizing survey choices.
 - **ARIATreeFallback (`src/components/ARIATreeFallback.tsx`):** Full ARIA-compliant nested HTML tree structure (`role="tree"`) for screen reader accessibility (WCAG 2.1 AA).
-- **TestRunnerModal (`src/components/TestRunnerModal.tsx`):** In-app unit test runner executing test suites for Borda pairwise scoring, AST evaluation, and policy simulation rank diffs.
+- **TestRunnerModal (`src/components/TestRunnerModal.tsx`):** In-app checks for district rankings and policy simulation rank changes.
 
 ---
 
@@ -41,8 +43,11 @@ cd barter-bridge
 # Install dependencies
 npm install
 
-# Run development server (Port 3001)
+# Run development server (Port 5173)
 npm run dev
+
+# Check survey completion and district scoring, including the existing ranking suite
+npm run test:demo
 
 # Run TypeScript type check
 npm run lint
@@ -69,7 +74,7 @@ npm run build
   3. *Community Solar Power Microgrid* ($1.8M, Sustainability)
   4. *Main Street Transit & Road Resurfacing* ($1.2M, Infrastructure)
   5. *Public Library Digital & Tech Hub* ($0.8M, Education)
-- **250 Seeded Public Responses:** Aggregated into baseline preference scores.
+- **Seeded votes:** Each project has a fixed demo vote count independent of the current survey.
 
 ---
 

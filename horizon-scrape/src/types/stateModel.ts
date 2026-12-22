@@ -10,7 +10,7 @@ export interface AppState {
   viewMode: ViewMode;
   isUploadModalOpen: boolean;
   filterStatus: ObservationStatus | 'all';
-  showOfficialSensors: boolean;
+  showSimulatedSensors: boolean;
   isPlayingTime: boolean;
   isLoading: boolean;
   hasError: boolean;
@@ -24,7 +24,7 @@ export type AppAction =
   | { type: 'SET_VIEW_MODE'; payload: ViewMode }
   | { type: 'TOGGLE_UPLOAD_MODAL' }
   | { type: 'SET_FILTER_STATUS'; payload: ObservationStatus | 'all' }
-  | { type: 'TOGGLE_OFFICIAL_SENSORS' }
+  | { type: 'TOGGLE_SIMULATED_SENSORS' }
   | { type: 'TOGGLE_PLAYBACK' }
   | { type: 'ADD_OBSERVATION'; payload: HorizonObservation }
   | { type: 'RESET_STATE' }

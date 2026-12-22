@@ -152,7 +152,7 @@ export const AccessibleCropCaseReport: React.FC<AccessibleCropCaseReportProps> =
                 <td style={{ ...tdCodeStyle, color: '#00E676' }}>{claimStatus}</td>
               </tr>
               <tr style={trStyle}>
-                <th scope="row" style={thStyle}>Evaluated Damage Ratio (D_ratio)</th>
+                <th scope="row" style={thStyle}>Damage severity (D_ratio) · Seeded demo data</th>
                 <td style={tdCodeStyle}>{assessment.damageSeverityPercent}%</td>
               </tr>
               <tr style={trStyle}>

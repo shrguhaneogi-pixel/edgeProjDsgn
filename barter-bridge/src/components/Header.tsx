@@ -4,12 +4,14 @@ import { Scale, Layers, UserCheck, FileText, FlaskConical } from 'lucide-react';
 
 interface HeaderProps {
   viewMode: ViewMode;
+  canViewSummary: boolean;
   onSetViewMode: (mode: ViewMode) => void;
   onOpenTestRunner: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   viewMode,
+  canViewSummary,
   onSetViewMode,
   onOpenTestRunner,
 }) => {
@@ -80,15 +82,16 @@ export const Header: React.FC<HeaderProps> = ({
 
         <button
           onClick={() => onSetViewMode('PERSONAL_SUMMARY')}
+          disabled={!canViewSummary}
           style={{
             background: viewMode === 'PERSONAL_SUMMARY' ? '#B2FF05' : '#FFFFFF',
-            color: '#000000',
+            color: canViewSummary ? '#000000' : '#71717A',
             border: '2px solid #000000',
             padding: '6px 12px',
             fontSize: '0.8rem',
             fontFamily: 'Space Grotesk, sans-serif',
             fontWeight: 700,
-            cursor: 'pointer',
+            cursor: canViewSummary ? 'pointer' : 'not-allowed',
             display: 'flex',
             alignItems: 'center',
             gap: '6px',

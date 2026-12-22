@@ -1,13 +1,13 @@
 import { CropPhotoSample } from '../types';
+import { calculateDiagnosticConfidence } from '../utils/diagnosticEvaluator';
 
-export const DEMO_CROP_SAMPLES: CropPhotoSample[] = [
+const samples: Omit<CropPhotoSample, 'overallConfidencePercent'>[] = [
   {
     id: 'sample-maize-blight',
     farmerName: 'Joseph K. Mwangi',
     plotName: 'Highland Valley Plot 4B',
     cropType: 'MAIZE',
     diseaseDiagnosis: 'Northern Corn Leaf Blight (Exserohilum turcicum)',
-    overallConfidencePercent: 92,
     damageSeverityPercent: 38,
     plotHectares: 10.0,
     baseSubsidyRatePerHectareUsd: 850,
@@ -74,7 +74,6 @@ export const DEMO_CROP_SAMPLES: CropPhotoSample[] = [
     plotName: 'Steppe Wheat Cooperative #12',
     cropType: 'WHEAT',
     diseaseDiagnosis: 'Wheat Stem Rust (Puccinia graminis)',
-    overallConfidencePercent: 88,
     damageSeverityPercent: 62,
     plotHectares: 15.0,
     baseSubsidyRatePerHectareUsd: 850,
@@ -124,7 +123,6 @@ export const DEMO_CROP_SAMPLES: CropPhotoSample[] = [
     plotName: 'Cerrado Farm Parcel 8',
     cropType: 'SOY',
     diseaseDiagnosis: 'Healthy Soybean Canopy (No Pathogen Detected)',
-    overallConfidencePercent: 96,
     damageSeverityPercent: 4,
     plotHectares: 8.0,
     baseSubsidyRatePerHectareUsd: 850,
@@ -134,10 +132,15 @@ export const DEMO_CROP_SAMPLES: CropPhotoSample[] = [
       {
         id: 'sym-s1',
         symptomName: 'Vibrant green trifoliate canopy structure',
-        matched: false,
+        matched: true,
         matchScorePercent: 98,
         description: 'Uniform leaf pigmentation without necrotic lesions or rust pustules.'
       }
     ]
   }
 ];
+
+export const DEMO_CROP_SAMPLES: CropPhotoSample[] = samples.map(sample => ({
+  ...sample,
+  overallConfidencePercent: calculateDiagnosticConfidence(sample.symptoms),
+}));

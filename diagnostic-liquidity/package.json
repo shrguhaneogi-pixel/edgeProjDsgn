@@ -8,6 +8,7 @@
     "build": "tsc && vite build",
     "lint": "tsc --noEmit",
     "test:payouts": "node test-payouts.mjs",
+    "test:demo": "node test-demo.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

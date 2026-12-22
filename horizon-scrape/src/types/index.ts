@@ -12,9 +12,9 @@ export interface HorizonObservation {
     x: number; // 0-100% normalized canvas
     y: number; // 0-100% normalized canvas
   };
-  opticalAttenuation: number; // 0.0 - 1.0 (Dark channel prior proxy)
+  opticalAttenuation: number; // 0.0–1.0, seeded or simulated from slider inputs
   visibilityEstimateKm: number;
-  calibratedPM25: number | null; // null if uncalibrated visual proxy only
+  simulatedPM25: number | null; // Illustrative fixture only, never derived from visibility
   sensorSource: string;
   qualityScore: number;
   humidityPercent: number;
@@ -30,6 +30,7 @@ export interface QualityCheckResult {
   sharpnessValid: boolean;
   horizonDetected: boolean;
   overallValid: boolean;
+  qualityScore: number;
   message: string;
   opticalAttenuation: number;
   visibilityKm: number;

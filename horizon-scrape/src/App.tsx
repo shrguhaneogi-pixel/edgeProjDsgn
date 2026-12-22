@@ -96,11 +96,11 @@ export default function App() {
             DEMO OBSERVATIONS
           </span>
           <span>
-            Deterministic Atmospheric Haze Observatory dataset active. Values illustrate optical attenuation modeling, not official PM2.5 advisories.
+            All observations, submissions and PM2.5 values are simulated. No live sensors or photo uploads.
           </span>
         </div>
         <span style={{ fontSize: '10px', color: '#94A3B8' }}>
-          Keyboard: [1-3] Select Obs • [M] Map/Table • [U] Upload
+          Keyboard: [1-3] Select Obs • [M] Map/Table • [U] Simulate
         </span>
       </div>
 
@@ -152,11 +152,11 @@ export default function App() {
               </span>
             </div>
             <p style={{ margin: '4px 0 0', fontSize: '12px', color: '#94A3B8' }}>
-              Crowdsourced horizon photography with Dark-Channel Dehazing & explainable visibility proxies.
+              Explore how simulated haze changes the estimated visibility range.
             </p>
           </div>
 
-          {/* Navigation Mode Tabs & Upload CTA */}
+          {/* Navigation tabs and local observation simulator */}
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <div style={{ display: 'flex', background: '#1E293B', borderRadius: '6px', padding: '3px', border: '1px solid #334155' }}>
               <button
@@ -224,7 +224,7 @@ export default function App() {
                 boxShadow: '0 2px 8px rgba(255, 214, 0, 0.25)',
               }}
             >
-              + Submit Observation
+              + Simulate Observation
             </button>
           </div>
         </div>
@@ -283,14 +283,14 @@ export default function App() {
                       {activeObs.title}
                     </h3>
                     <span style={{ fontSize: '11px', color: '#94A3B8' }}>
-                      {activeObs.neighborhood} • Recorded {activeObs.timestamp}
+                      {activeObs.neighborhood} • Demo time: {activeObs.timestamp}
                     </span>
                   </div>
 
                   <span
                     style={{
                       fontSize: '11px',
-                      color: activeObs.status === 'live' ? '#4ADE80' : activeObs.status === 'stale' ? '#FB923C' : '#38BDF8',
+                      color: '#38BDF8',
                       backgroundColor: 'rgba(255,255,255,0.06)',
                       padding: '2px 8px',
                       borderRadius: '4px',
@@ -348,7 +348,7 @@ export default function App() {
                     lineHeight: '1.5',
                   }}
                 >
-                  <strong>Epistemological Context:</strong> {activeObs.methodologyNotes}
+                  <strong>Simulation notes:</strong> {activeObs.methodologyNotes}
                 </div>
               </div>
             </div>
@@ -361,8 +361,8 @@ export default function App() {
                 onSelectObservation={(id) => dispatch({ type: 'SELECT_OBSERVATION', payload: id })}
                 currentHour={state.currentHour}
                 onHourChange={(h) => dispatch({ type: 'SET_CURRENT_HOUR', payload: h })}
-                showOfficialSensors={state.showOfficialSensors}
-                onToggleOfficialSensors={() => dispatch({ type: 'TOGGLE_OFFICIAL_SENSORS' })}
+                showSimulatedSensors={state.showSimulatedSensors}
+                onToggleSimulatedSensors={() => dispatch({ type: 'TOGGLE_SIMULATED_SENSORS' })}
                 isPlaying={state.isPlayingTime}
                 onTogglePlayback={() => dispatch({ type: 'TOGGLE_PLAYBACK' })}
               />
@@ -371,7 +371,7 @@ export default function App() {
         )}
       </main>
 
-      {/* Upload Modal */}
+      {/* Simulated submission */}
       <PhotoUploadModal
         isOpen={state.isUploadModalOpen}
         onClose={() => dispatch({ type: 'TOGGLE_UPLOAD_MODAL' })}

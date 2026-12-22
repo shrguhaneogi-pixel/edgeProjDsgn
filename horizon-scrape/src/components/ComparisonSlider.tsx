@@ -90,7 +90,7 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
             </span>
           </h2>
           <p style={{ margin: '4px 0 0', fontSize: '12px', color: '#94A3B8' }}>
-            Drag slider or use range control to compare Original Citizen Capture against Processed Dark-Channel Dehazing.
+            Drag the slider to compare simulated haze with a clearer illustration.
           </p>
         </div>
 
@@ -119,9 +119,9 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
           border: '1px solid #475569',
         }}
         role="region"
-        aria-label="Image comparison stage: Original photo versus processed optical haze model"
+        aria-label="Simulated comparison of hazy and clear horizons"
       >
-        {/* Layer 1: Processed / Dehazed View (Full Width Underneath) */}
+        {/* Layer 1: simulated clear horizon, full width underneath */}
         <div
           style={{
             position: 'absolute',
@@ -135,7 +135,6 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
             background: 'linear-gradient(180deg, #1E3A8A 0%, #0284C7 60%, #0369A1 100%)',
           }}
         >
-          {/* Dehazed Crisp Landscape Geometry */}
           <svg width="100%" height="100%" style={{ position: 'absolute', top: 0, left: 0 }} viewBox="0 0 800 320" preserveAspectRatio="none">
             {/* Distant clear mountain ridges */}
             <path d="M0,210 L120,150 L260,200 L420,130 L580,180 L720,140 L800,190 L800,320 L0,320 Z" fill="#0C4A6E" />
@@ -150,7 +149,6 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
             <line x1="0" y1="200" x2="800" y2="200" stroke="#FFD600" strokeWidth="1.5" strokeDasharray="4 4" />
           </svg>
 
-          {/* Processed Badge */}
           <div
             style={{
               position: 'absolute',
@@ -166,11 +164,11 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
               backdropFilter: 'blur(4px)',
             }}
           >
-            Processed: Dark-Channel Dehazed (Estimated Path)
+            Simulated clear horizon
           </div>
         </div>
 
-        {/* Layer 2: Original Captured Photo (Clipped by sliderPosition) */}
+        {/* Layer 2: simulated haze, clipped by sliderPosition */}
         <div
           style={{
             position: 'absolute',
@@ -183,7 +181,6 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
             background: 'linear-gradient(180deg, #64748B 0%, #94A3B8 60%, #CBD5E1 100%)',
           }}
         >
-          {/* Original Hazy View Geometry with Atmospheric Scatter Overlay */}
           <div style={{ width: containerRef.current?.clientWidth || 800, height: '100%', position: 'relative' }}>
             <svg width="100%" height="100%" style={{ position: 'absolute', top: 0, left: 0 }} viewBox="0 0 800 320" preserveAspectRatio="none">
               {/* Obscured/washed out ridges */}
@@ -221,7 +218,6 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
               }}
             />
 
-            {/* Original Badge */}
             <div
               style={{
                 position: 'absolute',
@@ -238,7 +234,7 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
                 whiteSpace: 'nowrap',
               }}
             >
-              Original Citizen Capture ({observation.neighborhood})
+              Simulated haze ({observation.neighborhood})
             </div>
           </div>
         </div>
@@ -317,12 +313,12 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
         }}
       >
         <div style={{ background: '#0F172A', padding: '10px 14px', borderRadius: '6px', border: '1px solid #334155' }}>
-          <span style={{ fontSize: '11px', color: '#94A3B8', display: 'block' }}>Derived Optical Attenuation</span>
+          <span style={{ fontSize: '11px', color: '#94A3B8', display: 'block' }}>Simulated Optical Attenuation</span>
           <span style={{ fontSize: '18px', fontWeight: 700, color: '#FFD600', fontFamily: 'monospace' }}>
             {(observation.opticalAttenuation * 100).toFixed(0)}%
           </span>
           <span style={{ fontSize: '10px', color: '#64748B', display: 'block', marginTop: '2px' }}>
-            Dark-channel extinction index (0.00 – 1.00)
+            Demo attenuation index (0.00 – 1.00)
           </span>
         </div>
 
@@ -337,19 +333,19 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
         </div>
 
         <div style={{ background: '#0F172A', padding: '10px 14px', borderRadius: '6px', border: '1px solid #334155' }}>
-          <span style={{ fontSize: '11px', color: '#94A3B8', display: 'block' }}>Official Ground PM2.5 Sensor</span>
+          <span style={{ fontSize: '11px', color: '#94A3B8', display: 'block' }}>Simulated PM2.5</span>
           <span
             style={{
               fontSize: '18px',
               fontWeight: 700,
-              color: observation.calibratedPM25 !== null ? '#4ADE80' : '#94A3B8',
+              color: observation.simulatedPM25 !== null ? '#4ADE80' : '#94A3B8',
               fontFamily: 'monospace',
             }}
           >
-            {observation.calibratedPM25 !== null ? `${observation.calibratedPM25} µg/m³` : 'UNAVAILABLE'}
+            {observation.simulatedPM25 !== null ? `${observation.simulatedPM25} µg/m³` : 'UNAVAILABLE'}
           </span>
           <span style={{ fontSize: '10px', color: '#64748B', display: 'block', marginTop: '2px' }}>
-            {observation.calibratedPM25 !== null ? observation.sensorSource : 'Visual proxy only (no collocated EPA sensor)'}
+            {observation.sensorSource}
           </span>
         </div>
       </div>

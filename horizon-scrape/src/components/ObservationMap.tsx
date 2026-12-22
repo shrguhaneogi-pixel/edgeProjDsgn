@@ -7,8 +7,8 @@ interface ObservationMapProps {
   onSelectObservation: (id: string) => void;
   currentHour: number;
   onHourChange: (hour: number) => void;
-  showOfficialSensors: boolean;
-  onToggleOfficialSensors: () => void;
+  showSimulatedSensors: boolean;
+  onToggleSimulatedSensors: () => void;
   isPlaying: boolean;
   onTogglePlayback: () => void;
 }
@@ -19,8 +19,8 @@ export const ObservationMap: React.FC<ObservationMapProps> = ({
   onSelectObservation,
   currentHour,
   onHourChange,
-  showOfficialSensors,
-  onToggleOfficialSensors,
+  showSimulatedSensors,
+  onToggleSimulatedSensors,
   isPlaying,
   onTogglePlayback,
 }) => {
@@ -42,7 +42,7 @@ export const ObservationMap: React.FC<ObservationMapProps> = ({
             City Observation Map & Scrubber
           </h2>
           <span style={{ fontSize: '11px', color: '#94A3B8' }}>
-            Atmospheric observation points across urban basin • {observations.length} Registered Stations
+            {observations.length} simulated observations
           </span>
         </div>
 
@@ -50,18 +50,18 @@ export const ObservationMap: React.FC<ObservationMapProps> = ({
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
           <button
             type="button"
-            onClick={onToggleOfficialSensors}
+            onClick={onToggleSimulatedSensors}
             style={{
-              background: showOfficialSensors ? 'rgba(74, 222, 128, 0.15)' : 'rgba(255, 255, 255, 0.05)',
-              border: showOfficialSensors ? '1px solid #4ADE80' : '1px solid #475569',
+              background: showSimulatedSensors ? 'rgba(74, 222, 128, 0.15)' : 'rgba(255, 255, 255, 0.05)',
+              border: showSimulatedSensors ? '1px solid #4ADE80' : '1px solid #475569',
               borderRadius: '4px',
               padding: '4px 8px',
               fontSize: '11px',
-              color: showOfficialSensors ? '#4ADE80' : '#94A3B8',
+              color: showSimulatedSensors ? '#4ADE80' : '#94A3B8',
               cursor: 'pointer',
             }}
           >
-            {showOfficialSensors ? '✓ Official Sensors Layer' : '+ Official Sensors Layer'}
+            {showSimulatedSensors ? '✓' : '+'} Simulated PM2.5 sensors
           </button>
         </div>
       </div>
@@ -77,7 +77,7 @@ export const ObservationMap: React.FC<ObservationMapProps> = ({
           overflow: 'hidden',
         }}
         role="region"
-        aria-label="City observation map showing localized haze proxies"
+        aria-label="City observation map showing simulated haze"
       >
         {/* Stylized GIS Grid & Topographic Base */}
         <svg width="100%" height="100%" style={{ position: 'absolute', top: 0, left: 0 }}>
@@ -97,9 +97,9 @@ export const ObservationMap: React.FC<ObservationMapProps> = ({
         {/* Observation Markers */}
         {observations.map((obs) => {
           const isSelected = obs.id === activeObservationId;
-          const isOfficial = obs.calibratedPM25 !== null;
+          const hasSimulatedPM25 = obs.simulatedPM25 !== null;
 
-          if (isOfficial && !showOfficialSensors) return null;
+          if (hasSimulatedPM25 && !showSimulatedSensors) return null;
 
           // Color coded by optical attenuation
           const markerColor = obs.opticalAttenuation > 0.6 ? '#FFD600' : obs.opticalAttenuation > 0.35 ? '#FB923C' : '#38BDF8';
@@ -109,7 +109,7 @@ export const ObservationMap: React.FC<ObservationMapProps> = ({
               key={obs.id}
               type="button"
               onClick={() => onSelectObservation(obs.id)}
-              aria-label={`${obs.title} — Attenuation ${(obs.opticalAttenuation * 100).toFixed(0)}%`}
+              aria-label={`${obs.title} — Simulated attenuation ${(obs.opticalAttenuation * 100).toFixed(0)}%`}
               style={{
                 position: 'absolute',
                 left: `${obs.coordinates.x}%`,
@@ -144,8 +144,8 @@ export const ObservationMap: React.FC<ObservationMapProps> = ({
                 style={{
                   width: isSelected ? '18px' : '14px',
                   height: isSelected ? '18px' : '14px',
-                  borderRadius: isOfficial ? '2px' : '50%',
-                  transform: isOfficial ? 'rotate(45deg)' : 'none',
+                  borderRadius: hasSimulatedPM25 ? '2px' : '50%',
+                  transform: hasSimulatedPM25 ? 'rotate(45deg)' : 'none',
                   backgroundColor: markerColor,
                   boxShadow: `0 0 10px ${markerColor}`,
                   border: '2px solid #0F172A',
@@ -202,10 +202,10 @@ export const ObservationMap: React.FC<ObservationMapProps> = ({
             <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#38BDF8' }} />
             Clean (&lt;35%)
           </span>
-          {showOfficialSensors && (
+          {showSimulatedSensors && (
             <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
               <span style={{ width: '8px', height: '8px', transform: 'rotate(45deg)', backgroundColor: '#4ADE80' }} />
-              EPA Collocated
+              Simulated PM2.5
             </span>
           )}
         </div>
