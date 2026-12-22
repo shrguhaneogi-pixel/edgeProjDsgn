@@ -26,10 +26,16 @@ function record(app, check, exitCode, passed) {
 }
 
 function runNpm(args, cwd) {
-  const result = spawnSync('npm', args, {
+  const npmExecPath = process.env.npm_execpath;
+  if (!npmExecPath) {
+    console.error(
+      'npm_execpath is not set. Start this script with npm run so npm can provide the npm CLI path.'
+    );
+    return 1;
+  }
+  const result = spawnSync(process.execPath, [npmExecPath, ...args], {
     cwd,
-    stdio: 'inherit',
-    shell: true
+    stdio: 'inherit'
   });
   if (result.error) {
     console.error(result.error.message);
@@ -51,65 +57,72 @@ function readScripts(app) {
   }
 }
 
-for (const app of APPS) {
-  const loaded = readScripts(app);
-  if (loaded.error) {
-    console.error(loaded.error);
-    record(app, 'package.json', 1, false);
-    continue;
-  }
+if (!process.env.npm_execpath) {
+  console.error(
+    'npm_execpath is not set. Start this script with npm run so npm can provide the npm CLI path.'
+  );
+  process.exitCode = 1;
+} else {
+  for (const app of APPS) {
+    const loaded = readScripts(app);
+    if (loaded.error) {
+      console.error(loaded.error);
+      record(app, 'package.json', 1, false);
+      continue;
+    }
 
-  const { scripts } = loaded;
-  const appDir = path.join(rootDir, app);
+    const { scripts } = loaded;
+    const appDir = path.join(rootDir, app);
 
-  if (typeof scripts.typecheck !== 'string' || scripts.typecheck.length === 0) {
-    console.error(`Missing typecheck script in ${app}/package.json`);
-    record(app, 'typecheck', 1, false);
-  } else {
-    const exitCode = runNpm(['run', 'typecheck'], appDir);
-    record(app, 'typecheck', exitCode, exitCode === 0);
-  }
+    if (typeof scripts.typecheck !== 'string' || scripts.typecheck.length === 0) {
+      console.error(`Missing typecheck script in ${app}/package.json`);
+      record(app, 'typecheck', 1, false);
+    } else {
+      const exitCode = runNpm(['run', 'typecheck'], appDir);
+      record(app, 'typecheck', exitCode, exitCode === 0);
+    }
 
-  const testScripts = Object.keys(scripts)
-    .filter((name) => name.startsWith('test:'))
-    .sort();
-  if (testScripts.length === 0) {
-    console.error(`No test:* script in ${app}/package.json`);
-    record(app, 'test:*', 1, false);
-  } else {
-    for (const name of testScripts) {
-      if (typeof scripts[name] !== 'string' || scripts[name].length === 0) {
-        console.error(`Missing ${name} script in ${app}/package.json`);
-        record(app, name, 1, false);
-        continue;
+    const testScripts = Object.keys(scripts)
+      .filter((name) => name.startsWith('test:'))
+      .sort();
+    if (testScripts.length === 0) {
+      console.error(`No test:* script in ${app}/package.json`);
+      record(app, 'test:*', 1, false);
+    } else {
+      for (const name of testScripts) {
+        if (typeof scripts[name] !== 'string' || scripts[name].length === 0) {
+          console.error(`Missing ${name} script in ${app}/package.json`);
+          record(app, name, 1, false);
+          continue;
+        }
+        const exitCode = runNpm(['run', name], appDir);
+        record(app, name, exitCode, exitCode === 0);
       }
-      const exitCode = runNpm(['run', name], appDir);
-      record(app, name, exitCode, exitCode === 0);
+    }
+
+    if (typeof scripts.build !== 'string' || scripts.build.length === 0) {
+      console.error(`Missing build script in ${app}/package.json`);
+      record(app, 'build', 1, false);
+    } else {
+      const exitCode = runNpm(['run', 'build'], appDir);
+      record(app, 'build', exitCode, exitCode === 0);
     }
   }
 
-  if (typeof scripts.build !== 'string' || scripts.build.length === 0) {
-    console.error(`Missing build script in ${app}/package.json`);
-    record(app, 'build', 1, false);
-  } else {
-    const exitCode = runNpm(['run', 'build'], appDir);
-    record(app, 'build', exitCode, exitCode === 0);
-  }
-}
+  const unifiedExit = runNpm(['run', 'build:unified'], rootDir);
+  record('unified', 'build:unified', unifiedExit, unifiedExit === 0);
 
-const unifiedExit = runNpm(['run', 'build:unified'], rootDir);
-record('unified', 'build:unified', unifiedExit, unifiedExit === 0);
-
-const appWidth = Math.max(3, ...rows.map((row) => row.app.length));
-const checkWidth = Math.max(5, ...rows.map((row) => row.check.length));
-console.log('');
-console.log(
-  `${'app'.padEnd(appWidth)}  ${'check'.padEnd(checkWidth)}  result  exit`
-);
-for (const row of rows) {
+  const appWidth = Math.max(3, ...rows.map((row) => row.app.length));
+  const checkWidth = Math.max(5, ...rows.map((row) => row.check.length));
+  console.log('');
   console.log(
-    `${row.app.padEnd(appWidth)}  ${row.check.padEnd(checkWidth)}  ${row.result.padEnd(6)}  ${row.exitCode}`
+    `${'app'.padEnd(appWidth)}  ${'check'.padEnd(checkWidth)}  result  exit`
   );
-}
+  for (const row of rows) {
+    console.log(
+      `${row.app.padEnd(appWidth)}  ${row.check.padEnd(checkWidth)}  ${row.result.padEnd(6)}  ${row.exitCode}`
+    );
+  }
 
-process.exit(failed ? 1 : 0);
+  process.exitCode = failed ? 1 : 0;
+}
