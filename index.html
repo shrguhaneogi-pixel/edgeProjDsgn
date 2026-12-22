@@ -200,8 +200,8 @@
     <!-- Architecture & Deployment Mode Overview -->
     <div class="strategy-grid">
       <div class="strategy-card">
-        <strong>Strategy A: Subpath Reverse Proxy</strong>
-        Stitched under one domain via root <code>vercel.json</code> rewrites routing to independent Vercel projects.
+        <strong>Strategy A: Unified Static Build</strong>
+        One Vercel project installs with <code>npm run install:all</code>, builds with <code>npm run build:unified</code>, and serves <code>dist/</code>. Root <code>vercel.json</code> rewrites unmatched <code>/&lt;slug&gt;/</code> paths to that app's <code>index.html</code>.
       </div>
       <div class="strategy-card">
         <strong>Strategy B: Custom Subdomains</strong>
