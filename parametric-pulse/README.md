@@ -38,8 +38,8 @@ Instead of making emergency directors inspect dense financial spreadsheets, Para
 # Navigate to project directory
 cd parametric-pulse
 
-# Install dependencies
-npm install
+# Install locked dependencies
+npm ci
 
 # Run development server (Port 3000)
 npm run dev

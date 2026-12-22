@@ -40,8 +40,8 @@ The tree shows the baseline. The district chart uses the same score for both bas
 # Navigate to project directory
 cd barter-bridge
 
-# Install dependencies
-npm install
+# Install locked dependencies
+npm ci
 
 # Run development server (Port 5173)
 npm run dev

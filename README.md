@@ -58,11 +58,12 @@ Deploy each project to its own top-level subdomain or domain (e.g. `https://puls
    ```
 
 ### Strategy C: Unified Static Monorepo Build (Single Host / Cloudflare Pages / Netlify)
-Assemble the entire suite into a single, merged static `dist/` directory:
+From the repository root, install each app's locked dependencies before assembling the suite into a single static `dist/` directory:
 ```bash
+npm run install:all
 npm run build:unified
 ```
-This executes `scripts/build-unified.mjs`, which:
+`scripts/build-unified.mjs` checks that every app has its own `node_modules` directory before starting any build. It never installs, copies or links dependencies. If a directory is missing, it exits with the command to install that app. Otherwise it:
 1. Runs `npm run build` in all 5 sub-projects.
 2. Creates root `dist/` and copies `index.html` (the Landing Hub) to `dist/index.html`.
 3. Copies each project's compiled bundle into `dist/<project-slug>/`.
@@ -73,9 +74,13 @@ This executes `scripts/build-unified.mjs`, which:
 ## Local Development Workflow
 
 ### 1. Install Dependencies
+Tested with Node.js **24.24.0** and npm **11.17.0**. The locked Vite **6.4.4** declares `engines.node` as `^18.0.0 || ^20.0.0 || >=22.0.0` (minimum **18.0.0**). That is Vite's range, not a guarantee that every tool runs on its minimum.
+
+Each app has its own `package-lock.json`. If an older checkout has a linked `node_modules` directory, remove only the link or junction, never its target, before installing. From the repository root:
 ```bash
 npm run install:all
 ```
+This runs `npm ci` separately in all five apps. For just one app, run `npm ci` and `npm run build` inside its directory, or use a prefix from the repository root, for example `npm ci --prefix horizon-scrape`.
 
 ### 2. Run Applications Simultaneously
 Each application runs on its assigned port without port collision:

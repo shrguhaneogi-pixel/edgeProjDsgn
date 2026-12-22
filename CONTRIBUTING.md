@@ -1,5 +1,16 @@
 # Contribution Guide
 
+## Install and build
+Use the [tested Node.js and npm versions](README.md#1-install-dependencies). Each app owns its lockfile and dependencies. Never share `node_modules` between apps. For a legacy junction, remove only the junction, not its target, before installing.
+
+- One app: run `npm ci` then `npm run build` in its directory.
+- All five: run `npm run install:all` at the root, then `npm run build:all` for independent bundles or `npm run build:unified` for the assembled site.
+- Builds do not install dependencies. If a manifest changes, review its matching lockfile. A clean install and build should not change tracked files.
+
+`install:all` runs a plain `npm ci --prefix <app>` in each of the five apps. The repository has no `.npmrc`.
+
+On npm 11.17.0, a user-level `allow-scripts` setting in `$HOME/.npmrc` can be exported by `npm run` as `npm_config_allow_scripts`. Nested project-scoped `npm ci` then treats that value as a CLI override and fails with `EALLOWSCRIPTS`. Official npm docs say `allow-scripts` is for one-off and global contexts, and that passing it on the command line during a project-scoped `npm install`, `ci`, `update`, or `rebuild` is an error. Direct `npm ci` and `npm ci --prefix <app>` still work because they are not nested under `npm run`. If `npm run install:all` fails this way, run those direct commands, or remove the user-level `allow-scripts` setting when you need the root script. Do not add a repository workaround for a user-only npmrc value.
+
 ## Project quality bar
 - Keep each project folder self-contained and clearly documented.
 - Do not commit API keys, wallet secret keys, private farmer data, or real personal location data.

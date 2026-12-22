@@ -61,8 +61,8 @@ Compare channel depth and total exposure across four sectors at the same inflow 
 From the `sacrificial-pathways/` project directory:
 
 ```bash
-# Install dependencies
-npm install
+# Install locked dependencies
+npm ci
 
 # Start development server (Port 5177)
 npm run dev

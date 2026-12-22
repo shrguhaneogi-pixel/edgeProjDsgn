@@ -7,7 +7,7 @@
 ## Current local demo
 All five fixtures, local submissions, PM2.5 examples and the BAM-1020 collocation are simulated. There are no photo uploads, live sensor readings or real collocations. Sliders generate a local entry; reloading clears it. Each visibility estimate comes from `calculateVisibilityDistanceKm` using attenuation, not PM2.5. The submission helper accepts `now` and `random` functions for reproducible tests.
 
-Run `npm run test:demo` and `npm run lint` from this directory. The design brief below describes proposed capabilities, not implemented integrations.
+Run `npm ci` in this directory to install the locked dependencies, then `npm run test:demo`, `npm run lint` or `npm run build`. The design brief below describes proposed capabilities, not implemented integrations.
 
 ## 1. Product overview (design brief)
 Horizon-Scrape is a crowdsourced environmental observation concept in which people submit photos of a local horizon. An image-processing pipeline estimates haze-related optical attenuation and combines the observation with location, time, and contextual data to create a map of visual conditions. The product focuses on temporal comparison and neighborhood-level pattern discovery. It must carefully distinguish a photo-derived haze proxy from a calibrated PM2.5 measurement, because visibility can be affected by humidity, lighting, distance, camera processing, and other factors.

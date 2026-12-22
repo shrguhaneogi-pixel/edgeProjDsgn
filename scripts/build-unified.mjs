@@ -20,35 +20,17 @@ console.log('====================================================');
 console.log('🚀 Edge Systems Unified Monorepo Static Build Pipeline');
 console.log('====================================================\n');
 
-// 1. Ensure node_modules exists across all sub-projects (auto-linking if donor exists, or installing)
-const donorModules = path.join(rootDir, 'barter-bridge', 'node_modules');
+// 1. Check every app before starting a build. lstat rejects shared junctions too.
 for (const slug of SUB_PROJECTS) {
   const projectModules = path.join(rootDir, slug, 'node_modules');
-  if (!fs.existsSync(projectModules)) {
-    if (fs.existsSync(donorModules)) {
-      console.log(`🔗 Linking node_modules for ${slug}...`);
-      try {
-        fs.symlinkSync(donorModules, projectModules, 'junction');
-      } catch {
-        try {
-          fs.cpSync(donorModules, projectModules, { recursive: true });
-        } catch (cpErr) {
-          console.warn(`Warning: Could not link node_modules for ${slug}: ${cpErr.message}`);
-        }
-      }
-    } else {
-      console.log(`📦 Installing dependencies for ${slug}...`);
-      try {
-        execSync('npm install', {
-          cwd: path.join(rootDir, slug),
-          stdio: 'inherit',
-          shell: true
-        });
-      } catch (installErr) {
-        console.error(`❌ npm install failed for ${slug}: ${installErr.message}`);
-        process.exit(1);
-      }
+  const modules = fs.lstatSync(projectModules, { throwIfNoEntry: false });
+  if (!modules?.isDirectory()) {
+    console.error(`Missing or invalid ${slug}/node_modules. Each app needs its own directory.`);
+    if (modules?.isSymbolicLink()) {
+      console.error('Remove only the node_modules link, not its target, before installing.');
     }
+    console.error(`Run from the repository root: npm ci --prefix ${slug}`);
+    process.exit(1);
   }
 }
 

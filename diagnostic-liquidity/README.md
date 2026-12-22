@@ -84,8 +84,8 @@ $$P_{subsidy} = \begin{cases}
 # Navigate to project directory
 cd diagnostic-liquidity
 
-# Install dependencies (Node.js >= 18)
-npm install
+# Install locked dependencies
+npm ci
 
 # Run Vite local development server (Port 3003)
 npm run dev
