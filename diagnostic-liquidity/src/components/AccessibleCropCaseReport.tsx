@@ -143,12 +143,12 @@ export const AccessibleCropCaseReport: React.FC<AccessibleCropCaseReportProps> =
 
       {/* Parametric Settlement Breakdown Table */}
       <section style={sectionStyle} aria-labelledby="settlement-heading">
-        <h3 id="settlement-heading" style={sectionTitleStyle}>4. Parametric Claim Settlement Breakdown</h3>
+        <h3 id="settlement-heading" style={sectionTitleStyle}>4. Simulated Claim Settlement Breakdown</h3>
         <div style={tableWrapperStyle}>
-          <table style={tableStyle} aria-label="Parametric Settlement Breakdown Table">
+          <table style={tableStyle} aria-label="Simulated settlement breakdown">
             <tbody>
               <tr style={trStyle}>
-                <th scope="row" style={thStyle}>Current Claim Status</th>
+                <th scope="row" style={thStyle}>Simulated Claim Status</th>
                 <td style={{ ...tdCodeStyle, color: '#00E676' }}>{claimStatus}</td>
               </tr>
               <tr style={trStyle}>
@@ -164,7 +164,7 @@ export const AccessibleCropCaseReport: React.FC<AccessibleCropCaseReportProps> =
                 <td style={tdCodeStyle}>${sample.baseSubsidyRatePerHectareUsd} USD / ha</td>
               </tr>
               <tr style={trStyle}>
-                <th scope="row" style={thStyle}>Total Eligible Subsidy Dispatched (P_subsidy)</th>
+                <th scope="row" style={thStyle}>Estimated Simulated Subsidy (P_subsidy)</th>
                 <td
                   style={{
                     ...tdCodeStyle,

@@ -45,7 +45,7 @@ export const ScenarioSwitcher: React.FC<ScenarioSwitcherProps> = ({
                 cursor: 'pointer',
               }}
             >
-              {sc.name} {sc.qualifiesForPayout ? '(QUALIFYING)' : '(NON-TRIGGER)'}
+              {sc.name}
             </button>
           );
         })}

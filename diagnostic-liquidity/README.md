@@ -2,6 +2,7 @@
 
 > **Project 04** of the Edge Systems Engineering Collection.  
 > A mobile-first agricultural crop-damage intake, explainable lesion triage, and parametric claim settlement prototype built with React 19, TypeScript, Vite, and HTML5 Canvas 2D.
+> All settlements are simulated. No signatures are generated and no money moves.
 
 ---
 
@@ -22,8 +23,9 @@
 3. **Explainable AI Confidence Engine (`DiagnosticConfidenceCard.tsx`)**:
    - Transparent $C_{score}$ calculation breakdown based on verified pathological symptoms.
    - Interactive Confidence Threshold Scrubber (0% to 100%) for real-time bounding box filtering.
-4. **Parametric Claim Settlement Rail (`ClaimSettlementCard.tsx`)**:
+4. **Simulated Claim Settlement (`ClaimSettlementCard.tsx`)**:
    - Instant calculation of parametric subsidy payout ($P_{subsidy}$) using $D_{ratio}$ damage ratio and $D_{threshold}$ eligibility threshold (15%).
+   - Adjudication, dispatch and settlement require a met threshold and a positive payout. At exactly 15%, the threshold is met but the payout is zero.
    - Interactive claim status stepper (`DRAFT` → `INTAKE_SUBMITTED` → `DIAGNOSTIC_EVALUATED` → `ADJUDICATION_PENDING` → `SUBSIDY_DISPATCHED` → `SETTLED`).
 5. **Accessible ARIA Report View (`AccessibleCropCaseReport.tsx`)**:
    - WCAG 2.1 AA screen reader fallback view with semantic `<table>`, `<dl>`, and live region announcements.
@@ -62,8 +64,8 @@ $$P_{subsidy} = \begin{cases}
 
 | Key Shortcut | Action Description |
 |---|---|
-| <kbd>1</kbd> | Select **Maize Northern Leaf Blight** Case ($3,230 USD) |
-| <kbd>2</kbd> | Select **Wheat Stem Rust** Case ($7,118 USD) |
+| <kbd>1</kbd> | Select **Maize Northern Leaf Blight** Case ($2,300 USD) |
+| <kbd>2</kbd> | Select **Wheat Stem Rust** Case ($7,050 USD) |
 | <kbd>3</kbd> | Select **Healthy Soybean** Case ($0 USD) |
 | <kbd>S</kbd> | Toggle **Laser Scan Line Animation** |
 | <kbd>B</kbd> | Toggle **AI Bounding Boxes Overlay** |
@@ -86,6 +88,9 @@ npm install
 # Run Vite local development server (Port 3003)
 npm run dev
 
+# Run existing diagnostic checks and payout guard tests (tested on Node 24)
+npm run test:payouts
+
 # Execute TypeScript type checking
 npm run lint
 
@@ -107,7 +112,7 @@ npm run build
 4. **Explainable AI Confidence Engine**:
    - Observe the $C_{score}$ gauge at **92% Confidence**.
    - Drag the **Confidence Threshold Filter** slider to `90%` to filter out low-confidence symptom matches.
-5. **Parametric Claim Settlement Rail**:
+5. **Simulated Claim Settlement**:
    - Inspect the parametric formula card showing $D_{ratio} = 38\%$, $D_{threshold} = 15\%$, and calculated liquidity payout of **$2,300 USD**.
    - Click **➡️ Advance to Next Step** to cycle through claim lifecycle (`ADJUDICATION_PENDING` → `SUBSIDY_DISPATCHED` → `SETTLED`).
 6. **In-App Testing & Accessibility**:

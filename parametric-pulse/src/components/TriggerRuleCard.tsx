@@ -1,25 +1,16 @@
 import React from 'react';
-import { CycloneCheckpoint, CoastalAsset, ParametricRule } from '../types';
-import { calculateHaversineDistance } from '../utils/geo';
+import { CycloneCheckpoint, ParametricRule } from '../types';
+import type { evaluatePayout } from '../state/payout';
 import { ShieldCheck, ShieldAlert } from 'lucide-react';
 
 interface TriggerRuleCardProps {
   rule: ParametricRule;
   checkpoint: CycloneCheckpoint;
-  asset: CoastalAsset;
+  evaluation: ReturnType<typeof evaluatePayout>;
 }
 
-export const TriggerRuleCard: React.FC<TriggerRuleCardProps> = ({ rule, checkpoint, asset }) => {
-  const distanceKm = calculateHaversineDistance(
-    checkpoint.lat,
-    checkpoint.lng,
-    asset.lat,
-    asset.lng
-  );
-
-  const windCondition = checkpoint.windSpeedKts >= rule.minWindSpeedKts;
-  const distanceCondition = distanceKm <= rule.maxDistanceKm;
-  const isRuleSatisfied = windCondition && distanceCondition;
+export const TriggerRuleCard: React.FC<TriggerRuleCardProps> = ({ rule, checkpoint, evaluation }) => {
+  const { distanceKm, windMet: windCondition, distanceMet: distanceCondition, assetMatches, eligible: isRuleSatisfied } = evaluation;
 
   const windProgressPercent = Math.min(100, Math.round((checkpoint.windSpeedKts / rule.minWindSpeedKts) * 100));
 
@@ -55,7 +46,7 @@ export const TriggerRuleCard: React.FC<TriggerRuleCardProps> = ({ rule, checkpoi
             fontWeight: 700,
           }}
         >
-          {isRuleSatisfied ? '● TRIGGER SATISFIED' : '○ PENDING THRESHOLD'}
+          {!assetMatches ? '○ ASSET NOT COVERED' : isRuleSatisfied ? '● TRIGGER SATISFIED' : '○ PENDING THRESHOLD'}
         </div>
       </div>
 
@@ -72,7 +63,7 @@ export const TriggerRuleCard: React.FC<TriggerRuleCardProps> = ({ rule, checkpoi
         }}
       >
         <div style={{ fontSize: '0.7rem', color: '#64748B', marginBottom: '4px' }}>EVALUATION INEQUALITY</div>
-        Trigger = (V_max ≥ {rule.minWindSpeedKts} kts) AND (Distance ≤ {rule.maxDistanceKm} km)
+        Trigger = (Asset = {rule.assetId}) AND (V_max ≥ {rule.minWindSpeedKts} kts) AND (Distance ≤ {rule.maxDistanceKm} km)
       </div>
 
       {/* Clause 1: Wind Speed Threshold */}
@@ -114,7 +105,7 @@ export const TriggerRuleCard: React.FC<TriggerRuleCardProps> = ({ rule, checkpoi
           fontSize: '0.85rem',
         }}
       >
-        <span style={{ color: '#94A3B8' }}>QUALIFYING LIQUIDITY PAYOUT:</span>
+        <span style={{ color: '#94A3B8' }}>SIMULATED PAYOUT IF ELIGIBLE:</span>
         <span style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: isRuleSatisfied ? '#10B981' : '#94A3B8', fontSize: '1rem' }}>
           ${(rule.payoutAmountUsd / 1_000_000).toFixed(2)}M USDC
         </span>

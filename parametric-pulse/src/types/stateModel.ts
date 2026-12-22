@@ -12,6 +12,7 @@ export interface AppState {
   playbackSpeed: number; // 1x, 2x, 4x
   selectedAssetId: string;
   payoutStep: PayoutStepStatus;
+  payoutRunId: number;
   payoutEvents: Array<{
     step: PayoutStepStatus;
     title: string;
@@ -32,7 +33,7 @@ export type AppAction =
   | { type: 'TOGGLE_PLAYBACK' }
   | { type: 'SET_PLAYBACK_SPEED'; payload: number }
   | { type: 'SET_SELECTED_ASSET'; payload: string }
-  | { type: 'SET_PAYOUT_STEP'; payload: PayoutStepStatus }
+  | { type: 'SET_PAYOUT_STEP'; payload: PayoutStepStatus; runId: number }
   | { type: 'RESET_PAYOUT' }
   | { type: 'SET_VIEW_MODE'; payload: ViewMode }
   | { type: 'SET_LOADING'; payload: boolean }

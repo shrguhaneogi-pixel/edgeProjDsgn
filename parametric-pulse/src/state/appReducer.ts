@@ -1,13 +1,16 @@
 import { AppState, AppAction } from '../types/stateModel';
+import { demoScenarios } from '../data/demoScenarios';
+import { nextPayoutStep, selectPayout } from './payout';
 
 export const initialAppState: AppState = {
   activeScenarioId: 'scenario-b-cat4',
-  scenarios: [],
+  scenarios: demoScenarios,
   currentHourIndex: 24, // Landfall checkpoint
   isPlaying: false,
   playbackSpeed: 1,
   selectedAssetId: 'asset-harbor-1',
   payoutStep: 'IDLE',
+  payoutRunId: 0,
   payoutEvents: [],
   viewMode: 'OPERATIONS_DASHBOARD',
   isLoading: false,
@@ -16,21 +19,22 @@ export const initialAppState: AppState = {
   reducedMotion: false
 };
 
+function resetPayout(state: AppState): AppState {
+  // Invalidate callbacks already queued before the timer cleanup, even across a restart.
+  return { ...state, payoutRunId: state.payoutRunId + 1, payoutStep: 'IDLE', payoutEvents: [] };
+}
+
 export function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case 'SET_SCENARIO':
-      return {
-        ...state,
-        activeScenarioId: action.payload,
-        payoutStep: 'IDLE',
-        payoutEvents: []
-      };
+      if (state.activeScenarioId === action.payload) return state;
+      return resetPayout({ ...state, activeScenarioId: action.payload });
 
-    case 'SET_HOUR_INDEX':
-      return {
-        ...state,
-        currentHourIndex: Math.max(0, Math.min(48, action.payload))
-      };
+    case 'SET_HOUR_INDEX': {
+      const currentHourIndex = Math.max(0, Math.min(48, action.payload));
+      if (currentHourIndex === state.currentHourIndex) return state;
+      return resetPayout({ ...state, currentHourIndex });
+    }
 
     case 'TOGGLE_PLAYBACK':
       return {
@@ -45,23 +49,17 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       };
 
     case 'SET_SELECTED_ASSET':
-      return {
-        ...state,
-        selectedAssetId: action.payload
-      };
+      if (state.selectedAssetId === action.payload) return state;
+      return resetPayout({ ...state, selectedAssetId: action.payload });
 
     case 'SET_PAYOUT_STEP':
-      return {
-        ...state,
-        payoutStep: action.payload
-      };
+      if (action.runId !== state.payoutRunId ||
+          action.payload !== nextPayoutStep[state.payoutStep] ||
+          !selectPayout(state)?.evaluation.eligible) return state;
+      return { ...state, payoutStep: action.payload };
 
     case 'RESET_PAYOUT':
-      return {
-        ...state,
-        payoutStep: 'IDLE',
-        payoutEvents: []
-      };
+      return resetPayout(state);
 
     case 'SET_VIEW_MODE':
       return {

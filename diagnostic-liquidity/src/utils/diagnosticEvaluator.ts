@@ -1,6 +1,10 @@
 import { BoundingBox, CropPhotoSample, SymptomMatch } from '../types';
 import { DiagnosticAssessmentState } from '../types/stateModel';
 
+export function canSettleClaim(assessment: DiagnosticAssessmentState): boolean {
+  return assessment.isThresholdMet && assessment.eligibleSubsidyUsd > 0;
+}
+
 /**
  * Calculates Crop Damage Severity Ratio D_ratio (%) based on lesion bounding box coverage.
  */

@@ -1,7 +1,6 @@
 import { useState, useReducer, useEffect } from 'react';
 import { initialAppState, appReducer } from './state/appReducer';
-import { demoScenarios } from './data/demoScenarios';
-import { interpolateTrackPoint } from './utils/geo';
+import { schedulePayoutStep, selectPayout } from './state/payout';
 import { Header } from './components/Header';
 import { StormCanvas2D } from './components/StormCanvas2D';
 import { TimeScrubber } from './components/TimeScrubber';
@@ -15,22 +14,11 @@ import { AlertCircle } from 'lucide-react';
 
 export default function App() {
   const [isTestModalOpen, setIsTestModalOpen] = useState(false);
-  const [state, dispatch] = useReducer(appReducer, {
-    ...initialAppState,
-    scenarios: demoScenarios,
-  });
-
-  const activeScenario =
-    state.scenarios.find((s) => s.id === state.activeScenarioId) || demoScenarios[0];
-
-  const currentCheckpoint = interpolateTrackPoint(
-    activeScenario.checkpoints,
-    state.currentHourIndex
+  const [state, dispatch] = useReducer(appReducer, initialAppState);
+  useEffect(
+    () => schedulePayoutStep(state.payoutStep, state.payoutRunId, dispatch),
+    [state.payoutStep, state.payoutRunId]
   );
-
-  const selectedAsset =
-    activeScenario.assets.find((a) => a.id === state.selectedAssetId) ||
-    activeScenario.assets[0];
 
   // Auto-play interval effect
   useEffect(() => {
@@ -46,22 +34,9 @@ export default function App() {
     return () => clearInterval(interval);
   }, [state.isPlaying, state.currentHourIndex, state.playbackSpeed]);
 
-  // Handle demo payout step sequence simulation
-  const handleExecutePayout = () => {
-    dispatch({ type: 'SET_PAYOUT_STEP', payload: 'EVALUATING' });
-    setTimeout(() => {
-      dispatch({ type: 'SET_PAYOUT_STEP', payload: 'TRIGGERED' });
-      setTimeout(() => {
-        dispatch({ type: 'SET_PAYOUT_STEP', payload: 'LIQUIDITY_LOCKED' });
-        setTimeout(() => {
-          dispatch({ type: 'SET_PAYOUT_STEP', payload: 'PAYOUT_DISPATCHED' });
-          setTimeout(() => {
-            dispatch({ type: 'SET_PAYOUT_STEP', payload: 'CONFIRMED' });
-          }, 800);
-        }, 800);
-      }, 800);
-    }, 800);
-  };
+  const selection = selectPayout(state);
+  if (!selection) return <p role="alert">No matching scenario or asset. Simulated payout unavailable.</p>;
+  const { scenario: activeScenario, checkpoint: currentCheckpoint, asset: selectedAsset, evaluation } = selection;
 
   return (
     <div style={{ minHeight: '100vh', background: '#06080F', color: '#F8FAFC', display: 'flex', flexDirection: 'column' }}>
@@ -97,7 +72,7 @@ export default function App() {
           <AccessibleTableFallback
             checkpoints={activeScenario.checkpoints}
             currentHour={state.currentHourIndex}
-            assets={activeScenario.assets}
+            selectedAsset={selectedAsset}
             rule={activeScenario.rule}
             onSelectHour={(h) => dispatch({ type: 'SET_HOUR_INDEX', payload: h })}
           />
@@ -136,12 +111,15 @@ export default function App() {
               <TriggerRuleCard
                 rule={activeScenario.rule}
                 checkpoint={currentCheckpoint}
-                asset={selectedAsset}
+                evaluation={evaluation}
               />
               <PayoutStateMachine
                 currentStep={state.payoutStep}
                 payoutAmountUsd={activeScenario.rule.payoutAmountUsd}
-                onExecutePayout={handleExecutePayout}
+                eligible={evaluation.eligible}
+                onExecutePayout={() => dispatch({
+                  type: 'SET_PAYOUT_STEP', payload: 'EVALUATING', runId: state.payoutRunId
+                })}
                 onReset={() => dispatch({ type: 'RESET_PAYOUT' })}
               />
             </div>

@@ -1,11 +1,11 @@
 import React from 'react';
 import { CycloneCheckpoint, CoastalAsset, ParametricRule } from '../types';
-import { calculateHaversineDistance } from '../utils/geo';
+import { evaluatePayout } from '../state/payout';
 
 interface AccessibleTableFallbackProps {
   checkpoints: CycloneCheckpoint[];
   currentHour: number;
-  assets: CoastalAsset[];
+  selectedAsset: CoastalAsset;
   rule: ParametricRule;
   onSelectHour: (hour: number) => void;
 }
@@ -13,12 +13,10 @@ interface AccessibleTableFallbackProps {
 export const AccessibleTableFallback: React.FC<AccessibleTableFallbackProps> = ({
   checkpoints,
   currentHour,
-  assets,
+  selectedAsset,
   rule,
   onSelectHour,
 }) => {
-  const selectedAsset = assets[0];
-
   return (
     <div
       style={{
@@ -37,7 +35,7 @@ export const AccessibleTableFallback: React.FC<AccessibleTableFallbackProps> = (
           ACCESSIBLE TELEMETRY TABLE (WCAG 2.1 AA COMPLIANT)
         </h2>
         <p style={{ color: '#94A3B8', fontSize: '0.875rem', marginTop: '4px' }}>
-          Full screen-reader compatible telemetry grid. Target Asset: {selectedAsset.name} (Hazard Radius: {selectedAsset.hazardRadiusKm} km).
+          Selected asset: {selectedAsset.name}. Simulated payout rule: {rule.assetId}, at least {rule.minWindSpeedKts} kts within {rule.maxDistanceKm} km.
         </p>
       </div>
 
@@ -66,10 +64,7 @@ export const AccessibleTableFallback: React.FC<AccessibleTableFallbackProps> = (
           </thead>
           <tbody>
             {checkpoints.map((cp) => {
-              const distanceKm = calculateHaversineDistance(cp.lat, cp.lng, selectedAsset.lat, selectedAsset.lng);
-              const windMet = cp.windSpeedKts >= rule.minWindSpeedKts;
-              const distMet = distanceKm <= rule.maxDistanceKm;
-              const isTriggered = windMet && distMet;
+              const { distanceKm, windMet, distanceMet, assetMatches, eligible } = evaluatePayout(rule, cp, selectedAsset);
               const isSelected = cp.hour === currentHour;
 
               return (
@@ -83,12 +78,12 @@ export const AccessibleTableFallback: React.FC<AccessibleTableFallbackProps> = (
                 >
                   <td style={{ padding: '10px', fontWeight: isSelected ? 700 : 400 }}>{cp.timestamp}</td>
                   <td style={{ padding: '10px' }}>{cp.lat}°N, {cp.lng}°W</td>
-                  <td style={{ padding: '10px', color: cp.windSpeedKts >= 130 ? '#EF4444' : '#F8FAFC' }}>{cp.windSpeedKts} kts</td>
+                  <td style={{ padding: '10px', color: windMet ? '#EF4444' : '#F8FAFC' }}>{cp.windSpeedKts} kts</td>
                   <td style={{ padding: '10px' }}>{cp.pressureHpa} hPa</td>
                   <td style={{ padding: '10px' }}>{cp.category}</td>
-                  <td style={{ padding: '10px', color: distanceKm <= 45 ? '#EF4444' : '#94A3B8' }}>{distanceKm} km</td>
-                  <td style={{ padding: '10px', fontWeight: 700, color: isTriggered ? '#10B981' : '#64748B' }}>
-                    {isTriggered ? '✓ SATISFIED' : '○ PENDING'}
+                  <td style={{ padding: '10px', color: distanceMet ? '#EF4444' : '#94A3B8' }}>{distanceKm} km</td>
+                  <td style={{ padding: '10px', fontWeight: 700, color: eligible ? '#10B981' : '#94A3B8' }}>
+                    {!assetMatches ? '○ ASSET NOT COVERED' : eligible ? '✓ SATISFIED' : '○ PENDING'}
                   </td>
                   <td style={{ padding: '10px' }}>
                     <button

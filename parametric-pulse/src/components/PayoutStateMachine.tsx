@@ -3,22 +3,24 @@ import { CheckCircle2, Clock } from 'lucide-react';
 
 interface PayoutStateMachineProps {
   currentStep: PayoutStepStatus;
+  eligible: boolean;
   payoutAmountUsd: number;
   onExecutePayout: () => void;
   onReset: () => void;
 }
 
 const stepsList: Array<{ step: PayoutStepStatus; title: string; desc: string }> = [
-  { step: 'IDLE', title: 'Station Monitoring', desc: 'Oracle telemetry streaming active.' },
-  { step: 'EVALUATING', title: 'Evaluating Thresholds', desc: 'Wind & distance metrics computed.' },
-  { step: 'TRIGGERED', title: 'Trigger Rule Met', desc: 'Qualifying cyclone threshold crossed.' },
-  { step: 'LIQUIDITY_LOCKED', title: 'Reserving Liquidity', desc: 'USDC vault funds locked on-chain.' },
-  { step: 'PAYOUT_DISPATCHED', title: 'Dispatching Payout', desc: 'Parametric settlement transaction signed.' },
-  { step: 'CONFIRMED', title: 'Settlement Confirmed', desc: 'Emergency funds received by municipality.' },
+  { step: 'IDLE', title: 'Station Monitoring', desc: 'Demo telemetry selected.' },
+  { step: 'EVALUATING', title: 'Evaluating Thresholds', desc: 'Check asset, wind and distance.' },
+  { step: 'TRIGGERED', title: 'Trigger Rule Met', desc: 'All three conditions satisfied.' },
+  { step: 'LIQUIDITY_LOCKED', title: 'Reserving Liquidity', desc: 'Simulated vault reservation.' },
+  { step: 'PAYOUT_DISPATCHED', title: 'Dispatching Payout', desc: 'Simulated transaction signature.' },
+  { step: 'CONFIRMED', title: 'Simulated Settlement', desc: 'No funds are transferred.' },
 ];
 
 export const PayoutStateMachine: React.FC<PayoutStateMachineProps> = ({
   currentStep,
+  eligible,
   payoutAmountUsd,
   onExecutePayout,
   onReset,
@@ -28,6 +30,7 @@ export const PayoutStateMachine: React.FC<PayoutStateMachineProps> = ({
   };
 
   const currentIndex = getStepIndex(currentStep);
+  const canStart = eligible && currentStep === 'IDLE';
 
   return (
     <div
@@ -44,30 +47,30 @@ export const PayoutStateMachine: React.FC<PayoutStateMachineProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
           <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 600, color: '#F8FAFC' }}>
-            AUDITABLE PAYOUT WORKFLOW
+            SIMULATED PAYOUT WORKFLOW
           </h3>
           <span style={{ fontSize: '0.75rem', color: '#94A3B8', fontFamily: 'JetBrains Mono, monospace' }}>
-            SOLANA DEVNET SIMULATION ENGINE
+            LOCAL DEMO · NO TRANSACTIONS
           </span>
         </div>
-        <div style={{ display: 'flex', gap: '8px' }}>
-          {currentStep === 'IDLE' || currentStep === 'EVALUATING' ? (
-            <button
-              onClick={onExecutePayout}
-              style={{
-                background: '#10B981',
-                color: '#06080F',
-                border: 'none',
-                borderRadius: '4px',
-                padding: '6px 14px',
-                fontWeight: 700,
-                fontSize: '0.8rem',
-                cursor: 'pointer',
-              }}
-            >
-              EXECUTE DEMO PAYOUT
-            </button>
-          ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <button
+            disabled={!canStart}
+            onClick={onExecutePayout}
+            style={{
+              background: canStart ? '#10B981' : '#94A3B8',
+              color: '#06080F',
+              border: 'none',
+              borderRadius: '4px',
+              padding: '6px 14px',
+              fontWeight: 700,
+              fontSize: '0.8rem',
+              cursor: canStart ? 'pointer' : 'not-allowed',
+            }}
+          >
+            EXECUTE DEMO PAYOUT
+          </button>
+          {currentStep !== 'IDLE' && (
             <button
               onClick={onReset}
               style={{
@@ -137,9 +140,9 @@ export const PayoutStateMachine: React.FC<PayoutStateMachineProps> = ({
             color: '#10B981',
           }}
         >
-          <div>✓ PAYOUT SETTLED: ${(payoutAmountUsd / 1_000_000).toFixed(2)}M USDC</div>
+          <div>✓ SIMULATED SETTLEMENT: ${(payoutAmountUsd / 1_000_000).toFixed(2)}M USDC</div>
           <div style={{ color: '#94A3B8', marginTop: '4px', wordBreak: 'break-all' }}>
-            TX HASH: 5Kx2...9PqL4zW8m7vN1bC3xR6yA8zB0
+            SIMULATED SIGNATURE: 5Kx2...9PqL4zW8m7vN1bC3xR6yA8zB0
           </div>
         </div>
       )}

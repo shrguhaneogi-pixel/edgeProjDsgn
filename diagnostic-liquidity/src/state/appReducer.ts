@@ -1,7 +1,7 @@
 import { DEMO_CROP_SAMPLES } from '../data/demoCropData';
 import { ClaimStatus } from '../types';
 import { AppAction, AppState } from '../types/stateModel';
-import { evaluateCropSample } from '../utils/diagnosticEvaluator';
+import { canSettleClaim, evaluateCropSample } from '../utils/diagnosticEvaluator';
 
 export function createInitialState(sampleId: string = 'sample-maize-blight'): AppState {
   const sample = DEMO_CROP_SAMPLES.find(s => s.id === sampleId) || DEMO_CROP_SAMPLES[0];
@@ -45,19 +45,16 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       };
     }
 
-    case 'ADVANCE_CLAIM_STATUS': {
-      const nextStatus = NEXT_CLAIM_STATUS[state.claimStatus];
-      return {
-        ...state,
-        claimStatus: nextStatus
-      };
+    case 'ADVANCE_CLAIM_STATUS':
+    case 'SET_CLAIM_STATUS': {
+      const claimStatus = action.type === 'SET_CLAIM_STATUS'
+        ? action.payload
+        : NEXT_CLAIM_STATUS[state.claimStatus];
+      const requiresPayout = claimStatus === 'ADJUDICATION_PENDING' ||
+        claimStatus === 'SUBSIDY_DISPATCHED' || claimStatus === 'SETTLED';
+      if (requiresPayout && !canSettleClaim(state.assessment)) return state;
+      return { ...state, claimStatus };
     }
-
-    case 'SET_CLAIM_STATUS':
-      return {
-        ...state,
-        claimStatus: action.payload
-      };
 
     case 'SET_CONFIDENCE_FILTER':
       return {

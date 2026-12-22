@@ -1,13 +1,13 @@
 # Parametric Pulse
 > **Smart-Contract Cyclone Liquidity Operational Workspace**  
-> When a measurable disaster threshold is crossed, emergency capital moves with transparency, speed, and an auditable on-chain trail.
+> Local simulation only. Settlements and signatures are simulated; no transaction is signed or sent.
 
 ![Status](https://img.shields.io/badge/status-completed_prototype-success) ![Stack](https://img.shields.io/badge/stack-React_19_|_TypeScript_|_Canvas_2D-00E5FF) ![Build](https://img.shields.io/badge/build-passing-brightgreen)
 
 ---
 
 ## 1. Product Overview & Core Narrative
-Parametric Pulse is a climate-risk operational workspace for visualizing a tropical cyclone's projected path, translating verified environmental measurements into transparent parametric trigger conditions, and demonstrating how a qualifying extreme weather event automatically initiates a parametric liquidity payout.
+Parametric Pulse visualizes a cyclone track and lets you start a simulated payout when the selected asset matches the rule, wind meets the minimum and distance is within the limit. Changing the scenario, asset or hour (including playback) resets the run. `observationWindowHours` is unused; eligibility is evaluated at the selected hour only.
 
 Instead of making emergency directors inspect dense financial spreadsheets, Parametric Pulse unifies storm trajectory telemetry, exposed coastal infrastructure, rule evaluation formulas, and liquidity settlement into one operational interface.
 
@@ -44,6 +44,9 @@ npm install
 # Run development server (Port 3000)
 npm run dev
 
+# Run existing geo checks and payout guard tests (Node 24)
+npm run test:payouts
+
 # Run TypeScript type check
 npm run lint
 
@@ -57,14 +60,14 @@ npm run build
 1. **Introduction (0:00 - 0:20):** Open the workspace. Explain the core problem: parametric insurance speeds up emergency relief, but traditional trigger evaluation lacks visual transparency.
 2. **Trajectory Scrubbing (0:20 - 0:50):** Drag the temporal scrubber from T+0h to T+24h. Watch the Canvas 2D storm advance along its spline track toward Port Aurora Deepwater Harbor, updating wind speed and pressure gauges in real time.
 3. **Trigger Evaluation (0:50 - 1:20):** Point to the Trigger Rule Card. Show how at T+24h, Category 4 winds (135 kts) and 0km proximity cross the rule inequality threshold ($V \ge 130\text{ kts} \land d \le 45\text{ km}$), flipping status to **TRIGGER SATISFIED**.
-4. **Auditable Payout Execution (1:20 - 1:40):** Click **EXECUTE DEMO PAYOUT**. Watch the state machine transition through Liquidity Locking, Payout Dispatching, and Settlement Confirmation ($1,500,000 USDC).
+4. **Simulated Payout (1:20 - 1:40):** Pause at T+24h on the harbor and click **EXECUTE DEMO PAYOUT**. Watch the simulated settlement ($1,500,000 USDC) and signature appear.
 5. **Scenario Comparison & Unit Tests (1:40 - 2:00):** Switch to Scenario A (Category 2 Bypass). Demonstrate that the rule correctly remains **PENDING** due to bypassing the hazard radius. Click **RUN TESTS** in the header to execute the in-app test runner.
 
 ---
 
 ## 6. Deterministic Demo Scenarios
-- **Scenario B (Qualifying):** Cyclone Maya (Category 4 Landfall, Max Wind 135 kts, Landfall Dist 18 km at T+24h). Trigger Status: `SATISFIED`. Payout Amount: `$1,500,000 USDC`.
-- **Scenario A (Non-Qualifying):** Tropical Storm Nuri (Category 2 Bypass, Max Wind 90 kts, Landfall Dist 85 km). Trigger Status: `NOT SATISFIED`.
+- **Scenario B at T+24h:** 135 kts, 0 km from the covered harbor. The grid is within 45 km (39.7 km), but neither it nor the hospital is covered by this rule.
+- **Scenario A at T+24h:** 90 kts, 170.6 km from the harbor. Neither threshold is met.
 
 ---
 

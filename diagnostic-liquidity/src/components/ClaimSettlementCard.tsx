@@ -1,6 +1,7 @@
 import React from 'react';
 import { ClaimStatus, CropPhotoSample } from '../types';
 import { DiagnosticAssessmentState } from '../types/stateModel';
+import { canSettleClaim } from '../utils/diagnosticEvaluator';
 
 interface ClaimSettlementCardProps {
   sample: CropPhotoSample;
@@ -14,9 +15,9 @@ const CLAIM_STEPS: { status: ClaimStatus; label: string; icon: string }[] = [
   { status: 'DRAFT', label: 'Draft Intake', icon: '📝' },
   { status: 'INTAKE_SUBMITTED', label: 'Photo Uploaded', icon: '📷' },
   { status: 'DIAGNOSTIC_EVALUATED', label: 'AI Diagnosed', icon: '🔬' },
-  { status: 'ADJUDICATION_PENDING', label: 'Adjudicated', icon: '⚡' },
-  { status: 'SUBSIDY_DISPATCHED', label: 'Dispatched', icon: '💸' },
-  { status: 'SETTLED', label: 'Settled', icon: '✅' },
+  { status: 'ADJUDICATION_PENDING', label: 'Pending adjudication', icon: '⚡' },
+  { status: 'SUBSIDY_DISPATCHED', label: 'Simulated dispatch', icon: '💸' },
+  { status: 'SETTLED', label: 'Simulated settlement', icon: '✅' },
 ];
 
 export const ClaimSettlementCard: React.FC<ClaimSettlementCardProps> = ({
@@ -28,6 +29,8 @@ export const ClaimSettlementCard: React.FC<ClaimSettlementCardProps> = ({
 }) => {
   const currentStepIndex = CLAIM_STEPS.findIndex((s) => s.status === claimStatus);
   const isFullySettled = claimStatus === 'SETTLED';
+  const eligible = canSettleClaim(assessment);
+  const canAdvance = !isFullySettled && (eligible || claimStatus === 'DRAFT' || claimStatus === 'INTAKE_SUBMITTED');
 
   const dRatio = sample.damageSeverityPercent;
   const dThreshold = 15;
@@ -36,24 +39,24 @@ export const ClaimSettlementCard: React.FC<ClaimSettlementCardProps> = ({
   const maxPotential = hectares * baseRate;
 
   return (
-    <section aria-label="Parametric Subsidy Claim Settlement" style={containerStyle}>
+    <section aria-label="Simulated subsidy claim settlement" style={containerStyle}>
       <div style={headerStyle}>
         <div style={titleGroupStyle}>
           <span style={iconStyle}>💸</span>
           <div>
-            <h3 style={titleStyle}>Parametric Claim Settlement Rail</h3>
-            <p style={subtitleStyle}>Algorithmic crop insurance disbursement engine</p>
+            <h3 style={titleStyle}>Simulated Claim Settlement</h3>
+            <p style={subtitleStyle}>Demo only. No signatures or funds are sent.</p>
           </div>
         </div>
         <div
           style={{
             ...statusBadgeStyle,
-            background: assessment.isThresholdMet ? '#00E67622' : '#8B949E22',
-            color: assessment.isThresholdMet ? '#00E676' : '#8B949E',
-            borderColor: assessment.isThresholdMet ? '#00E67666' : '#8B949E66',
+            background: eligible ? '#00E67622' : '#8B949E22',
+            color: eligible ? '#00E676' : '#8B949E',
+            borderColor: eligible ? '#00E67666' : '#8B949E66',
           }}
         >
-          {assessment.isThresholdMet ? 'ELIGIBLE FOR PAYOUT' : 'BELOW THRESHOLD (0 USD)'}
+          {eligible ? 'ELIGIBLE FOR SIMULATION' : assessment.isThresholdMet ? 'NO POSITIVE PAYOUT' : 'BELOW THRESHOLD'}
         </div>
       </div>
 
@@ -89,11 +92,11 @@ export const ClaimSettlementCard: React.FC<ClaimSettlementCardProps> = ({
             <div style={payoutSubValueStyle}>${maxPotential.toLocaleString()} USD</div>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={payoutLabelStyle}>Calculated Liquidity Dispatched</div>
+            <div style={payoutLabelStyle}>Estimated simulated payout</div>
             <div
               style={{
                 ...payoutMainValueStyle,
-                color: assessment.eligibleSubsidyUsd > 0 ? '#00E676' : '#8B949E',
+                color: eligible ? '#00E676' : '#8B949E',
               }}
             >
               ${assessment.eligibleSubsidyUsd.toLocaleString()} USD
@@ -146,14 +149,16 @@ export const ClaimSettlementCard: React.FC<ClaimSettlementCardProps> = ({
         <div style={actionsRowStyle}>
           <button
             onClick={onAdvanceStatus}
-            disabled={isFullySettled}
+            disabled={!canAdvance}
             style={{
               ...advanceButtonStyle,
-              opacity: isFullySettled ? 0.5 : 1,
-              cursor: isFullySettled ? 'not-allowed' : 'pointer',
+              opacity: canAdvance ? 1 : 0.5,
+              cursor: canAdvance ? 'pointer' : 'not-allowed',
             }}
           >
-            {isFullySettled ? '✅ Claim Fully Settled' : `➡️ Advance to Next Step (${CLAIM_STEPS[Math.min(currentStepIndex + 1, CLAIM_STEPS.length - 1)].label})`}
+            {isFullySettled ? '✅ Simulated settlement complete' : !canAdvance
+              ? 'Settlement unavailable'
+              : `➡️ Advance to Next Step (${CLAIM_STEPS[currentStepIndex + 1].label})`}
           </button>
 
           <button onClick={onResetState} style={resetButtonStyle}>
