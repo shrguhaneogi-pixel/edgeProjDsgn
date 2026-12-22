@@ -10,7 +10,7 @@ All five applications are standardized with deterministic dev/preview ports (`st
 
 | Folder | Application | Experience Focus | Local Port | Default Base Path | Visual Accent |
 |---|---|---|:---:|:---:|:---:|
-| `.` (Root) | **Ecosystem Hub** | Gateway directory, architecture overview, and launchpad | `5173` | `/` | `#38BDF8` |
+| `.` (Root) | **Ecosystem Hub** | Gateway directory, architecture overview, and launchpad | `5180` | `/` | `#38BDF8` |
 | `barter-bridge/` | **The Barter Bridge** | Civic trade-offs, AST rule evaluation, Borda ranking | `5173` | `/barter-bridge/` | `#B2FF05` |
 | `diagnostic-liquidity/` | **Diagnostic Liquidity** | Mobile crop intake, Canvas 2D lesion HUD, subsidy triage | `5174` | `/diagnostic-liquidity/` | `#00E676` |
 | `horizon-scrape/` | **Horizon-Scrape** | Dual-stage photo dehazing, smog map, 24h scrubber | `5175` | `/horizon-scrape/` | `#FFD600` |
@@ -24,7 +24,7 @@ All five applications are standardized with deterministic dev/preview ports (`st
 Every application mounts `EcosystemNav` (`src/components/EcosystemNav.tsx`) at the top of its layout. The navigation bar operates with **zero runtime npm dependencies** using high-contrast dark glassmorphism styling (`backdrop-filter: blur(10px)`, `z-index: 9999`) and features a 3-tier environment-aware URL resolution engine:
 
 1. **Explicit Subdomain Override (Strategy B)**: Inspects `import.meta.env.VITE_APP_<UPPER_SNAKE_NAME>_URL` for custom production subdomains.
-2. **Local Multi-Server Dev Fallback (`import.meta.env.DEV`)**: Directs to `http://localhost:<assigned-port>/<project-slug>/` so developers can switch between simultaneously running local servers with a single click.
+2. **Local Multi-Server Dev Fallback (`import.meta.env.DEV`)**: Directs to `http://localhost:<assigned-port>/<project-slug>/` so developers can switch between simultaneously running local servers with a single click. The hub link uses `http://localhost:5180/`.
 3. **Production Subpath Default (Strategy A & C)**: Routes to `/<project-slug>/` for single-domain subpath deployments.
 
 ---
@@ -82,24 +82,32 @@ npm run install:all
 ```
 This runs `npm ci` separately in all five apps. For just one app, run `npm ci` and `npm run build` inside its directory, or use a prefix from the repository root, for example `npm ci --prefix horizon-scrape`.
 
-### 2. Run Applications Simultaneously
-Each application runs on its assigned port without port collision:
+### 2. Start the hub and the five applications
+Use one terminal per process. The hub is on port `5180`. Each application keeps its assigned port. Open [http://localhost:5180/](http://localhost:5180/) after every process is listening.
+
 ```bash
-# Terminal 1: Barter Bridge (Port 5173)
+# Terminal 1: Ecosystem Hub (Port 5180)
+npm run dev:hub
+
+# Terminal 2: Barter Bridge (Port 5173)
 cd barter-bridge && npm run dev
 
-# Terminal 2: Diagnostic Liquidity (Port 5174)
+# Terminal 3: Diagnostic Liquidity (Port 5174)
 cd diagnostic-liquidity && npm run dev
 
-# Terminal 3: Horizon-Scrape (Port 5175)
+# Terminal 4: Horizon-Scrape (Port 5175)
 cd horizon-scrape && npm run dev
 
-# Terminal 4: Parametric Pulse (Port 5176)
+# Terminal 5: Parametric Pulse (Port 5176)
 cd parametric-pulse && npm run dev
 
-# Terminal 5: Sacrificial Pathways (Port 5177)
+# Terminal 6: Sacrificial Pathways (Port 5177)
 cd sacrificial-pathways && npm run dev
 ```
+
+From the hub, each card opens that application's local development URL. The suite bar in each application includes a Hub link back to `http://localhost:5180/`.
+
+Port, slug, name, and `VITE_APP_*_URL` values live in `scripts/apps-manifest.json`. `npm run test:all` fails if the hub page or any `EcosystemNav.tsx` copy disagrees with that file. The check does not write files into the apps.
 
 ### 3. Build & Validate Monorepo
 ```bash
@@ -111,7 +119,12 @@ npm run test:all
 
 # Execute unified production build
 npm run build:unified
+
+# Serve the merged dist/ directory on port 4173
+npm run serve:unified
 ```
+
+`npm run serve:unified` is a no-dependency Node static server. It serves an existing file when the request matches one, then applies the same fallbacks as `dist/_redirects`: `/<slug>/*` returns `/<slug>/index.html`, and any other unmatched path returns `/index.html`.
 
 ---
 

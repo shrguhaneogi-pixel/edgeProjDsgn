@@ -1,0 +1,40 @@
+{
+  "hub": {
+    "slug": "hub",
+    "name": "Hub",
+    "port": 5180,
+    "envKey": "VITE_APP_HUB_URL"
+  },
+  "apps": [
+    {
+      "slug": "barter-bridge",
+      "name": "Barter Bridge",
+      "port": 5173,
+      "envKey": "VITE_APP_BARTER_BRIDGE_URL"
+    },
+    {
+      "slug": "diagnostic-liquidity",
+      "name": "Diagnostic Liquidity",
+      "port": 5174,
+      "envKey": "VITE_APP_DIAGNOSTIC_LIQUIDITY_URL"
+    },
+    {
+      "slug": "horizon-scrape",
+      "name": "Horizon Scrape",
+      "port": 5175,
+      "envKey": "VITE_APP_HORIZON_SCRAPE_URL"
+    },
+    {
+      "slug": "parametric-pulse",
+      "name": "Parametric Pulse",
+      "port": 5176,
+      "envKey": "VITE_APP_PARAMETRIC_PULSE_URL"
+    },
+    {
+      "slug": "sacrificial-pathways",
+      "name": "Sacrificial Pathways",
+      "port": 5177,
+      "envKey": "VITE_APP_SACRIFICIAL_PATHWAYS_URL"
+    }
+  ]
+}
