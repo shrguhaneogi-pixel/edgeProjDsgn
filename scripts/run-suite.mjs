@@ -63,6 +63,17 @@ if (!process.env.npm_execpath) {
   );
   process.exitCode = 1;
 } else {
+  const manifestCheck = spawnSync(
+    process.execPath,
+    [path.join(rootDir, 'scripts', 'check-manifest.mjs')],
+    { cwd: rootDir, stdio: 'inherit' }
+  );
+  const manifestExit = manifestCheck.error ? 1 : (manifestCheck.status ?? 1);
+  if (manifestCheck.error) {
+    console.error(manifestCheck.error.message);
+  }
+  record('hub', 'manifest', manifestExit, manifestExit === 0);
+
   for (const app of APPS) {
     const loaded = readScripts(app);
     if (loaded.error) {

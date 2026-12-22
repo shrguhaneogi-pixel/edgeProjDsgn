@@ -7,7 +7,9 @@
   "scripts": {
     "build:unified": "node scripts/build-unified.mjs",
     "build:all": "npm run build --prefix barter-bridge && npm run build --prefix diagnostic-liquidity && npm run build --prefix horizon-scrape && npm run build --prefix parametric-pulse && npm run build --prefix sacrificial-pathways",
+    "dev:hub": "node scripts/serve-hub.mjs",
     "install:all": "npm ci --prefix barter-bridge && npm ci --prefix diagnostic-liquidity && npm ci --prefix horizon-scrape && npm ci --prefix parametric-pulse && npm ci --prefix sacrificial-pathways",
+    "serve:unified": "node scripts/serve-unified.mjs",
     "typecheck:all": "npm run typecheck --prefix barter-bridge && npm run typecheck --prefix diagnostic-liquidity && npm run typecheck --prefix horizon-scrape && npm run typecheck --prefix parametric-pulse && npm run typecheck --prefix sacrificial-pathways",
     "test:all": "node scripts/run-suite.mjs"
   },

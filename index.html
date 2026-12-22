@@ -319,10 +319,11 @@
 
   <script>
     // In local development, dynamic fallback links point directly to assigned local server ports
-    // when running multi-server dev. When previewing a unified static build (e.g. via `npx serve dist`
-    // on port 3000, 4173, or 8080), relative subpaths are preserved to support static routing out-of-the-box.
+    // when running multi-server dev. The hub itself is served on port 5180. When previewing a
+    // unified static build (for example via `npm run serve:unified` on port 4173), relative
+    // subpaths are preserved to support static routing out-of-the-box.
     const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    const isStaticPreview = isLocalhost && window.location.port !== '' && !['5173', '5174', '5175', '5176', '5177'].includes(window.location.port) && !window.location.search.includes('dev=true');
+    const isStaticPreview = isLocalhost && window.location.port !== '' && !['5180', '5173', '5174', '5175', '5176', '5177'].includes(window.location.port) && !window.location.search.includes('dev=true');
 
     if (isLocalhost && !isStaticPreview) {
       const cards = document.querySelectorAll('.app-card');

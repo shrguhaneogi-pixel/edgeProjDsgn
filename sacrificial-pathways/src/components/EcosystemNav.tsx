@@ -18,7 +18,7 @@ const APPS: AppItem[] = [
     id: 'hub',
     name: 'Hub',
     slug: '',
-    port: 5173,
+    port: 5180,
     envKey: 'VITE_APP_HUB_URL',
     description: 'Landing Hub Gateway'
   },
@@ -93,7 +93,7 @@ export const EcosystemNav: React.FC<EcosystemNavProps> = ({ currentApp }) => {
     // 2. Hub special-case resolution
     if (app.id === 'hub') {
       if (import.meta.env.DEV) {
-        return 'http://localhost:5173/';
+        return 'http://localhost:5180/';
       }
       return '/';
     }
