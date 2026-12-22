@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Install barter-bridge
+        run: npm ci --prefix barter-bridge
+      - name: Install diagnostic-liquidity
+        run: npm ci --prefix diagnostic-liquidity
+      - name: Install horizon-scrape
+        run: npm ci --prefix horizon-scrape
+      - name: Install parametric-pulse
+        run: npm ci --prefix parametric-pulse
+      - name: Install sacrificial-pathways
+        run: npm ci --prefix sacrificial-pathways
+      - name: Run suite
+        run: npm run test:all

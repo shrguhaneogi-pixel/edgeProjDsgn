@@ -50,7 +50,7 @@ npm run dev
 npm run test:demo
 
 # Run TypeScript type check
-npm run lint
+npm run typecheck
 
 # Build production bundle
 npm run build

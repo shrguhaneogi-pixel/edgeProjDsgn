@@ -68,7 +68,7 @@ npm ci
 npm run dev
 
 # Run the TypeScript type check
-npm run lint
+npm run typecheck
 
 # Compile production build
 npm run build

@@ -97,7 +97,7 @@ npm run test:payouts
 npm run test:demo
 
 # Execute TypeScript type checking
-npm run lint
+npm run typecheck
 
 # Build production bundle
 npm run build

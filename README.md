@@ -104,7 +104,10 @@ cd sacrificial-pathways && npm run dev
 ### 3. Build & Validate Monorepo
 ```bash
 # Run type checks across all 5 applications
-npm run lint:all
+npm run typecheck:all
+
+# Typecheck, test, build, and assemble the suite
+npm run test:all
 
 # Execute unified production build
 npm run build:unified

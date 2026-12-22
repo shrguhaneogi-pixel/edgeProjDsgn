@@ -48,7 +48,7 @@ npm run dev
 npm run test:payouts
 
 # Run TypeScript type check
-npm run lint
+npm run typecheck
 
 # Build production bundle
 npm run build

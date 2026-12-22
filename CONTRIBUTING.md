@@ -3,9 +3,10 @@
 ## Install and build
 Use the [tested Node.js and npm versions](README.md#1-install-dependencies). Each app owns its lockfile and dependencies. Never share `node_modules` between apps. For a legacy junction, remove only the junction, not its target, before installing.
 
-- One app: run `npm ci` then `npm run build` in its directory.
-- All five: run `npm run install:all` at the root, then `npm run build:all` for independent bundles or `npm run build:unified` for the assembled site.
+- One app: run `npm ci` then `npm run typecheck`, each `test:*` script, and `npm run build` in its directory.
+- All five: run `npm run install:all` at the root, then `npm run test:all`. `test:all` typechecks, runs every `test:*` script, builds each app, then assembles the unified site. `npm run typecheck:all` runs only the TypeScript checks. `npm run build:all` still builds independent bundles.
 - Builds do not install dependencies. If a manifest changes, review its matching lockfile. A clean install and build should not change tracked files.
+- GitHub Actions runs the same `npm ci` per app and `npm run test:all` on Ubuntu and Windows with Node 24.24.0.
 
 `install:all` runs a plain `npm ci --prefix <app>` in each of the five apps. The repository has no `.npmrc`.
 
