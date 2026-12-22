@@ -189,6 +189,65 @@ if (hub && Array.isArray(apps)) {
   }
 }
 
+if (hub && Array.isArray(apps)) {
+  const vercelPath = path.join(rootDir, 'vercel.json');
+  const vercelText = readText(vercelPath);
+  if (vercelText) {
+    let vercelConfig;
+    try {
+      vercelConfig = JSON.parse(vercelText);
+    } catch (err) {
+      fail(`Invalid vercel.json: ${err.message}`);
+    }
+    if (vercelConfig) {
+      const rewrites = vercelConfig.rewrites;
+      if (!Array.isArray(rewrites)) {
+        fail('vercel.json is missing a rewrites array');
+      } else {
+        const expectedSlugRewrites = apps.map((app) => ({
+          source: `/${app.slug}/:path*`,
+          destination: `/${app.slug}/index.html`
+        }));
+        for (const expected of expectedSlugRewrites) {
+          const found = rewrites.find((rule) => rule && rule.source === expected.source);
+          if (!found) {
+            fail(`vercel.json is missing rewrite ${expected.source} -> ${expected.destination}`);
+            continue;
+          }
+          if (found.destination !== expected.destination) {
+            fail(
+              `vercel.json rewrite ${expected.source} destination ${found.destination} disagrees with ${expected.destination}`
+            );
+          }
+        }
+
+        const allowedSources = new Set([
+          ...expectedSlugRewrites.map((rule) => rule.source),
+          '/:path*'
+        ]);
+        for (const rule of rewrites) {
+          if (!rule || typeof rule.source !== 'string') {
+            fail('vercel.json has a rewrite without a source');
+            continue;
+          }
+          if (!allowedSources.has(rule.source)) {
+            fail(`vercel.json rewrite source ${rule.source} is not in scripts/apps-manifest.json`);
+          }
+        }
+
+        const hubRewrite = rewrites.find((rule) => rule && rule.source === '/:path*');
+        if (!hubRewrite) {
+          fail('vercel.json is missing rewrite /:path* -> /index.html');
+        } else if (hubRewrite.destination !== '/index.html') {
+          fail(
+            `vercel.json rewrite /:path* destination ${hubRewrite.destination} disagrees with /index.html`
+          );
+        }
+      }
+    }
+  }
+}
+
 if (errors.length > 0) {
   for (const message of errors) {
     console.error(message);
@@ -196,4 +255,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log('Manifest agrees with the hub and every EcosystemNav copy.');
+console.log('Manifest agrees with the hub, every EcosystemNav copy, and root vercel.json rewrites.');

@@ -33,20 +33,32 @@ Every application mounts `EcosystemNav` (`src/components/EcosystemNav.tsx`) at t
 
 The repository is architected to deploy seamlessly under three distinct operational strategies without modifying application source code:
 
-### Strategy A: Subpath Reverse Proxy (Microservices)
-Host each of the five applications as an independent Vercel project (e.g. `barter-bridge.vercel.app`, `diagnostic-liquidity.vercel.app`), then route them under a single root domain via root `vercel.json` rewrites:
+### Strategy A: Unified Vercel static build
+The root Vercel project builds the whole suite into one static `dist/` directory. Root `vercel.json` sets the install command, build command, and output directory. Property names follow [Vercel project configuration](https://vercel.com/docs/project-configuration) and the [`vercel.json` reference](https://vercel.com/docs/project-configuration/vercel-json):
 
 ```json
 {
+  "installCommand": "npm run install:all",
+  "buildCommand": "npm run build:unified",
+  "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/barter-bridge/:path*", "destination": "https://barter-bridge.vercel.app/barter-bridge/:path*" },
-    { "source": "/diagnostic-liquidity/:path*", "destination": "https://diagnostic-liquidity.vercel.app/diagnostic-liquidity/:path*" },
-    { "source": "/horizon-scrape/:path*", "destination": "https://horizon-scrape.vercel.app/horizon-scrape/:path*" },
-    { "source": "/parametric-pulse/:path*", "destination": "https://parametric-pulse.vercel.app/parametric-pulse/:path*" },
-    { "source": "/sacrificial-pathways/:path*", "destination": "https://sacrificial-pathways.vercel.app/sacrificial-pathways/:path*" }
+    { "source": "/barter-bridge/:path*", "destination": "/barter-bridge/index.html" },
+    { "source": "/diagnostic-liquidity/:path*", "destination": "/diagnostic-liquidity/index.html" },
+    { "source": "/horizon-scrape/:path*", "destination": "/horizon-scrape/index.html" },
+    { "source": "/parametric-pulse/:path*", "destination": "/parametric-pulse/index.html" },
+    { "source": "/sacrificial-pathways/:path*", "destination": "/sacrificial-pathways/index.html" },
+    { "source": "/:path*", "destination": "/index.html" }
   ]
 }
 ```
+
+`installCommand` overrides the Install Command. `buildCommand` overrides the Build Command. `outputDirectory` overrides the Output Directory. Only the contents of that output directory are served. The repository root has no `package-lock.json`; each app has its own lockfile, so the install command must be `npm run install:all`.
+
+Vercel reads `vercel.json` from the project root. Rewrites run after the filesystem check, so a real file such as `/<slug>/assets/...` is still served. An unmatched `/<slug>/...` path is rewritten to `/<slug>/index.html`. `npm run test:all` fails if those root rewrites disagree with `scripts/apps-manifest.json`.
+
+Each app still has its own `vercel.json` with a SPA rewrite of `/(.*)` to `/index.html`. Keep those files for a standalone Vercel project whose Root Directory is that app folder. They are not the configuration for the unified root project. A standalone app build still uses that app's default Vite base `/<slug>/` unless `VITE_BASE_PATH` is set.
+
+`scripts/build-unified.mjs` also writes `dist/_redirects` for Netlify and Cloudflare Pages, and `dist/vercel.json`. Those generated files are build artifacts. Unified Vercel routing comes from the root `vercel.json`. Whether a preview deploy serves the hub, the five slugs, and deep-link refreshes stays unverified until a preview deploy is run.
 
 ### Strategy B: Custom Subdomains (Decoupled Multi-Domain)
 Deploy each project to its own top-level subdomain or domain (e.g. `https://pulse.example.com/`):
@@ -68,6 +80,19 @@ npm run build:unified
 2. Creates root `dist/` and copies `index.html` (the Landing Hub) to `dist/index.html`.
 3. Copies each project's compiled bundle into `dist/<project-slug>/`.
 4. Emits `dist/_redirects` and `dist/vercel.json` with subpath SPA fallback rules (`/<slug>/* /<slug>/index.html 200`) so direct deep-links resolve accurately.
+
+Local check of that artifact: `npm run serve:unified` serves `dist/` on port 4173.
+
+### Deploy
+1. Confirm locally with `npm run install:all`, `npm run build:unified`, and `npm run serve:unified`. Open `http://localhost:4173/`, each `/<slug>/` path, a deep link under each slug, and refresh those URLs.
+2. Connect this repository to a Vercel project whose Root Directory is the repository root. Git pushes then create preview deployments for branches and a production deployment for the production branch. See [Deploying Git Repositories with Vercel](https://vercel.com/docs/deployments/git).
+3. Root `vercel.json` supplies `installCommand`, `buildCommand`, `outputDirectory`, and the slug rewrites. Do not point this project at a per-app folder if the goal is the unified hub.
+4. After a preview URL exists, open the hub, the five slugs, a deep link under each slug, and refresh those pages. That Vercel check has not been run from this repository documentation.
+
+### Roll back
+If production is wrong, use Vercel Instant Rollback on the project's Production Deployment tile, or from the Deployments tab. Instant Rollback points the production domains at a previous production deployment. Hobby plans can roll back to the immediately previous deployment. After a rollback, Vercel turns off auto-assignment of production domains until you undo the rollback by promoting a deployment. See [Performing an Instant Rollback on a Deployment](https://vercel.com/docs/instant-rollback).
+
+A Git rollback is a separate path: revert the bad commit on the production branch and let Vercel build that revert. Instant Rollback does not change Git history.
 
 ---
 
@@ -107,7 +132,7 @@ cd sacrificial-pathways && npm run dev
 
 From the hub, each card opens that application's local development URL. The suite bar in each application includes a Hub link back to `http://localhost:5180/`.
 
-Port, slug, name, and `VITE_APP_*_URL` values live in `scripts/apps-manifest.json`. `npm run test:all` fails if the hub page or any `EcosystemNav.tsx` copy disagrees with that file. The check does not write files into the apps.
+Port, slug, name, and `VITE_APP_*_URL` values live in `scripts/apps-manifest.json`. `npm run test:all` fails if the hub page, any `EcosystemNav.tsx` copy, or the root `vercel.json` rewrites disagree with that file. The check does not write files into the apps.
 
 ### 3. Build & Validate Monorepo
 ```bash

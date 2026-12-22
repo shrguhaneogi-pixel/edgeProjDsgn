@@ -1,9 +1,13 @@
 {
+  "installCommand": "npm run install:all",
+  "buildCommand": "npm run build:unified",
+  "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/barter-bridge/:path*", "destination": "https://barter-bridge.vercel.app/barter-bridge/:path*" },
-    { "source": "/diagnostic-liquidity/:path*", "destination": "https://diagnostic-liquidity.vercel.app/diagnostic-liquidity/:path*" },
-    { "source": "/horizon-scrape/:path*", "destination": "https://horizon-scrape.vercel.app/horizon-scrape/:path*" },
-    { "source": "/parametric-pulse/:path*", "destination": "https://parametric-pulse.vercel.app/parametric-pulse/:path*" },
-    { "source": "/sacrificial-pathways/:path*", "destination": "https://sacrificial-pathways.vercel.app/sacrificial-pathways/:path*" }
+    { "source": "/barter-bridge/:path*", "destination": "/barter-bridge/index.html" },
+    { "source": "/diagnostic-liquidity/:path*", "destination": "/diagnostic-liquidity/index.html" },
+    { "source": "/horizon-scrape/:path*", "destination": "/horizon-scrape/index.html" },
+    { "source": "/parametric-pulse/:path*", "destination": "/parametric-pulse/index.html" },
+    { "source": "/sacrificial-pathways/:path*", "destination": "/sacrificial-pathways/index.html" },
+    { "source": "/:path*", "destination": "/index.html" }
   ]
 }
