@@ -6,6 +6,9 @@
     <title>Diagnostic Liquidity — Algorithmic Crop Subsidy</title>
     <style>
       :focus-visible { outline: 3px solid #00E676; outline-offset: 2px; }
+      html, body { overflow-x: clip; max-width: 100%; }
+      #root { overflow-x: clip; max-width: 100%; }
+      .motion-view-stage { overflow-x: clip; max-width: 100%; }
       @media (prefers-reduced-motion: no-preference) {
         @keyframes motion-view-zoom-slide {
           from { transform: translate3d(80px, 36px, 0) scale(0.7); }
@@ -27,7 +30,7 @@
           from { transform: translate3d(-56px, 32px, 0) scale(1.14); }
           to { transform: translate3d(0, 0, 0) scale(1); }
         }
-        .motion-view-stage { position: relative; }
+        .motion-view-stage { position: relative; overflow-x: clip; max-width: 100%; }
         .motion-view-stage::before {
           content: '';
           position: absolute;
