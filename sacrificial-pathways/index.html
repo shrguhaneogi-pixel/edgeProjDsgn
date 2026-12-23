@@ -6,8 +6,71 @@
     <title>Sacrificial Pathways — Topographic Flood Routing</title>
     <style>
       :focus-visible { outline: 3px solid #FFB199; outline-offset: 2px; }
+      html, body { overflow-x: clip; max-width: 100%; }
+      #root { overflow-x: clip; max-width: 100%; }
+      .motion-view-stage { overflow-x: clip; max-width: 100%; }
+      @media (prefers-reduced-motion: no-preference) {
+        @keyframes motion-view-zoom-slide {
+          from { transform: translate3d(80px, 36px, 0) scale(0.7); }
+          to { transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes motion-step-slide {
+          from { transform: translate3d(110px, 0, 0) scale(0.84); }
+          to { transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes motion-modal-zoom {
+          from { transform: translate3d(0, 96px, 0) scale(0.55); }
+          to { transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes motion-overlay-slide {
+          from { transform: translate3d(0, -100%, 0); }
+          to { transform: translate3d(0, 0, 0); }
+        }
+        @keyframes motion-parallax-back {
+          from { transform: translate3d(-56px, 32px, 0) scale(1.14); }
+          to { transform: translate3d(0, 0, 0) scale(1); }
+        }
+        .motion-view-stage { position: relative; overflow-x: clip; max-width: 100%; }
+        .motion-view-stage::before {
+          content: '';
+          position: absolute;
+          inset: -20px;
+          pointer-events: none;
+          z-index: 0;
+          background: radial-gradient(circle at 12% 0%, rgba(255, 61, 0, 0.16), transparent 58%);
+          animation: motion-parallax-back 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .motion-view-enter {
+          position: relative;
+          z-index: 1;
+          animation: motion-view-zoom-slide 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+          transform-origin: 50% 12%;
+        }
+        .motion-step-enter {
+          animation: motion-step-slide 440ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .motion-modal-overlay {
+          animation: motion-overlay-slide 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .motion-modal-panel {
+          animation: motion-modal-zoom 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+          transform-origin: 50% 40%;
+        }
+        .motion-card-zoom {
+          transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation: none !important; transition: none !important; }
+        .motion-view-enter,
+        .motion-step-enter,
+        .motion-modal-overlay,
+        .motion-modal-panel,
+        .motion-card-zoom,
+        .motion-view-stage::before {
+          animation: none !important;
+          transform: none !important;
+        }
       }
     </style>
   </head>

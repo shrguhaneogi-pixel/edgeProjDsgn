@@ -97,7 +97,8 @@ export const PayoutStateMachine: React.FC<PayoutStateMachineProps> = ({
 
           return (
             <div
-              key={s.step}
+              key={isCurrent ? `${s.step}-active` : s.step}
+              className={isCurrent ? 'motion-step-enter' : undefined}
               style={{
                 display: 'flex',
                 alignItems: 'center',

@@ -22,6 +22,7 @@ export const TestRunnerModal: React.FC<Props> = ({ isOpen, onClose }) => {
 
   return (
     <div
+      className="motion-modal-overlay"
       style={{
         position: 'fixed',
         top: 0,
@@ -37,6 +38,7 @@ export const TestRunnerModal: React.FC<Props> = ({ isOpen, onClose }) => {
       }}
     >
       <div
+        className="motion-modal-panel"
         style={{
           background: '#161B22',
           border: '1px solid #30363D',

@@ -84,6 +84,8 @@ export default function App() {
         )}
 
         {state.viewMode === 'ACCESSIBLE_TABLE' ? (
+          <div className="motion-view-stage">
+          <div className="motion-view-enter">
           <AccessibleTableFallback
             checkpoints={activeScenario.checkpoints}
             currentHour={state.currentHourIndex}
@@ -91,8 +93,11 @@ export default function App() {
             rule={activeScenario.rule}
             onSelectHour={(h) => dispatch({ type: 'SET_HOUR_INDEX', payload: h })}
           />
+          </div>
+          </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '24px' }}>
+          <div className="motion-view-stage">
+          <div className="motion-view-enter" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '24px' }}>
             {/* Left 8 Columns: Storm Scene & Scrubber */}
             <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <StormCanvas2D
@@ -138,6 +143,7 @@ export default function App() {
                 onReset={() => dispatch({ type: 'RESET_PAYOUT' })}
               />
             </div>
+          </div>
           </div>
         )}
       </main>

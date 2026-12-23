@@ -24,8 +24,8 @@ export const TestRunnerModal: React.FC<TestRunnerModalProps> = ({ isOpen, onClos
   const failCount = results.length - passCount;
 
   return (
-    <div style={overlayStyle} role="dialog" aria-modal="true" aria-labelledby="test-modal-title">
-      <div style={modalStyle}>
+    <div className="motion-modal-overlay" style={overlayStyle} role="dialog" aria-modal="true" aria-labelledby="test-modal-title">
+      <div className="motion-modal-panel" style={modalStyle}>
         <div style={headerStyle}>
           <div style={titleGroupStyle}>
             <span style={iconStyle}>🧪</span>

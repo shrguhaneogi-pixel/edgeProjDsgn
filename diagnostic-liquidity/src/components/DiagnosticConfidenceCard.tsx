@@ -85,9 +85,9 @@ export const DiagnosticConfidenceCard: React.FC<DiagnosticConfidenceCardProps> =
             return (
               <div
                 key={symptom.id}
+                className={isVisible ? 'motion-symptom-visible' : 'motion-symptom-filtered'}
                 style={{
                   ...symptomCardStyle,
-                  opacity: isVisible ? 1 : 0.4,
                   borderColor: symptom.matched ? '#2D3B30' : '#3A2020',
                 }}
               >
@@ -281,7 +281,6 @@ const symptomCardStyle: React.CSSProperties = {
   borderRadius: '6px',
   border: '1px solid #2D3B30',
   padding: '0.75rem',
-  transition: 'opacity 0.2s ease',
 };
 
 const symptomHeaderStyle: React.CSSProperties = {
