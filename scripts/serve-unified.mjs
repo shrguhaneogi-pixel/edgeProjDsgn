@@ -57,12 +57,16 @@ function existingFile(candidate) {
   return null;
 }
 
+function looksLikeFilePath(pathname) {
+  return pathname.split('/').filter(Boolean).some((segment) => segment.includes('.'));
+}
+
 function fallbackFile(pathname) {
   const firstSegment = pathname.split('/').filter(Boolean)[0];
-  if (firstSegment && appSlugs.has(firstSegment)) {
+  if (firstSegment && appSlugs.has(firstSegment) && !looksLikeFilePath(pathname)) {
     return path.join(distDir, firstSegment, 'index.html');
   }
-  return path.join(distDir, 'index.html');
+  return null;
 }
 
 function sendFile(res, filePath) {
@@ -84,7 +88,7 @@ const server = http.createServer((req, res) => {
 
   const requested = path.resolve(distDir, `.${pathname}`);
   const filePath = existingFile(requested) ?? fallbackFile(pathname);
-  if (!existingFile(filePath)) {
+  if (!filePath || !existingFile(filePath)) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not found');
     return;

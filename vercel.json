@@ -3,11 +3,10 @@
   "buildCommand": "npm run build:unified",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/barter-bridge/:path*", "destination": "/barter-bridge/index.html" },
-    { "source": "/diagnostic-liquidity/:path*", "destination": "/diagnostic-liquidity/index.html" },
-    { "source": "/horizon-scrape/:path*", "destination": "/horizon-scrape/index.html" },
-    { "source": "/parametric-pulse/:path*", "destination": "/parametric-pulse/index.html" },
-    { "source": "/sacrificial-pathways/:path*", "destination": "/sacrificial-pathways/index.html" },
-    { "source": "/:path*", "destination": "/index.html" }
+    { "source": "/barter-bridge/((?!.*[.].*).*)", "destination": "/barter-bridge/index.html" },
+    { "source": "/diagnostic-liquidity/((?!.*[.].*).*)", "destination": "/diagnostic-liquidity/index.html" },
+    { "source": "/horizon-scrape/((?!.*[.].*).*)", "destination": "/horizon-scrape/index.html" },
+    { "source": "/parametric-pulse/((?!.*[.].*).*)", "destination": "/parametric-pulse/index.html" },
+    { "source": "/sacrificial-pathways/((?!.*[.].*).*)", "destination": "/sacrificial-pathways/index.html" }
   ]
 }
