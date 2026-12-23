@@ -12,7 +12,7 @@ Use the [tested Node.js and npm versions](README.md#1-install-dependencies). Eac
 `install:all` runs a plain `npm ci --prefix <app>` in each of the five apps. The repository has no `.npmrc`.
 
 ## Unified Vercel deploy
-Root `vercel.json` is the unified project configuration: `installCommand` is `npm run install:all`, `buildCommand` is `npm run build:unified`, `outputDirectory` is `dist`, and `rewrites` send unmatched `/<slug>/...` paths to `/<slug>/index.html`. Those property names are documented at [https://vercel.com/docs/project-configuration/vercel-json](https://vercel.com/docs/project-configuration/vercel-json). Vercel reads that file from the project root.
+Root `vercel.json` is the unified project configuration: `installCommand` is `npm run install:all`, `buildCommand` is `npm run build:unified`, `outputDirectory` is `dist`, and `rewrites` send unmatched `/<slug>/<route>` paths with no `.` in the remaining segments to `/<slug>/index.html`. Paths that look like files, and URLs outside those slug rewrites, are not rewritten to the hub. Those property names are documented at [https://vercel.com/docs/project-configuration/vercel-json](https://vercel.com/docs/project-configuration/vercel-json). Vercel reads that file from the project root.
 
 Keep each app's `vercel.json`. Those files are the SPA fallback for a standalone Vercel project whose Root Directory is that app. They are not used as the unified root project's configuration.
 

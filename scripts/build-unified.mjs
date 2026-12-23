@@ -92,27 +92,6 @@ const redirectsContent = [
 ].join('\n');
 fs.writeFileSync(path.join(rootDist, '_redirects'), redirectsContent, 'utf8');
 
-// 7. Generate dist/vercel.json for static host rewrites
-console.log('📝 Generating dist/vercel.json for static hosts...');
-const staticVercelConfig = {
-  cleanUrls: true,
-  rewrites: [
-    ...SUB_PROJECTS.map(slug => ({
-      source: `/${slug}/(.*)`,
-      destination: `/${slug}/index.html`
-    })),
-    {
-      source: '/(.*)',
-      destination: '/index.html'
-    }
-  ]
-};
-fs.writeFileSync(
-  path.join(rootDist, 'vercel.json'),
-  JSON.stringify(staticVercelConfig, null, 2),
-  'utf8'
-);
-
 console.log('\n====================================================');
 console.log('🎉 UNIFIED STATIC BUILD COMPLETED SUCCESSFULLY!');
 console.log(`📁 Merged Artifact Location: ${rootDist}`);

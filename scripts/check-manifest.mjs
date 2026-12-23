@@ -205,7 +205,7 @@ if (hub && Array.isArray(apps)) {
         fail('vercel.json is missing a rewrites array');
       } else {
         const expectedSlugRewrites = apps.map((app) => ({
-          source: `/${app.slug}/:path*`,
+          source: `/${app.slug}/((?!.*[.].*).*)`,
           destination: `/${app.slug}/index.html`
         }));
         for (const expected of expectedSlugRewrites) {
@@ -221,10 +221,7 @@ if (hub && Array.isArray(apps)) {
           }
         }
 
-        const allowedSources = new Set([
-          ...expectedSlugRewrites.map((rule) => rule.source),
-          '/:path*'
-        ]);
+        const allowedSources = new Set(expectedSlugRewrites.map((rule) => rule.source));
         for (const rule of rewrites) {
           if (!rule || typeof rule.source !== 'string') {
             fail('vercel.json has a rewrite without a source');
@@ -233,15 +230,9 @@ if (hub && Array.isArray(apps)) {
           if (!allowedSources.has(rule.source)) {
             fail(`vercel.json rewrite source ${rule.source} is not in scripts/apps-manifest.json`);
           }
-        }
-
-        const hubRewrite = rewrites.find((rule) => rule && rule.source === '/:path*');
-        if (!hubRewrite) {
-          fail('vercel.json is missing rewrite /:path* -> /index.html');
-        } else if (hubRewrite.destination !== '/index.html') {
-          fail(
-            `vercel.json rewrite /:path* destination ${hubRewrite.destination} disagrees with /index.html`
-          );
+          if (rule.destination === '/index.html') {
+            fail('vercel.json must not rewrite unmatched paths to the hub /index.html');
+          }
         }
       }
     }

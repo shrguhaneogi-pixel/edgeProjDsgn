@@ -44,23 +44,22 @@ The root Vercel project builds the whole suite into one static `dist/` directory
   "buildCommand": "npm run build:unified",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/barter-bridge/:path*", "destination": "/barter-bridge/index.html" },
-    { "source": "/diagnostic-liquidity/:path*", "destination": "/diagnostic-liquidity/index.html" },
-    { "source": "/horizon-scrape/:path*", "destination": "/horizon-scrape/index.html" },
-    { "source": "/parametric-pulse/:path*", "destination": "/parametric-pulse/index.html" },
-    { "source": "/sacrificial-pathways/:path*", "destination": "/sacrificial-pathways/index.html" },
-    { "source": "/:path*", "destination": "/index.html" }
+    { "source": "/barter-bridge/((?!.*[.].*).*)", "destination": "/barter-bridge/index.html" },
+    { "source": "/diagnostic-liquidity/((?!.*[.].*).*)", "destination": "/diagnostic-liquidity/index.html" },
+    { "source": "/horizon-scrape/((?!.*[.].*).*)", "destination": "/horizon-scrape/index.html" },
+    { "source": "/parametric-pulse/((?!.*[.].*).*)", "destination": "/parametric-pulse/index.html" },
+    { "source": "/sacrificial-pathways/((?!.*[.].*).*)", "destination": "/sacrificial-pathways/index.html" }
   ]
 }
 ```
 
 `installCommand` overrides the Install Command. `buildCommand` overrides the Build Command. `outputDirectory` overrides the Output Directory. Only the contents of that output directory are served. The repository root has no `package-lock.json`; each app has its own lockfile, so the install command must be `npm run install:all`.
 
-Vercel reads `vercel.json` from the project root. Rewrites run after the filesystem check, so a real file such as `/<slug>/assets/...` is still served. An unmatched `/<slug>/...` path is rewritten to `/<slug>/index.html`. `npm run test:all` fails if those root rewrites disagree with `scripts/apps-manifest.json`.
+Vercel reads `vercel.json` from the project root. Rewrites run after the filesystem check, so a real file such as `/<slug>/assets/...` is still served. Each slug rewrite uses a documented negative-lookahead source so a path whose remaining segments contain a `.` is not rewritten. An unmatched `/<slug>/<route>` path with no `.` is rewritten to `/<slug>/index.html`, which keeps refresh working for those URLs. A missing file such as `/<slug>/assets/missing.js` does not match that rewrite. There is no hub catch-all rewrite, so a URL that matches no file and no slug rewrite is left unmatched. Vercel documents that such a request returns `404`. `npm run test:all` fails if those root rewrites disagree with `scripts/apps-manifest.json`.
 
 Each app still has its own `vercel.json` with a SPA rewrite of `/(.*)` to `/index.html`. Keep those files for a standalone Vercel project whose Root Directory is that app folder. They are not the configuration for the unified root project. A standalone app build still uses that app's default Vite base `/<slug>/` unless `VITE_BASE_PATH` is set.
 
-`scripts/build-unified.mjs` also writes `dist/_redirects` for Netlify and Cloudflare Pages, and `dist/vercel.json`. Those generated files are build artifacts. Unified Vercel routing comes from the root `vercel.json`. On 23 Dec 2026, Vercel CLI `inspect` of `https://edgeprojdsgn.vercel.app` showed Production deployment `dpl_8GGMsT2vGsgHbCahuxEmN2UDswdn` for commit `2f44ced7b2b1009e0a6e971cc7ffd491846553aa`. A Preview deployment of this project remains unverified in this README.
+`scripts/build-unified.mjs` also writes `dist/_redirects` for Netlify and Cloudflare Pages. Unified Vercel routing comes from the root `vercel.json`. On 23 Dec 2026, Vercel CLI `inspect` of `https://edgeprojdsgn.vercel.app` showed Production deployment `dpl_8GGMsT2vGsgHbCahuxEmN2UDswdn` for commit `2f44ced7b2b1009e0a6e971cc7ffd491846553aa`. A Preview deployment of this project remains unverified in this README.
 
 ### Optional custom subdomain URLs
 Deploy each project to its own top-level subdomain or domain (e.g. `https://pulse.example.com/`):
@@ -81,7 +80,7 @@ npm run build:unified
 1. Runs `npm run build` in all 5 sub-projects.
 2. Creates root `dist/` and copies `index.html` (the Landing Hub) to `dist/index.html`.
 3. Copies each project's compiled bundle into `dist/<project-slug>/`.
-4. Emits `dist/_redirects` and `dist/vercel.json` with subpath SPA fallback rules (`/<slug>/* /<slug>/index.html 200`) so direct deep-links resolve accurately.
+4. Emits `dist/_redirects` with subpath SPA fallback rules (`/<slug>/* /<slug>/index.html 200`) so direct deep-links resolve accurately on Netlify and Cloudflare Pages.
 
 Local check of that artifact: `npm run serve:unified` serves `dist/` on port 4173.
 
@@ -151,7 +150,7 @@ npm run build:unified
 npm run serve:unified
 ```
 
-`npm run serve:unified` is a no-dependency Node static server. It serves an existing file when the request matches one, then applies the same fallbacks as `dist/_redirects`: `/<slug>/*` returns `/<slug>/index.html`, and any other unmatched path returns `/index.html`.
+`npm run serve:unified` is a no-dependency Node static server. It serves an existing file when the request matches one. An unmatched `/<slug>/<route>` path whose segments contain no `.` returns `/<slug>/index.html`. A missing file such as `/<slug>/assets/missing.js`, and any other unmatched path, returns HTTP 404.
 
 ---
 
