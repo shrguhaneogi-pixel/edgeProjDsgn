@@ -30,9 +30,9 @@ flowchart TD
   - **State Management:** Custom React reducer (`useReducer`) managing scrubber position, active scenario, asset selection, and payout state machine (`IDLE` -> `EVALUATING` -> `TRIGGERED` -> `LIQUIDITY_LOCKED` -> `PAYOUT_DISPATCHED` -> `CONFIRMED`).
   - **Data Boundaries & Contracts:** Seeded TypeScript data modules (`src/types/index.ts`, `src/data/demoScenarios.ts`) providing 100% deterministic local data for Category 2 (Non-Qualifying) and Category 4 (Qualifying Landfall) scenarios.
   - **Run & Validation Commands:**
-    - Dev server: `npm run dev` (Port 3000)
+    - Dev server: `npm run dev` (Port 5176)
     - Production build: `npm run build`
-    - Typecheck: `npm run lint` (`tsc --noEmit`)
+    - Typecheck: `npm run typecheck` (`tsc --noEmit`)
 - **Phase 3 Build Stage Roadmap:**
   - Stage A: Interaction Spec & State Model Schema Definition `[COMPLETED]`. Defined `ScrubberState`, `AssetExposureState`, `TriggerEvaluationState`, `PayoutLifecycleState`, and `AppState` in `src/types/stateModel.ts`. Implemented `appReducer.ts` with pure transitions (`SET_CHECKPOINT_HOUR`, `SELECT_SCENARIO`, `SELECT_ASSET`, `TOGGLE_PLAYBACK`, `EVALUATE_TRIGGER`, `ADVANCE_PAYOUT_STEP`, `RESET_STATE`) and `calculateDistanceKm` Haversine formula utility.
   - Stage B: Canvas 2D Signature Prototype (Storm track, spline interpolation, scrubber).
@@ -51,9 +51,9 @@ flowchart TD
   - **State Management:** Custom React reducer (`useReducer`) managing survey step index, user choice map, selected AST node ID, category weight sliders, and Borda/Bradley-Terry ranking calculations.
   - **Data Boundaries & Contracts:** Seeded TypeScript data modules (`src/types/index.ts`, `src/types/stateModel.ts`, `src/data/demoDistrictData.ts`) providing 100% deterministic local data for 5 municipal projects, 12 AST nodes, and 250 seeded public response records.
   - **Run & Validation Commands:**
-    - Dev server: `npm run dev` (Port 3001)
+    - Dev server: `npm run dev` (Port 5173)
     - Production build: `npm run build`
-    - Typecheck: `npm run lint` (`tsc --noEmit`)
+    - Typecheck: `npm run typecheck` (`tsc --noEmit`)
 - **Phase 3 Build Stage Roadmap:**
   - Stage A: Interaction Spec & State Model Schema Definition.
   - Stage B: SVG AST Canvas & Forced Choice Cards Signature Prototype.
@@ -72,9 +72,9 @@ flowchart TD
   - **State Management:** Custom React reducer (`useReducer`) managing discharge rate $Q$, water level offset $h$, active scenario (`Scenario A: Natural Channel Overflow` vs `Scenario B: Sacrificial Bypass Gate Open`), sacrificial gate position ($OPEN / CLOSED$), selected sector inspector, and accessibility view mode.
   - **Data Boundaries & Contracts:** Seeded TypeScript data modules (`src/types/index.ts`, `src/types/stateModel.ts`, `src/data/demoTerrainScenarios.ts`) providing 100% deterministic local terrain elevation grid ($20 \times 20$ heightmap matrix), 4 municipal sectors, hydraulic parameters, and risk scoring models.
   - **Run & Validation Commands:**
-    - Dev server: `npm run dev` (Port 3002)
+    - Dev server: `npm run dev` (Port 5177)
     - Production build: `npm run build`
-    - Typecheck: `npm run lint` (`tsc --noEmit`)
+    - Typecheck: `npm run typecheck` (`tsc --noEmit`)
 - **Phase 3 Build Stage Roadmap:**
   - Stage A: Interaction Spec & State Model Schema Definition (`src/types/stateModel.ts`, `src/state/appReducer.ts`).
   - Stage B: Topographic Canvas 2D Terrain Surface Signature Prototype (`TerrainCanvas2D.tsx`, `RouteSelector.tsx`).
@@ -93,9 +93,9 @@ flowchart TD
   - **State Management:** Custom React reducer (`useReducer`) managing active crop photo ID, confidence threshold filter, bounding box toggle, selected lesion inspector, claim settlement lifecycle state (`DRAFT` -> `INTAKE_SUBMITTED` -> `DIAGNOSTIC_EVALUATED` -> `ADJUDICATION_PENDING` -> `SUBSIDY_DISPATCHED` -> `SETTLED`), and view mode toggles.
   - **Data Boundaries & Contracts:** Seeded TypeScript data modules (`src/types/index.ts`, `src/types/stateModel.ts`, `src/data/demoCropData.ts`) providing 100% deterministic local data for 3 crop diseases (Maize Northern Leaf Blight, Wheat Stem Rust, Soy Healthy Control), 12 lesion bounding boxes, symptom match checklists, and parametric subsidy rate formulas ($850/hectare).
   - **Run & Validation Commands:**
-    - Dev server: `npm run dev` (Port 3003)
+    - Dev server: `npm run dev` (Port 5174)
     - Production build: `npm run build`
-    - Typecheck: `npm run lint` (`tsc --noEmit`)
+    - Typecheck: `npm run typecheck` (`tsc --noEmit`)
 - **Phase 3 Build Stage Roadmap:**
   - Stage A: Interaction Spec & State Model Schema Definition (`src/types/stateModel.ts`, `src/state/appReducer.ts`).
   - Stage B: Canvas 2D Lesion Inspector Signature Prototype (`LesionInspectorCanvas.tsx`, `CropPhotoSelector.tsx`).
@@ -107,7 +107,12 @@ flowchart TD
 
 ### Project 05 — Horizon-Scrape (Ambient Optical Smog Canvas)
 - **Concept:** Crowdsourced environmental observation experience using horizon photos and visual haze filters.
-- **Signature Interaction:** Dual image comparison stage (original vs processed visual proxy) connected to a time-filtered map and historical observations.
+- **Signature Interaction:** Dual image comparison stage (simulated haze vs simulated clear horizon) connected to a 24-hour map scrubber.
+- **Run & Validation Commands:**
+  - Dev server: `npm run dev` (Port 5175)
+  - Production build: `npm run build`
+  - Typecheck: `npm run typecheck` (`tsc --noEmit`)
+  - Demo checks: `npm run test:demo`
 
 ---
 

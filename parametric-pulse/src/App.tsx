@@ -144,7 +144,7 @@ export default function App() {
 
       {/* Footer */}
       <footer style={{ background: '#0B0F19', borderTop: '1px solid #1E293B', padding: '16px 24px', textAlign: 'center', fontSize: '0.75rem', color: '#64748B', fontFamily: 'JetBrains Mono, monospace' }}>
-        PARAMETRIC PULSE v1.0 // RE-DESIGN VERIFIED // NO PAID EXTERNAL APIS REQUIRED
+        PARAMETRIC PULSE v1.0 // LOCAL SIMULATION // NO PAID EXTERNAL APIS REQUIRED
       </footer>
 
       {/* Interactive Unit Test Runner Modal */}

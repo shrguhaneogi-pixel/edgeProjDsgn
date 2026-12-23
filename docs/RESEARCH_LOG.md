@@ -144,4 +144,4 @@ This document logs technical and design research across all 5 engineering projec
 ### Project 05 — Horizon-Scrape
 - **Domain:** Ambient optical smog & crowdsourced observation canvas.
 - **Research Topics:** Image haze analysis algorithms, dual-canvas slider comparison, temporal PM2.5 proxy filtering.
-- **Status:** Scheduled for Phase 1 (Horizon-Scrape).
+- **Status:** A local simulated observatory is implemented in `horizon-scrape/`. Live photo upload and sensor integrations remain unimplemented.

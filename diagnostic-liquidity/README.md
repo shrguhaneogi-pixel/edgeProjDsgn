@@ -28,7 +28,7 @@
    - Adjudication, dispatch and settlement require a met threshold and a positive payout. At exactly 15%, the threshold is met but the payout is zero.
    - Interactive claim status stepper (`DRAFT` → `INTAKE_SUBMITTED` → `DIAGNOSTIC_EVALUATED` → `ADJUDICATION_PENDING` → `SUBSIDY_DISPATCHED` → `SETTLED`).
 5. **Accessible ARIA Report View (`AccessibleCropCaseReport.tsx`)**:
-   - WCAG 2.1 AA screen reader fallback view with semantic `<table>`, `<dl>`, and live region announcements.
+   - Accessible report view with semantic `<table>`, `<dl>`, and live region markup. Screen-reader use is NOT VERIFIED.
 6. **In-App Unit Test Suite Runner (`TestRunnerModal.tsx`)**:
    - Interactive test runner modal verifying damage ratio math, confidence scoring, parametric formulas, and state reducer transitions.
 
@@ -87,7 +87,7 @@ cd diagnostic-liquidity
 # Install locked dependencies
 npm ci
 
-# Run Vite local development server (Port 3003)
+# Run Vite local development server (Port 5174)
 npm run dev
 
 # Run existing diagnostic checks and payout guard tests (tested on Node 24)
@@ -107,7 +107,7 @@ npm run build
 
 ## 🎬 2-Minute Demonstration Script
 
-1. **Launch Prototype**: Run `npm run dev` and open `http://localhost:3003`.
+1. **Launch Prototype**: Run `npm run dev` and open `http://localhost:5174/diagnostic-liquidity/`.
 2. **Case Intake**: Click on the **Maize Northern Leaf Blight** case card (Joseph K. Mwangi, 10 ha).
 3. **HTML5 Canvas Inspection**:
    - Hover mouse over the leaf surface to view the **2.5x Zoom Magnifier Lens** in the top-right corner.
@@ -122,4 +122,4 @@ npm run build
    - Click **➡️ Advance to Next Step** to cycle through claim lifecycle (`ADJUDICATION_PENDING` → `SUBSIDY_DISPATCHED` → `SETTLED`).
 6. **In-App Testing & Accessibility**:
    - Press <kbd>T</kbd> to open the **In-App Unit Test Runner** modal and verify all 6 test assertions pass clean.
-   - Press <kbd>A</kbd> to toggle the **Accessible ARIA Report View** for screen reader verification.
+   - Press <kbd>A</kbd> to toggle the **Accessible ARIA Report View**. Screen-reader verification is NOT VERIFIED.

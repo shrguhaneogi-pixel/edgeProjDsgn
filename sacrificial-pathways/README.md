@@ -1,104 +1,69 @@
 # Sacrificial Pathways — Topographic Flood Routing
 
-> **Cinematic Hydraulic Flood Diversion Command Center & Risk Consequence Simulator**  
-> Compare the effects of a bypass gate in a fictional catchment. Results are illustrative and not hydraulically validated.
+> Illustrative catchment simulation. Results are not hydraulically validated and must not be used for operational decisions.
 
-![Status](https://img.shields.io/badge/status-complete-success) ![Stack](https://img.shields.io/badge/stack-React%2019%20%7C%20TypeScript%20%7C%20Vite-blue) ![Accent](https://img.shields.io/badge/accent-%23FF3D00-orange)
+Compare channel depth and total exposure across four sectors at the same inflow and water-level offset. Lower channel depth does not guarantee lower exposure. Exposure is a risk-weighted asset value, not predicted damage or avoided loss.
 
----
+## Implemented
 
-## 1. Product Overview
+- Canvas 2D topographic map (`TerrainCanvas2D`) with river and bypass styling, a gate marker, flow particles, and sector click selection.
+- If the 2D context is missing, the page shows `Canvas 2D is unavailable. Equivalent sector elevation and inundation data is shown below.` and the elevation table.
+- Gate toggle, discharge slider, and water-level offset slider (`RouteSelector`). Both sliders have labels.
+- Flow telemetry card with Manning velocity and the demo weir diversion estimate.
+- Consequence analyzer for Downtown Commercial Core ($240M), Waterfront Industrial Park ($110M), North Heights Residential ($180M), and Valley Sacrificial Retention Basin ($15M).
+- Accessible elevation table and keyboard shortcuts: `1-3` scenarios, `G` gate, `A` table, `T` unit tests, `R` reset.
+- Reduced-motion handling that pauses flow animation when `prefers-reduced-motion: reduce` matches.
+- In-app hydraulic test modal and CLI `npm run test:hydraulics`.
+- Source-level `npm run test:a11y` checks. Those checks are not browser tests and not screen-reader tests.
 
-**Sacrificial Pathways** is a design-first, deterministic geospatial flood command prototype. It simulates urban catchment terrain contours, hydraulic flow velocity vectors, sacrificial weir diversion gate mechanics, and sectoral asset valuation risk exposure.
+The demo estimates head as `max(0, (Q − 800) / 350)`. Open-gate diversion `Qd` is capped at 45% of inflow and rounded to 0.1 m³/s. A closed gate diverts nothing. Channel depth is reduced by `Qd / 380`, rounded to 0.01 m, with a 0.5 m floor. Basin water level is `7.0 + Qd / 250` m.
 
-Compare channel depth and total exposure across four sectors at the same inflow and water-level offset. Lower channel depth does not guarantee lower exposure. Exposure is a risk-weighted asset value, not predicted damage or avoided loss. Do not use this demo for operational decisions.
+On load, `createInitialState()` selects Scenario B (`scenario-bypass-active`): 1,600 m³/s, gate **OPEN**, zero offset.
 
----
+Fixed zero-offset regression values used by the hydraulic suite:
 
-## 2. Key Features & Signature Interactions
+| Inflow | Gate closed | Gate open |
+|---|---|---|
+| 800 m³/s | 0 diverted, depth 1.50 m, exposure $0 | same, because head is zero |
+| 1,600 m³/s | depth 3.50 m, exposure $227.90M | 95.4 m³/s diverted, depth 3.25 m, exposure $184.85M |
+| 2,400 m³/s | depth 5.50 m, exposure $350.00M | 269.8 m³/s diverted, depth 4.79 m, exposure $360.80M |
 
-1. **HTML5 Canvas 2D Topographic Elevation Workspace (`TerrainCanvas2D`):**
-   - 2.5D topographic contour rendering (`#30363D`, `#4A5568`).
-   - Main river hydraulic channel (`#00A3FF`) & Sacrificial Bypass Channel (`#FF3D00`).
-   - Interactive Sacrificial Gate marker (`OPEN` vs `CLOSED`).
-   - Real-time hydraulic flow particle animation along active channels.
-   - Interactive click selection of sectors directly on the canvas.
+At 1,600 m³/s with the gate open, basin inundation is 0.38 m.
 
-2. **Hydraulic Physics & Formula Breakdown (`FlowTelemetryCard`):**
-   - **Manning's Kinematic Velocity Equation:** $V = \frac{1}{n} R_h^{2/3} S_0^{1/2}$ ($n = 0.035$, $S_0 = 0.004$).
-   - **Broad-Crested Weir Diversion Flow Equation:** $Q_{sacrificial} = C_d \cdot b \cdot \max(0, h_{river} - h_{gate})^{3/2}$ ($C_d = 1.84$, $b = 15.0\text{ m}$).
-   - The demo estimates head as `max(0, (Q − 800) / 350)`. Open-gate diversion `Qd` is capped at 45% of inflow and rounded to 0.1 m³/s; a closed gate diverts nothing. Channel depth is reduced by `Qd / 380` rounded to 0.01 m, subject to a 0.5 m depth floor. Basin water level is `7.0 + Qd / 250` m, measured from the same datum as its 7.0 m ground elevation.
+## Tests: not 5/5
 
-3. **Sector Consequence & Asset Valuation Analyzer (`ConsequenceAnalyzer`):**
-   - Real-time exposure breakdown cards for Downtown Commercial Core ($240M), Waterfront Industrial Park ($110M), North Heights Residential ($180M), and Sacrificial Agricultural Basin ($15M).
-   - Dynamic asset risk exposure valuation ($USD) and status badges (`SAFE` | `WARNING` | `CRITICAL`).
-   - Clear sacrificial bypass channel trade-off summary card.
+`runFlowCalculatorUnitTests()` currently returns **10** named checks: Manning velocity, closed-gate diversion, open-gate diversion, sector risk, then a gate comparison and a flow-conservation check at 800, 1,600, and 2,400 m³/s. A **5/5** result is not the current suite size. Earlier notes that counted five assertions are historical.
 
-4. **Accessibility & Complete System States:**
-   - **Accessible Table Fallback (`AccessibleElevationTable`):** Full ARIA table structure (`role="table"`) with sortable headers and live region announcements (`aria-live="polite"`).
-   - **Global Keyboard Navigation:** Shortcuts <kbd>1-3</kbd> (scenarios), <kbd>G</kbd> (gate toggle), <kbd>A</kbd> (accessible table), <kbd>T</kbd> (unit tests), <kbd>R</kbd> (reset).
-   - **Reduced Motion Support:** Listens to `prefers-reduced-motion: reduce` to pause flow animations.
-   - **Interactive In-App Unit Test Suite (`TestRunnerModal`):** Checks calculation results and flow conservation.
+`npm run test:hydraulics` prints each result and exits 0 only if at least one check ran and every check passed. These are software regression checks for the illustrative model.
 
----
+Screen-reader announcements: **NOT VERIFIED**. No screen reader was used for this README.
 
-## 3. Visual Identity & Design Tokens
+## Proposed, not implemented
 
-- **Surface Background:** `#0D1117` (Deep Charcoal Command Palette)
-- **Panel Surface:** `#161B22` (Raised Surface)
-- **Border Surface:** `#30363D`
-- **Primary Accent:** `#FF3D00` (Electric Orange — Sacrificial Bypass Path & Gate)
-- **Hydraulic Water Accent:** `#00A3FF` (Main Channel Stream)
-- **Status Danger:** `#FF2A6D` (Critical Inundation Risk)
-- **Status Warning:** `#FFAB00` (Moderate Inundation Risk)
-- **Status Safe:** `#00E676` (Protected Sector Elevation)
-- **Focus Indicator:** 2px solid `#FF3D00` focus outline with 2px offset.
+- Live river gauges, weather feeds, or GIS services
+- Hydraulically validated routing
+- 3D / WebGL terrain
+- Operational flood-control use
 
----
+## Run
 
-## 4. Run & Validation Commands
-
-From the `sacrificial-pathways/` project directory:
+Local development port is **5177**. The suite hub is on **5180**.
 
 ```bash
-# Install locked dependencies
 npm ci
-
-# Start development server (Port 5177)
 npm run dev
-
-# Run the TypeScript type check
 npm run typecheck
-
-# Compile production build
+npm run test:hydraulics
+npm run test:a11y
 npm run build
 ```
 
-### Hydraulic tests without a browser
+Open `http://localhost:5177/sacrificial-pathways/` after `npm run dev`.
 
-After installing this app's dependencies, run `npm run test:hydraulics` here or
-`npm --prefix sacrificial-pathways run test:hydraulics` from the repository root.
-This runs the same assertions as the in-app test modal, prints each result, and
-exits zero only if at least one test ran and all passed. These are software regression
-checks for the illustrative model, not hydraulic validation.
+## Two-minute demonstration
 
----
-
-## 5. Two-Minute Demonstration Script
-
-1. **Intake & Baseline State (0:00 - 0:30):**
-   - Launch the application (`npm run dev`), select **Scenario A** and reset the simulation to use 1,600 m³/s at zero offset.
-   - With the gate **closed**, channel depth is **3.50 m**, basin inundation is zero and total modeled exposure is **$227.90M**.
-
-2. **Sacrificial Bypass Channel Diversion (0:30 - 1:00):**
-   - Press <kbd>G</kbd> or click **"OPEN Sacrificial Bypass Gate (#FF3D00)"**.
-   - Observe the Canvas 2D visualizer light up the bypass channel in Electric Orange (`#FF3D00`). Flow particles redirect into the Agricultural Retention Basin.
-   - With the gate **open**, **95.4 m³/s** is diverted. Channel depth falls **0.25 m** to **3.25 m**, basin inundation reaches **0.38 m** and total modeled exposure falls to **$184.85M**.
-
-3. **Formula & Consequence Inspection (1:00 - 1:30):**
-   - Inspect the **Flow Telemetry Math Card** showing live calculations for Manning's Kinematic Velocity $V$ and Weir Discharge $Q_{sacrificial}$.
-   - Review the **Consequence Analyzer** at 800 m³/s (no diversion) and 2,400 m³/s (lower channel depth but higher total exposure with the gate open) at zero offset.
-
-4. **Accessibility & Test Suite Verification (1:30 - 2:00):**
-   - Press <kbd>A</kbd> to switch to the **Accessible Table Fallback** (`role="table"`). Demonstrate keyboard column sorting and screen reader announcements (`aria-live="polite"`).
-   - Press <kbd>T</kbd> to launch the **Hydraulic Engine Unit Test Suite**. Click **"Run Hydraulic Unit Test Suite"** and inspect each result.
+1. Start the app. The default state is Scenario B, gate OPEN, 1,600 m³/s. Channel depth is 3.25 m and modeled exposure is $184.85M.
+2. Press `1` or select Scenario A. The gate closes. Channel depth is 3.50 m and modeled exposure is $227.90M.
+3. Press `G` to open the gate again, or inspect the telemetry card for diverted flow and Manning velocity.
+4. Set discharge to 2,400 m³/s at zero offset. Opening the gate lowers channel depth and raises total modeled exposure.
+5. Press `A` for the elevation table. Press `T` and run the in-app suite. Expect 10 checks, not 5.

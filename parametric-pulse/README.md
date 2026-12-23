@@ -2,7 +2,7 @@
 > **Smart-Contract Cyclone Liquidity Operational Workspace**  
 > Local simulation only. Settlements and signatures are simulated; no transaction is signed or sent.
 
-![Status](https://img.shields.io/badge/status-completed_prototype-success) ![Stack](https://img.shields.io/badge/stack-React_19_|_TypeScript_|_Canvas_2D-00E5FF) ![Build](https://img.shields.io/badge/build-passing-brightgreen)
+![Status](https://img.shields.io/badge/status-completed_prototype-success) ![Stack](https://img.shields.io/badge/stack-React_19_|_TypeScript_|_Canvas_2D-00E5FF)
 
 ---
 
@@ -19,7 +19,7 @@ Instead of making emergency directors inspect dense financial spreadsheets, Para
 - **TelemetryInspector (`src/components/TelemetryInspector.tsx`):** Real-time storm metrics panel displaying max sustained wind speed (knots), barometric central pressure (hPa), Saffir-Simpson category badges, and proximity distance to selected municipal assets.
 - **TriggerRuleCard (`src/components/TriggerRuleCard.tsx`):** Parametric rule evaluator rendering structured inequality formulas ($V_{max} \ge 130\text{ kts} \land \text{Distance} \le 45\text{ km}$), wind speed progress bars, and live `SATISFIED`/`PENDING` status.
 - **PayoutStateMachine (`src/components/PayoutStateMachine.tsx`):** Step-by-step auditable payout timeline (`IDLE` $\rightarrow$ `EVALUATING` $\rightarrow$ `TRIGGERED` $\rightarrow$ `LIQUIDITY_LOCKED` $\rightarrow$ `PAYOUT_DISPATCHED` $\rightarrow$ `CONFIRMED`) with simulated Solana devnet transaction hash.
-- **AccessibleTableFallback (`src/components/AccessibleTableFallback.tsx`):** Full ARIA-compliant screen reader telemetry table view for accessibility (WCAG 2.1 AA) and low-spec hardware.
+- **AccessibleTableFallback (`src/components/AccessibleTableFallback.tsx`):** Telemetry table fallback. Screen-reader use and WCAG 2.1 AA compliance are NOT VERIFIED.
 - **TestRunnerModal (`src/components/TestRunnerModal.tsx`):** In-app interactive test runner executing unit test suites for Haversine distance, Catmull-Rom spline interpolation, and parametric trigger logic.
 
 ---
@@ -41,7 +41,7 @@ cd parametric-pulse
 # Install locked dependencies
 npm ci
 
-# Run development server (Port 3000)
+# Run development server (Port 5176)
 npm run dev
 
 # Run existing geo checks and payout guard tests (Node 24)
@@ -72,6 +72,6 @@ npm run build
 ---
 
 ## 7. Accessibility & Keyboard Support
-- **WCAG 2.1 AA Compliant:** High contrast ratio ($\ge 4.5:1$), 2px cyan focus indicators (`#00E5FF`).
+- Contrast ratios and WCAG 2.1 AA compliance: NOT VERIFIED in this README. Focus indicators use `#00E5FF`.
 - **Keyboard Controls:** `ArrowLeft`/`ArrowRight` to step scrubber hours; `Space` to toggle simulation playback.
-- **ARIA Table View:** Click **ARIA TABLE** in the header for a structured table view with live screen reader announcements.
+- **ARIA Table View:** Click **ARIA TABLE** in the header for a structured table view. Screen-reader announcements: NOT VERIFIED.
