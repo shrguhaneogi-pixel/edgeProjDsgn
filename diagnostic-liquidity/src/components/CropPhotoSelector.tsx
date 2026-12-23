@@ -137,7 +137,7 @@ const badgeCountStyle: React.CSSProperties = {
 
 const gridStyle: React.CSSProperties = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
   gap: '1rem',
 };
 
@@ -148,7 +148,6 @@ const cardStyle: React.CSSProperties = {
   border: '1px solid #2D3B30',
   cursor: 'pointer',
   transition: 'all 0.2s ease',
-  outline: 'none',
 };
 
 const cardHeaderStyle: React.CSSProperties = {

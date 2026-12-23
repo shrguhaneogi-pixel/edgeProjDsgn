@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useMemo, useRef } from 'react';
 import { ASTNode } from '../types';
+import { flattenVisibleTreeIds, nextTreeFocusId, parentMap } from '../utils/treeKeyboard';
 
 interface ARIATreeFallbackProps {
   nodes: Record<string, ASTNode>;
@@ -13,6 +14,38 @@ export const ARIATreeFallback: React.FC<ARIATreeFallbackProps> = ({
   onSelectNode,
 }) => {
   const rootNode = nodes['node-root'];
+  const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
+  const visibleIds = useMemo(
+    () => (rootNode ? flattenVisibleTreeIds(nodes, rootNode.id) : []),
+    [nodes, rootNode]
+  );
+  const parents = useMemo(() => parentMap(nodes), [nodes]);
+  const childrenById = useMemo(() => {
+    const map: Record<string, string[]> = {};
+    for (const node of Object.values(nodes)) map[node.id] = node.childrenIds ?? [];
+    return map;
+  }, [nodes]);
+  const focusedId = selectedNodeId && visibleIds.includes(selectedNodeId) ? selectedNodeId : visibleIds[0] ?? null;
+
+  const moveFocus = (nextId: string | null) => {
+    if (!nextId) return;
+    onSelectNode(nextId);
+    itemRefs.current[nextId]?.focus();
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLLIElement>, nodeId: string) => {
+    if (['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+      event.preventDefault();
+      event.stopPropagation();
+      moveFocus(nextTreeFocusId(visibleIds, nodeId, event.key, parents, childrenById));
+      return;
+    }
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      event.stopPropagation();
+      onSelectNode(nodeId);
+    }
+  };
 
   const renderTreeNode = (nodeId: string, level: number = 0) => {
     const node = nodes[nodeId];
@@ -24,13 +57,18 @@ export const ARIATreeFallback: React.FC<ARIATreeFallbackProps> = ({
     return (
       <li
         key={node.id}
+        ref={(el) => {
+          itemRefs.current[node.id] = el;
+        }}
         role="treeitem"
+        tabIndex={focusedId === node.id ? 0 : -1}
         aria-selected={isSelected}
         aria-expanded={node.childrenIds && node.childrenIds.length > 0 ? true : undefined}
         onClick={(e) => {
           e.stopPropagation();
           onSelectNode(node.id);
         }}
+        onKeyDown={(e) => handleKeyDown(e, node.id)}
         style={{
           listStyle: 'none',
           padding: '10px 16px',
@@ -44,7 +82,7 @@ export const ARIATreeFallback: React.FC<ARIATreeFallbackProps> = ({
           fontSize: '0.85rem',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <div>
             <strong>[{node.type}]</strong> {node.label}
           </div>
@@ -72,6 +110,8 @@ export const ARIATreeFallback: React.FC<ARIATreeFallbackProps> = ({
         padding: '24px',
         maxWidth: '900px',
         margin: '0 auto',
+        boxSizing: 'border-box',
+        width: '100%',
       }}
     >
       <div style={{ borderBottom: '2px solid #000000', paddingBottom: '12px', marginBottom: '16px' }}>
@@ -83,7 +123,11 @@ export const ARIATreeFallback: React.FC<ARIATreeFallbackProps> = ({
         </p>
       </div>
 
-      <ul role="tree" aria-label="District Abstract Syntax Tree Hierarchy" style={{ padding: 0, margin: 0 }}>
+      <ul
+        role="tree"
+        aria-label="District Abstract Syntax Tree Hierarchy"
+        style={{ padding: 0, margin: 0 }}
+      >
         {rootNode && renderTreeNode(rootNode.id, 0)}
       </ul>
     </div>

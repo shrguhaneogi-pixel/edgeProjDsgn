@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { HorizonObservation } from '../types';
 import { createSimulatedObservation, validateHorizonPhoto } from '../utils/dehazeSimulator';
+import { listFocusable } from '../utils/modalFocus';
 
 interface PhotoUploadModalProps {
   isOpen: boolean;
@@ -17,6 +18,58 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
   const [brightness, setBrightness] = useState(130);
   const [sharpness, setSharpness] = useState(75);
   const [horizonRatio, setHorizonRatio] = useState(0.5);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    previouslyFocusedRef.current = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+
+    const dialog = dialogRef.current;
+    const initial = dialog?.querySelector<HTMLElement>('#neighborhood-input') ?? dialog;
+    initial?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== 'Tab' || !dialog) return;
+      const focusable = listFocusable(dialog);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!current || !dialog.contains(current)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
+      if (event.shiftKey && current === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && current === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previouslyFocusedRef.current?.focus();
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -46,11 +99,13 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
         padding: '16px',
         boxSizing: 'border-box',
       }}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="upload-modal-title"
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="upload-modal-title"
+        tabIndex={-1}
         style={{
           background: '#0F172A',
           border: '1px solid #334155',
@@ -64,7 +119,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
           boxSizing: 'border-box',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', gap: '12px' }}>
           <h2 id="upload-modal-title" style={{ margin: 0, fontSize: '18px', color: '#FFD600' }}>
             Simulated Horizon Submission
           </h2>
@@ -84,7 +139,6 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
           </button>
         </div>
 
-        {/* Guidance notice */}
         <div
           style={{
             background: 'rgba(56, 189, 248, 0.08)',
@@ -124,7 +178,6 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
             />
           </div>
 
-          {/* Quality Simulator Controls */}
           <div style={{ background: '#1E293B', padding: '12px', borderRadius: '6px', border: '1px solid #334155' }}>
             <span style={{ fontSize: '12px', fontWeight: 600, color: '#38BDF8', display: 'block', marginBottom: '10px' }}>
               Optical Quality Checks (Simulated Sensor / Camera Input):
@@ -132,13 +185,14 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94A3B8' }}>
+                <label htmlFor="brightness-range" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94A3B8' }}>
                   <span>Exposure / Brightness:</span>
                   <span style={{ color: qualityCheck.exposureValid ? '#4ADE80' : '#EF4444' }}>
                     {brightness} (Target: 45–220)
                   </span>
-                </div>
+                </label>
                 <input
+                  id="brightness-range"
                   type="range"
                   min="0"
                   max="255"
@@ -149,13 +203,14 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
               </div>
 
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94A3B8' }}>
+                <label htmlFor="sharpness-range" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94A3B8' }}>
                   <span>Horizon Boundary Sharpness:</span>
                   <span style={{ color: qualityCheck.sharpnessValid ? '#4ADE80' : '#EF4444' }}>
                     {sharpness}% (Target: ≥40%)
                   </span>
-                </div>
+                </label>
                 <input
+                  id="sharpness-range"
                   type="range"
                   min="10"
                   max="100"
@@ -166,13 +221,14 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
               </div>
 
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94A3B8' }}>
+                <label htmlFor="horizon-range" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94A3B8' }}>
                   <span>Horizon Vertical Position:</span>
                   <span style={{ color: qualityCheck.horizonDetected ? '#4ADE80' : '#EF4444' }}>
                     {(horizonRatio * 100).toFixed(0)}% (Target: 25%–75%)
                   </span>
-                </div>
+                </label>
                 <input
+                  id="horizon-range"
                   type="range"
                   min="10"
                   max="90"
@@ -184,7 +240,6 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
               </div>
             </div>
 
-            {/* Quality Summary Message */}
             <div
               style={{
                 marginTop: '10px',
@@ -200,8 +255,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
             </div>
           </div>
 
-          {/* Action buttons */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px', flexWrap: 'wrap' }}>
             <button
               type="button"
               onClick={onClose}

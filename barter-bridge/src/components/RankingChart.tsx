@@ -20,7 +20,7 @@ export const RankingChart: React.FC<RankingChartProps> = ({ rankings }) => {
         gap: '16px',
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #000000', paddingBottom: '10px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #000000', paddingBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <BarChart3 size={20} color="#18181B" />
           <h3 style={{ margin: 0, fontSize: '1rem', fontFamily: 'Space Grotesk, sans-serif', color: '#18181B' }}>

@@ -93,10 +93,11 @@ export const RouteSelector: React.FC<Props> = ({ state, dispatch }) => {
       {/* 3. Hydraulic Discharge Slider */}
       <div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#8B949E', marginBottom: '0.35rem' }}>
-          <span>Peak Surge Discharge (Q)</span>
+          <label htmlFor="discharge-range">Peak Surge Discharge (Q)</label>
           <strong style={{ color: '#00A3FF', fontFamily: 'monospace' }}>{dischargeM3PerSec} m³/s</strong>
         </div>
         <input
+          id="discharge-range"
           type="range"
           min={500}
           max={3000}
@@ -110,10 +111,11 @@ export const RouteSelector: React.FC<Props> = ({ state, dispatch }) => {
       {/* 4. Water Level Offset Slider */}
       <div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#8B949E', marginBottom: '0.35rem' }}>
-          <span>Datum Water Offset (h)</span>
+          <label htmlFor="water-offset-range">Datum Water Offset (h)</label>
           <strong style={{ color: '#00E676', fontFamily: 'monospace' }}>{waterLevelOffsetMeters > 0 ? `+${waterLevelOffsetMeters}` : waterLevelOffsetMeters} m</strong>
         </div>
         <input
+          id="water-offset-range"
           type="range"
           min={-2.0}
           max={3.0}

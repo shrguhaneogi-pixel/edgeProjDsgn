@@ -33,10 +33,15 @@ export default function App() {
   // Monitor prefers-reduced-motion accessibility setting
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mediaQuery.matches && state.isScanAnimating) {
-      dispatch({ type: 'TOGGLE_SCAN_ANIMATION' });
-    }
-  }, []);
+    const applyReducedMotion = () => {
+      if (mediaQuery.matches && state.isScanAnimating) {
+        dispatch({ type: 'TOGGLE_SCAN_ANIMATION' });
+      }
+    };
+    applyReducedMotion();
+    mediaQuery.addEventListener('change', applyReducedMotion);
+    return () => mediaQuery.removeEventListener('change', applyReducedMotion);
+  }, [state.isScanAnimating]);
 
   // Global Keyboard Navigation Shortcuts (1-3, S, B, H, A, T, R)
   useEffect(() => {
@@ -372,7 +377,6 @@ const buttonStyle: React.CSSProperties = {
   fontWeight: 600,
   cursor: 'pointer',
   transition: 'all 0.2s ease',
-  outline: 'none',
 };
 
 const mainContentStyle: React.CSSProperties = {
@@ -382,7 +386,7 @@ const mainContentStyle: React.CSSProperties = {
 
 const gridTwoColStyle: React.CSSProperties = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
   gap: '1.5rem',
 };
 
@@ -401,7 +405,7 @@ const spinnerStyle: React.CSSProperties = {
   borderTopColor: '#00E676',
   borderRadius: '50%',
   margin: '0 auto',
-  animation: 'spin 0.8s linear infinite',
+  animation: 'none',
 };
 
 const legendContainerStyle: React.CSSProperties = {

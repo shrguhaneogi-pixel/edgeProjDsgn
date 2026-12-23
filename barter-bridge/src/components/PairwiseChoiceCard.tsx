@@ -66,7 +66,7 @@ export const PairwiseChoiceCard: React.FC<PairwiseChoiceCardProps> = ({
       </div>
 
       {/* Two Option Cards Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '20px' }}>
         {/* Option A */}
         <div
           onClick={() => onSelectOption(projectA.id)}
@@ -111,6 +111,8 @@ export const PairwiseChoiceCard: React.FC<PairwiseChoiceCardProps> = ({
           </p>
 
           <button
+            type="button"
+            onClick={() => onSelectOption(projectA.id)}
             style={{
               background: selectedProjectId === projectA.id ? '#B2FF05' : '#18181B',
               color: selectedProjectId === projectA.id ? '#000000' : '#FFFFFF',
@@ -176,6 +178,8 @@ export const PairwiseChoiceCard: React.FC<PairwiseChoiceCardProps> = ({
           </p>
 
           <button
+            type="button"
+            onClick={() => onSelectOption(projectB.id)}
             style={{
               background: selectedProjectId === projectB.id ? '#B2FF05' : '#18181B',
               color: selectedProjectId === projectB.id ? '#000000' : '#FFFFFF',

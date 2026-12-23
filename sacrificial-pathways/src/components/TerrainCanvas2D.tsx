@@ -1,5 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AppAction, AppState } from '../types/stateModel';
+import { AccessibleElevationTable } from './AccessibleElevationTable';
+import { hasCanvas2dContext } from '../utils/canvasSupport';
 
 interface Props {
   state: AppState;
@@ -9,14 +11,22 @@ interface Props {
 export const TerrainCanvas2D: React.FC<Props> = ({ state, dispatch }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const animFrameRef = useRef<number | null>(null);
+  const [contextAvailable, setContextAvailable] = useState(true);
 
   const { gateStatus, selectedSectorId, isAnimating, telemetry, sectorRisks } = state;
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (!hasCanvas2dContext(canvas)) {
+      setContextAvailable(false);
+      return;
+    }
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) {
+      setContextAvailable(false);
+      return;
+    }
 
     let particleOffset = 0;
 
@@ -215,9 +225,24 @@ export const TerrainCanvas2D: React.FC<Props> = ({ state, dispatch }) => {
     }
   };
 
+  if (!contextAvailable) {
+    return (
+      <div>
+        <p role="status" style={{ margin: '0 0 0.75rem 0', color: '#F0F6FC', fontSize: '0.85rem' }}>
+          Canvas 2D is unavailable. Equivalent sector elevation and inundation data is shown below.
+        </p>
+        <AccessibleElevationTable
+          sectorRisks={sectorRisks}
+          gateStatus={gateStatus}
+          dischargeM3PerSec={state.dischargeM3PerSec}
+        />
+      </div>
+    );
+  }
+
   return (
     <div style={{ position: 'relative', background: '#161B22', borderRadius: '8px', border: '1px solid #30363D', overflow: 'hidden' }}>
-      <div style={{ padding: '0.75rem 1rem', background: '#0D1117', borderBottom: '1px solid #30363D', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ padding: '0.75rem 1rem', background: '#0D1117', borderBottom: '1px solid #30363D', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
         <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#F0F6FC' }}>
           Basin Topographic Flow Map (Val-des-Monts Catchment)
         </span>
@@ -234,7 +259,7 @@ export const TerrainCanvas2D: React.FC<Props> = ({ state, dispatch }) => {
         aria-label="Interactive 2D Topographic Flood Route Canvas"
         style={{ width: '100%', height: 'auto', display: 'block', cursor: 'pointer' }}
       />
-      <div style={{ padding: '0.5rem 1rem', background: '#0D1117', borderTop: '1px solid #30363D', display: 'flex', gap: '1.5rem', fontSize: '0.75rem', color: '#8B949E' }}>
+      <div style={{ padding: '0.5rem 1rem', background: '#0D1117', borderTop: '1px solid #30363D', display: 'flex', gap: '1.5rem', fontSize: '0.75rem', color: '#8B949E', flexWrap: 'wrap' }}>
         <span><strong style={{ color: '#00A3FF' }}>■</strong> Main River Channel</span>
         <span><strong style={{ color: '#FF3D00' }}>■</strong> Sacrificial Bypass (`#FF3D00`)</span>
         <span><strong style={{ color: '#FF2A6D' }}>■</strong> Critical Inundation Risk</span>

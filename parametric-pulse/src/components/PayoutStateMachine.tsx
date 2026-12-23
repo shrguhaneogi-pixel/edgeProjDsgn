@@ -44,7 +44,7 @@ export const PayoutStateMachine: React.FC<PayoutStateMachineProps> = ({
         gap: '16px',
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 600, color: '#F8FAFC' }}>
             SIMULATED PAYOUT WORKFLOW

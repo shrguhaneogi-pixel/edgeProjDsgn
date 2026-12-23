@@ -56,7 +56,7 @@ export const Header: React.FC<HeaderProps> = ({
       />
 
       {/* Right Tools & View Mode Toggle */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', maxWidth: '100%' }}>
         {/* Offline Seeded Data Badge */}
         <div
           style={{
@@ -77,7 +77,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* View Mode Buttons */}
-        <div style={{ display: 'flex', gap: '4px', background: '#06080F', padding: '3px', borderRadius: '4px', border: '1px solid #1E293B' }}>
+        <div style={{ display: 'flex', gap: '4px', background: '#06080F', padding: '3px', borderRadius: '4px', border: '1px solid #1E293B', flexWrap: 'wrap' }}>
           <button
             onClick={() => onSetViewMode('OPERATIONS_DASHBOARD')}
             style={{

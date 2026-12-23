@@ -52,7 +52,8 @@ export const ASTCanvasSVG: React.FC<ASTCanvasSVGProps> = ({
         background: '#18181B',
         border: '2px solid #000000',
         borderRadius: '4px',
-        overflow: 'hidden',
+        overflowX: 'auto',
+        overflowY: 'hidden',
       }}
     >
       <div

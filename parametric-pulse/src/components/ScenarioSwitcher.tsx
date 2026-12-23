@@ -22,12 +22,14 @@ export const ScenarioSwitcher: React.FC<ScenarioSwitcherProps> = ({
         border: '1px solid #1E293B',
         padding: '8px 16px',
         borderRadius: '4px',
+        flexWrap: 'wrap',
+        maxWidth: '100%',
       }}
     >
       <span style={{ fontSize: '0.75rem', fontFamily: 'JetBrains Mono, monospace', color: '#94A3B8' }}>
         DEMO SCENARIOS:
       </span>
-      <div style={{ display: 'flex', gap: '8px' }}>
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         {scenarios.map((sc) => {
           const isActive = sc.id === activeScenarioId;
           return (
