@@ -71,6 +71,32 @@ if (new Set(ports).size !== ports.length) {
   fail('Manifest ports are not unique');
 }
 
+function parseHubProjects(source) {
+  const blockMatch = source.match(/const PROJECTS = \[([\s\S]*?)\];/);
+  if (!blockMatch) {
+    fail('index.html is missing the PROJECTS array');
+    return [];
+  }
+  const entries = [];
+  const entryPattern =
+    /\{\s*id:\s*"([^"]+)",\s*index:\s*"([^"]+)",\s*slug:\s*"([^"]+)",\s*title:\s*"([^"]+)",\s*shortTitle:\s*"([^"]+)",\s*port:\s*(\d+)/g;
+  let match;
+  while ((match = entryPattern.exec(blockMatch[1])) !== null) {
+    entries.push({
+      id: match[1],
+      index: match[2],
+      slug: match[3],
+      title: match[4],
+      shortTitle: match[5],
+      port: Number(match[6])
+    });
+  }
+  if (entries.length === 0) {
+    fail('index.html PROJECTS array could not be parsed');
+  }
+  return entries;
+}
+
 const hubHtml = readText(path.join(rootDir, 'index.html'));
 if (hubHtml && hub && Array.isArray(apps)) {
   const previewMatch = hubHtml.match(/!\['([^']+(?:', '[^']+)*)'\]\.includes\(window\.location\.port\)/);
@@ -84,14 +110,51 @@ if (hubHtml && hub && Array.isArray(apps)) {
         fail(`index.html isStaticPreview does not treat port ${port} as local development`);
       }
     }
+    for (const port of listed) {
+      if (!expected.includes(port)) {
+        fail(`index.html isStaticPreview lists unexpected development port ${port}`);
+      }
+    }
+  }
+
+  if (!hubHtml.includes("window.location.search.includes(\"dev=true\")") &&
+      !hubHtml.includes("window.location.search.includes('dev=true')")) {
+    fail('index.html is missing the ?dev=true override');
+  }
+
+  if (!hubHtml.includes('`http://localhost:${project.port}/${project.slug}/`')) {
+    fail('index.html development URLs are not http://localhost:<port>/<slug>/');
+  }
+  if (!hubHtml.includes('`/${project.slug}/`')) {
+    fail('index.html static URLs are not /<slug>/');
+  }
+
+  const projects = parseHubProjects(hubHtml);
+  if (projects.length !== apps.length) {
+    fail(`index.html PROJECTS has ${projects.length} entries; manifest has ${apps.length}`);
+  }
+  const seenSlugs = new Set();
+  for (const project of projects) {
+    if (seenSlugs.has(project.slug)) {
+      fail(`index.html PROJECTS repeats slug ${project.slug}`);
+    }
+    seenSlugs.add(project.slug);
+    if (project.id !== project.slug) {
+      fail(`index.html PROJECTS id ${project.id} disagrees with slug ${project.slug}`);
+    }
   }
 
   for (const app of apps) {
-    const card = new RegExp(
-      `data-slug="${app.slug}"\\s+data-port="${app.port}"`
-    );
-    if (!card.test(hubHtml)) {
-      fail(`index.html is missing a card for ${app.slug} on port ${app.port}`);
+    const found = projects.find((project) => project.slug === app.slug);
+    if (!found) {
+      fail(`index.html PROJECTS is missing ${app.slug}`);
+      continue;
+    }
+    if (found.title !== app.name) {
+      fail(`index.html PROJECTS ${app.slug} title ${found.title} disagrees with manifest ${app.name}`);
+    }
+    if (found.port !== app.port) {
+      fail(`index.html PROJECTS ${app.slug} port ${found.port} disagrees with manifest ${app.port}`);
     }
     const label = `Port :${app.port}`;
     if (!hubHtml.includes(label)) {
