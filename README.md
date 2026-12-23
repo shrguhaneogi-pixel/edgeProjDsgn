@@ -10,7 +10,7 @@ All five applications are standardized with deterministic dev/preview ports (`st
 
 | Folder | Application | Experience Focus | Local Port | Default Base Path | Visual Accent |
 |---|---|---|:---:|:---:|:---:|
-| `.` (Root) | **Ecosystem Hub** | Gateway directory, architecture overview, and launchpad | `5180` | `/` | `#38BDF8` |
+| `.` (Root) | **Ecosystem Hub** | 3D carousel and bento launchpad with Paper and Obsidian themes | `5180` | `/` | Paper / Obsidian |
 | `barter-bridge/` | **The Barter Bridge** | Civic trade-offs, AST rule evaluation, Borda ranking | `5173` | `/barter-bridge/` | `#B2FF05` |
 | `diagnostic-liquidity/` | **Diagnostic Liquidity** | Mobile crop intake, Canvas 2D lesion HUD, subsidy triage | `5174` | `/diagnostic-liquidity/` | `#00E676` |
 | `horizon-scrape/` | **Horizon-Scrape** | Dual-stage photo dehazing, smog map, 24h scrubber | `5175` | `/horizon-scrape/` | `#FFD600` |

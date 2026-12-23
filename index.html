@@ -3,385 +3,3153 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Edge Systems — Design-First Suite Hub</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>edgeProjDsgn — 05 Modules</title>
+  <meta
+    name="description"
+    content="Minimalist architectural hub for edgeProjDsgn featuring a reactive 3D carousel stage and fluid dynamic bento hairline grid across five sub-projects."
+  />
+
+  <!--
+    Pre-Paint Theme Bootstrap:
+    Reads the hub "edge-theme" localStorage token before first paint so this
+    page can restore its own Paper or Obsidian choice.
+  -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("edge-theme");
+        var prefersDark =
+          window.matchMedia &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var theme =
+          saved === "dark" || saved === "light"
+            ? saved
+            : prefersDark
+              ? "dark"
+              : "light";
+        document.documentElement.dataset.theme = theme;
+      } catch (_err) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
+
+  <!-- Typography: Inter (Neo-Grotesque) + Instrument Serif (Editorial Accent) + JetBrains Mono (Indices/Ports) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
   <style>
+    /* =========================================================================
+       1. DESIGN TOKENS — Architectural Paper (Light) & Obsidian Blueprint (Dark)
+       ========================================================================= */
     :root {
-      --bg: #090D16;
-      --card-bg: rgba(22, 30, 49, 0.75);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --text: #F1F5F9;
-      --muted: #94A3B8;
-      --accent: #38BDF8;
+      --bg: #f5f5f1;
+      --bg-grid: rgba(17, 17, 16, 0.045);
+      --surface: #ffffff;
+      --surface-hover: #fafaf7;
+      --surface-subtle: #f0f0eb;
+      --line: #deded6;
+      --line-strong: #b9b9ae;
+      --line-glow: #18181b;
+      --ink: #111110;
+      --ink-soft: #3f3f3a;
+      --muted: #686860;
+      --backdrop: rgba(17, 17, 16, 0.34);
+      --shadow-card: 0 22px 48px -28px rgba(17, 17, 16, 0.22);
+      --shadow-active: 0 28px 60px -24px rgba(17, 17, 16, 0.28);
+      --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-sm: 2px;
+      --radius-md: 4px;
+      --max-w: 84rem;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      color-scheme: light;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { overflow-x: clip; max-width: 100%; }
+
+    :root[data-theme="dark"] {
+      --bg: #08080a;
+      --bg-grid: rgba(244, 244, 245, 0.04);
+      --surface: #0e0e11;
+      --surface-hover: #141419;
+      --surface-subtle: #111115;
+      --line: #23232a;
+      --line-strong: #3f3f4a;
+      --line-glow: #e4e4e7;
+      --ink: #f4f4f5;
+      --ink-soft: #c7c7cf;
+      --muted: #8a8a96;
+      --backdrop: rgba(0, 0, 0, 0.62);
+      --shadow-card: 0 24px 52px -28px rgba(0, 0, 0, 0.85);
+      --shadow-active: 0 32px 68px -22px rgba(0, 0, 0, 0.95);
+      color-scheme: dark;
+    }
+
+    /* =========================================================================
+       2. BASE RESET & TYPOGRAPHY
+       ========================================================================= */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
+      max-width: 100%;
+    }
+
     body {
+      margin: 0;
+      min-height: 100dvh;
       background-color: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      min-height: 100vh;
+      color: var(--ink);
+      font-family: var(--font-sans);
       line-height: 1.5;
-      padding: 0 0 60px 0;
+      overflow-x: clip;
+      max-width: 100%;
+      transition: background-color 240ms var(--ease-out), color 240ms var(--ease-out);
     }
-    .top-badge-strip {
-      background: rgba(56, 189, 248, 0.1);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
-      padding: 8px 24px;
-      font-size: 12px;
-      color: var(--accent);
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 1.5px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .serif-italic {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Outer Page Shell */
+    .shell {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 clamp(0.75rem, 2.2vw, 2rem) 3rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =========================================================================
+       3. TRUE 1PX HAIRLINE GRID ENGINE
+       Light leaks strictly through the 1px gaps between opaque tiles.
+       ========================================================================= */
+    .hairline-grid {
+      background:
+        radial-gradient(
+          360px circle at var(--mx, -420px) var(--my, -420px),
+          var(--line-glow),
+          transparent 72%
+        ),
+        var(--line);
+      display: grid;
+      gap: 1px;
+      padding: 1px;
+      transition: background-color 240ms var(--ease-out);
+    }
+
+    .hairline-grid.seamless-top {
+      padding-top: 0;
+    }
+
+    .tile {
+      background-color: var(--surface);
+      transition:
+        background-color 200ms var(--ease-out),
+        color 200ms var(--ease-out),
+        border-color 200ms var(--ease-out);
+    }
+
+    /* =========================================================================
+       4. PERSISTENT MASTHEAD CONTROL RAIL
+       ========================================================================= */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg);
+      padding-top: clamp(0.65rem, 1.5vw, 1.15rem);
+      transition: background-color 240ms var(--ease-out);
+    }
+
+    .masthead-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border: 1px solid var(--line);
+      background-color: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 0.7rem 1rem;
+      transition: background-color 240ms var(--ease-out), border-color 240ms var(--ease-out);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      color: var(--ink);
+    }
+
+    .brand-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+    }
+
+    .brand-meta {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      border-left: 1px solid var(--line);
+      padding-left: 0.65rem;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 640px) {
+      .brand-meta {
+        display: inline-block;
+      }
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .nav-links a {
+      padding: 0.35rem 0;
+      position: relative;
+      transition: color 180ms ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    @media (min-width: 960px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+
+    .masthead-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      min-height: 36px;
+      padding: 0 0.72rem;
+      border: 1px solid var(--line);
+      background-color: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      white-space: nowrap;
+      transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease;
+    }
+
+    .ctrl-btn:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--line-strong);
+    }
+
+    .ctrl-btn.primary {
+      background-color: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .ctrl-btn.primary:hover {
+      opacity: 0.88;
+    }
+
+    .ctrl-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .hide-xs {
+      display: none;
+    }
+
+    @media (min-width: 480px) {
+      .hide-xs {
+        display: inline;
+      }
+    }
+
+    .kbd-pill {
+      display: none;
+      font-size: 0.62rem;
+      padding: 0.08rem 0.3rem;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background-color: var(--surface-subtle);
+      border-radius: 2px;
+    }
+
+    @media (min-width: 768px) {
+      .kbd-pill {
+        display: inline-block;
+      }
+    }
+
+    /* =========================================================================
+       5. EDITORIAL INTRO STRIP (portfolios.here calm poise)
+       ========================================================================= */
+    .intro-strip {
+      display: grid;
+      grid-template-columns: 1fr;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background-color: var(--surface);
+      padding: clamp(1.25rem, 2.8vw, 2rem) clamp(1rem, 2.4vw, 1.75rem);
+      gap: 1.25rem;
+      align-items: end;
+      transition: background-color 240ms var(--ease-out), border-color 240ms var(--ease-out);
+    }
+
+    @media (min-width: 900px) {
+      .intro-strip {
+        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+        gap: 2rem;
+      }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(1.95rem, 4.1vw, 3.35rem);
+      line-height: 1.03;
+      letter-spacing: -0.035em;
+      font-weight: 500;
+    }
+
+    .hero-title .serif-italic {
+      font-size: 1.08em;
+    }
+
+    .intro-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    @media (min-width: 900px) {
+      .intro-right {
+        align-items: flex-end;
+        text-align: right;
+      }
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 44ch;
+      line-height: 1.55;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      background-color: var(--surface-subtle);
+    }
+
+    .segmented button {
+      min-height: 32px;
+      padding: 0 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      border-right: 1px solid var(--line);
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .segmented button:last-child {
+      border-right: 0;
+    }
+
+    .segmented button:hover {
+      color: var(--ink);
+    }
+
+    .segmented button.is-selected {
+      background-color: var(--ink);
+      color: var(--bg);
+    }
+
+    /* =========================================================================
+       6. REACTIVE 3D CAROUSEL STAGE
+       Inspired by portfolios.here — tactile spotlight focus, zero-blur Z=0 lock.
+       ========================================================================= */
+    .stage-section {
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background-color: var(--bg);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: clamp(27rem, 56vh, 36rem);
+      perspective: 1200px;
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 240ms var(--ease-out), border-color 240ms var(--ease-out);
+    }
+
+    .stage-section.is-dragging {
+      cursor: grabbing;
+    }
+
+    /* Subtle architectural dot/line blueprint backdrop */
+    .stage-grid-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 35%, transparent 100%);
+      z-index: 0;
+    }
+
+    /* Cursor-following ambient sheen inside stage */
+    .stage-spotlight {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.22;
+      background: radial-gradient(
+        460px circle at var(--sx, 50%) var(--sy, 50%),
+        var(--line-glow),
+        transparent 70%
+      );
+      transition: opacity 260ms ease;
+    }
+
+    .stage-corner-meta {
+      position: relative;
+      z-index: 20;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+      padding: 0.75rem 1rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      pointer-events: none;
     }
-    .container {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 32px 16px;
-    }
-    header {
-      margin-bottom: 40px;
-    }
-    .brand-title {
-      font-size: 32px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
+
+    .stage-viewport {
+      position: relative;
+      flex: 1;
+      z-index: 10;
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 8px;
+      justify-content: center;
+      min-height: clamp(20.5rem, 42vh, 26.5rem);
+      transform-style: preserve-3d;
     }
-    .brand-title span.dot {
-      width: 14px;
-      height: 14px;
-      background: var(--accent);
-      border-radius: 3px;
-      box-shadow: 0 0 16px var(--accent);
-      display: inline-block;
+
+    .stage-world {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      will-change: transform;
     }
-    .brand-desc {
-      font-size: 16px;
-      color: var(--muted);
-      max-width: 780px;
-    }
-    .strategy-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-      margin-bottom: 40px;
-    }
-    .strategy-card {
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 16px;
-      font-size: 13px;
-    }
-    .strategy-card strong {
-      color: #FFF;
-      display: block;
-      margin-bottom: 4px;
-    }
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-      gap: 24px;
-    }
-    .app-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 24px;
+
+    /* Individual 3D Project Plate */
+    .carousel-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(82vw, 24.5rem);
+      height: clamp(17.5rem, 36vh, 22rem);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      backdrop-filter: blur(8px);
-      text-decoration: none;
-      color: inherit;
-      position: relative;
-      overflow: visible;
+      border: 1px solid var(--line);
+      background-color: var(--surface);
+      padding: 1.25rem;
+      transform-style: preserve-3d;
+      backface-visibility: visible;
+      box-shadow: var(--shadow-card);
+      will-change: transform, opacity;
+      transition:
+        background-color 220ms var(--ease-out),
+        border-color 220ms var(--ease-out),
+        box-shadow 260ms var(--ease-out);
+      cursor: pointer;
     }
-    .app-card:hover,
-    .app-card:focus-visible {
-      border-color: rgba(255, 255, 255, 0.25);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-    }
-    .app-card:focus-visible {
-      outline: 3px solid #38BDF8;
-      outline-offset: 3px;
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      @keyframes hub-card-zoom-slide {
-        from { transform: translate3d(0, 48px, 0) scale(0.78); }
-        to { transform: translate3d(0, 0, 0) scale(1); }
-      }
-      @keyframes hub-parallax-shift {
-        from { transform: translate3d(-36px, 28px, 0) scale(1.08); }
-        to { transform: translate3d(0, 0, 0) scale(1); }
-      }
-      .app-card {
-        animation: hub-card-zoom-slide 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
-        transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-      }
-      .app-card:nth-child(2) { animation-delay: 60ms; }
-      .app-card:nth-child(3) { animation-delay: 120ms; }
-      .app-card:nth-child(4) { animation-delay: 180ms; }
-      .app-card:nth-child(5) { animation-delay: 240ms; }
-      .app-card:hover,
-      .app-card:focus-visible {
-        transform: translate3d(0, -22px, 0) scale(1.1);
-      }
-      .strategy-card {
-        animation: hub-parallax-shift 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
-      }
-      .app-launch-btn {
-        transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), gap 0.15s ease;
-      }
-      .app-card:hover .app-launch-btn,
-      .app-card:focus-visible .app-launch-btn {
-        transform: translate3d(18px, 0, 0);
-        gap: 16px;
+
+    @media (min-width: 640px) {
+      .carousel-card {
+        padding: 1.5rem;
       }
     }
-    @media (prefers-reduced-motion: reduce) {
-      .app-card,
-      .app-launch-btn,
-      .strategy-card {
-        animation: none;
-        transition: none;
-        transform: none;
-      }
-      .app-card:hover,
-      .app-card:focus-visible {
-        transform: none;
-      }
-      .app-card:hover .app-launch-btn,
-      .app-card:focus-visible .app-launch-btn {
-        transform: none;
-        gap: 6px;
-      }
+
+    .carousel-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        260px circle at var(--cx, 50%) var(--cy, 0%),
+        color-mix(in srgb, var(--accent, var(--ink)) 10%, transparent),
+        transparent 72%
+      );
+      opacity: 0;
+      transition: opacity 240ms ease;
     }
-    .app-card-top {
-      margin-bottom: 20px;
+
+    .carousel-card:hover::before,
+    .carousel-card.is-active::before {
+      opacity: 1;
     }
-    .app-meta {
+
+    .carousel-card.is-active {
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow-active);
+    }
+
+    /* Crisp top hairline indicator on the centered active plate */
+    .card-active-bar {
+      position: absolute;
+      top: -1px;
+      left: -1px;
+      right: -1px;
+      height: 2px;
+      background-color: var(--accent, var(--ink));
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 360ms var(--ease-out);
+      pointer-events: none;
+    }
+
+    .carousel-card.is-active .card-active-bar {
+      transform: scaleX(1);
+    }
+
+    .card-head {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
-    }
-    .app-port {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: 4px;
-      background: rgba(0, 0, 0, 0.4);
-      color: #94A3B8;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .app-badge {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .app-title {
-      font-size: 20px;
-      font-weight: 700;
-      color: #FFF;
-      margin-bottom: 6px;
-    }
-    .app-subtitle {
-      font-size: 13px;
-      color: var(--accent);
-      margin-bottom: 12px;
-      font-weight: 500;
-    }
-    .app-desc {
-      font-size: 13px;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
       color: var(--muted);
-      line-height: 1.6;
+      letter-spacing: 0.04em;
     }
-    .app-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding-top: 16px;
-      margin-top: 16px;
-      font-size: 12px;
-    }
-    .app-launch-btn {
+
+    .card-index-group {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-weight: 600;
-      color: #FFF;
+      gap: 0.45rem;
     }
-    .accent-bar {
+
+    .accent-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--accent, var(--ink));
+      flex-shrink: 0;
+    }
+
+    .status-chip {
+      border: 1px solid var(--line);
+      padding: 0.16rem 0.46rem;
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background-color: var(--surface-subtle);
+      transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease;
+    }
+
+    .carousel-card.is-active .status-chip {
+      border-color: var(--ink);
+      color: var(--ink);
+      background-color: transparent;
+    }
+
+    .card-visual {
+      position: relative;
+      flex: 1;
+      margin: 0.85rem 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background-color: var(--surface-subtle);
+      padding: 0.5rem;
+    }
+
+    .card-visual svg {
+      width: 100%;
+      height: 100%;
+      max-height: 7.5rem;
+      display: block;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .card-title-wrap {
+      min-width: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .card-summary {
+      margin: 0.3rem 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-arrow {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      transition:
+        transform 200ms var(--ease-out),
+        color 200ms ease,
+        border-color 200ms ease,
+        background-color 200ms ease;
+    }
+
+    .carousel-card.is-active:hover .card-arrow {
+      background-color: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+      transform: translate(2px, -2px);
+    }
+
+    .stage-controls {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0 1rem 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--muted);
+    }
+
+    .stage-hint {
+      display: none;
+      letter-spacing: 0.05em;
+      text-align: center;
+    }
+
+    @media (min-width: 720px) {
+      .stage-hint {
+        display: inline-block;
+      }
+    }
+
+    /* =========================================================================
+       7. ACTIVE PICK SPOTLIGHT RIBBON (portfolios.here signature pattern)
+       ========================================================================= */
+    .spotlight-ribbon {
+      display: grid;
+      grid-template-columns: 1fr;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background-color: var(--surface);
+    }
+
+    @media (min-width: 820px) {
+      .spotlight-ribbon {
+        grid-template-columns: minmax(0, 1.35fr) auto;
+        align-items: center;
+      }
+    }
+
+    .spotlight-info {
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+
+    .spotlight-kicker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .spotlight-title {
+      font-size: 1.15rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .spotlight-desc {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+      max-width: 68ch;
+    }
+
+    .spotlight-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0 1.25rem 1rem;
+    }
+
+    @media (min-width: 820px) {
+      .spotlight-actions {
+        padding: 1rem 1.25rem;
+        border-left: 1px solid var(--line);
+        justify-content: flex-end;
+      }
+    }
+
+    /* =========================================================================
+       8. SYNCHRONIZED 5-CELL HAIRLINE INDEX RAIL
+       ========================================================================= */
+    .index-rail {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (min-width: 640px) {
+      .index-rail {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    .rail-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.3rem;
+      padding: 0.9rem 1rem;
+      text-align: left;
+      min-height: 68px;
+      color: var(--muted);
+    }
+
+    .rail-item:hover {
+      background-color: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .rail-item.is-active {
+      background-color: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .rail-item::before {
+      content: "";
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 3px;
+      height: 2px;
+      background-color: var(--accent, var(--ink));
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 280ms var(--ease-out);
+    }
+
+    .rail-item.is-active::before {
+      transform: scaleX(1);
+    }
+
+    .rail-meta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      letter-spacing: 0.04em;
+    }
+
+    .rail-name {
+      width: 100%;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       9. SECTION HEADER DIVIDER
+       ========================================================================= */
+    .section-band {
+      margin-top: clamp(2.5rem, 5vw, 4rem);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border: 1px solid var(--line);
+      border-bottom: 0;
+      background-color: var(--surface);
+      padding: 0.9rem 1.25rem;
+    }
+
+    .section-band-left {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* =========================================================================
+       10. FLUID DYNAMIC BENTO HAIRLINE GRID (7 + 5 over 4 + 4 + 4)
+       Zero dead space for 5 sub-projects at every breakpoint.
+       ========================================================================= */
+    .bento-grid {
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 640px) {
+      .bento-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .bento-span-0 {
+        grid-column: span 2;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .bento-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+      .bento-span-0 {
+        grid-column: span 7;
+      }
+      .bento-span-1 {
+        grid-column: span 5;
+      }
+      .bento-span-2,
+      .bento-span-3,
+      .bento-span-4 {
+        grid-column: span 4;
+      }
+    }
+
+    .bento-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 17.5rem;
+      padding: clamp(1.25rem, 2.2vw, 1.75rem);
+      overflow: hidden;
+      will-change: transform;
+    }
+
+    .bento-card.is-featured {
+      min-height: 20rem;
+    }
+
+    .bento-card:hover {
+      background-color: var(--surface-hover);
+    }
+
+    .bento-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .bento-index {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .bento-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .bento-chip-btn {
+      border: 1px solid var(--line);
+      padding: 0.24rem 0.52rem;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background-color: var(--surface);
+      min-height: 26px;
+      transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+    }
+
+    .bento-chip-btn:hover {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .bento-chip-btn.is-pinned {
+      color: var(--ink);
+      border-color: var(--accent, var(--ink));
+    }
+
+    .bento-diagram {
+      margin: 1.25rem 0;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex: 1;
+      min-height: 5.5rem;
+    }
+
+    .bento-diagram svg {
+      width: 100%;
+      height: auto;
+      max-height: 7.25rem;
+      opacity: 0.9;
+      transition: opacity 220ms ease, transform 320ms var(--ease-out);
+    }
+
+    .bento-card:hover .bento-diagram svg {
+      opacity: 1;
+      transform: scale(1.015);
+    }
+
+    .bento-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .bento-title {
+      margin: 0;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+      transition: transform 220ms var(--ease-out);
+    }
+
+    .bento-card.is-featured .bento-title {
+      font-size: clamp(1.6rem, 2.7vw, 2.25rem);
+    }
+
+    .bento-card:hover .bento-title {
+      transform: translateX(3px);
+    }
+
+    .bento-desc {
+      margin: 0.45rem 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+      max-width: 48ch;
+      line-height: 1.5;
+    }
+
+    .bento-route {
+      margin-top: 0.7rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-soft);
+    }
+
+    .bento-launch {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--muted);
+      transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease,
+        transform 200ms var(--ease-out);
+    }
+
+    .bento-launch:hover,
+    .bento-card:hover .bento-launch {
+      color: var(--ink);
+      border-color: var(--ink);
+      transform: translate(2px, -2px);
+    }
+
+    /* Stretched link inside bento card so clicking title opens module cleanly */
+    .bento-link::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* =========================================================================
+       11. ECOSYSTEM ARCHITECTURE & ENVIRONMENT STRIP
+       ========================================================================= */
+    .arch-grid {
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 768px) {
+      .arch-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .arch-cell {
+      padding: 1.35rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .arch-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .arch-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .arch-copy {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .code-line {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      border: 1px solid var(--line);
+      background-color: var(--surface-subtle);
+      padding: 0.5rem 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-soft);
+      overflow-x: auto;
+    }
+
+    .code-line button {
+      flex-shrink: 0;
+      font-size: 0.62rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      padding: 0.15rem 0.35rem;
+      border: 1px solid var(--line);
+      background-color: var(--surface);
+      transition: color 180ms ease, border-color 180ms ease;
+    }
+
+    .code-line button:hover {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    /* =========================================================================
+       12. EDITORIAL FOOTER RAIL
+       ========================================================================= */
+    .footer-rail {
+      margin-top: clamp(2rem, 4vw, 3rem);
+      border: 1px solid var(--line);
+      background-color: var(--surface);
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 768px) {
+      .footer-rail {
+        grid-template-columns: 1fr auto;
+        align-items: center;
+      }
+    }
+
+    .footer-left {
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .footer-left a:hover {
+      color: var(--ink);
+    }
+
+    .footer-right {
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      border-top: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    @media (min-width: 768px) {
+      .footer-right {
+        border-top: 0;
+        border-left: 1px solid var(--line);
+      }
+    }
+
+    .shortcut-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      border: 1px solid var(--line);
+      padding: 0.2rem 0.45rem;
+      background-color: var(--surface-subtle);
+    }
+
+    /* =========================================================================
+       13. SVG MICRO-DIAGRAM ANIMATIONS
+       ========================================================================= */
+    .svg-stroke {
+      stroke: var(--ink);
+      opacity: 0.52;
+    }
+
+    .svg-stroke-muted {
+      stroke: var(--line-strong);
+      opacity: 0.65;
+    }
+
+    .svg-accent {
+      stroke: var(--accent, var(--ink));
+      fill: var(--accent, var(--ink));
+    }
+
+    .svg-accent-stroke {
+      stroke: var(--accent, var(--ink));
+      fill: none;
+    }
+
+    @keyframes dashDrift {
+      from {
+        stroke-dashoffset: 0;
+      }
+      to {
+        stroke-dashoffset: -36;
+      }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% {
+        opacity: 0.45;
+      }
+      50% {
+        opacity: 1;
+      }
+    }
+
+    @keyframes sweepScan {
+      0% {
+        transform: translateX(-28px);
+      }
+      50% {
+        transform: translateX(28px);
+      }
+      100% {
+        transform: translateX(-28px);
+      }
+    }
+
+    .is-active .anim-dash,
+    .bento-card:hover .anim-dash {
+      animation: dashDrift 2.8s linear infinite;
+    }
+
+    .is-active .anim-pulse,
+    .bento-card:hover .anim-pulse {
+      animation: pulseDot 2.2s ease-in-out infinite;
+    }
+
+    .is-active .anim-scan,
+    .bento-card:hover .anim-scan {
+      animation: sweepScan 4.2s ease-in-out infinite;
+    }
+
+    /* =========================================================================
+       14. MODULE SPEC INSPECTOR DRAWER & COMMAND PALETTE MODAL
+       ========================================================================= */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: var(--backdrop);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    .overlay-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 70;
+      width: min(100vw, 31rem);
+      background-color: var(--surface);
+      border-left: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(102%);
+      transition: transform 280ms var(--ease-out);
+      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .drawer-visual {
+      border: 1px solid var(--line);
+      background-color: var(--surface-subtle);
+      padding: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 11rem;
+    }
+
+    .drawer-visual svg {
+      width: 100%;
+      max-height: 9rem;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .drawer-desc {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .spec-table {
+      display: grid;
+      gap: 1px;
+      background-color: var(--line);
+      border: 1px solid var(--line);
+    }
+
+    .spec-row {
+      background-color: var(--surface);
+      padding: 0.7rem 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    .spec-label {
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .spec-val {
+      color: var(--ink);
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .drawer-foot {
+      border-top: 1px solid var(--line);
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    /* Command Palette */
+    .cmd-modal {
+      position: fixed;
+      top: clamp(4rem, 12vh, 7.5rem);
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px) scale(0.98);
+      z-index: 80;
+      width: min(92vw, 34rem);
+      background-color: var(--surface);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 32px 72px -20px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 220ms var(--ease-out);
+      overflow: hidden;
+    }
+
+    .cmd-modal.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .cmd-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cmd-input {
+      flex: 1;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+    }
+
+    .cmd-list {
+      max-height: 20rem;
+      overflow-y: auto;
+      padding: 0.35rem;
+    }
+
+    .cmd-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      border: 1px solid transparent;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .cmd-item:hover,
+    .cmd-item.is-highlighted {
+      background-color: var(--surface-subtle);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .cmd-item-sub {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    /* Toast Notification (Replaces alert()/confirm()) */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.5rem;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 90;
+      border: 1px solid var(--line-strong);
+      background-color: var(--ink);
+      color: var(--bg);
+      padding: 0.55rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 240ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Reduced Motion Accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .stage-section {
+        perspective: none;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="top-badge-strip">
-    <span>◈ EDGE SYSTEMS UNIFIED ARCHITECTURE GATEWAY</span>
-    <span>5 Standardized Applications • Unified static build, optional subdomain URLs</span>
-  </div>
+  <div class="shell">
+    <!-- =====================================================================
+         1. MASTHEAD CONTROL RAIL
+         ===================================================================== -->
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a href="#top" class="brand" aria-label="edgeProjDsgn Home">
+          <!-- Minimal monoline isometric corner mark -->
+          <svg
+            class="brand-mark"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <path d="M12 2.5L21 7.7v8.6L12 21.5 3 16.3V7.7L12 2.5z" />
+            <path d="M3 7.7l9 5.2 9-5.2" />
+            <path d="M12 12.9v8.6" />
+          </svg>
+          <span class="brand-name">edgeProjDsgn</span>
+          <span class="brand-meta">05 MODULES</span>
+        </a>
 
-  <div class="container">
-    <header>
-      <h1 class="brand-title">
-        <span class="dot"></span>
-        Edge Systems Collection
-      </h1>
-      <p class="brand-desc">
-        A standardized suite of five civic, climate, and agricultural engineering decision tools. Built with Vite, React 19, and TypeScript. Each app's package.json lists runtime dependencies react, react-dom, and lucide-react. The hub page has no npm runtime packages.
-      </p>
+        <nav class="nav-links" aria-label="Page sections">
+          <a href="#stage">01 STAGE</a>
+          <a href="#grid">02 BENTO</a>
+          <a href="#architecture">03 SYSTEM</a>
+        </nav>
+
+        <div class="masthead-actions">
+          <button
+            type="button"
+            id="cmdTrigger"
+            class="ctrl-btn"
+            aria-label="Open quick switcher"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            <span class="hide-xs">JUMP</span>
+            <span class="kbd-pill">⌘K</span>
+          </button>
+
+          <button
+            type="button"
+            id="themeToggle"
+            class="ctrl-btn"
+            aria-label="Toggle light and dark theme"
+          >
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+            <span id="themeLabel" class="hide-xs">LIGHT</span>
+          </button>
+
+          <a
+            href="https://github.com/shrguhaneogi-pixel/edgeProjDsgn"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="ctrl-btn"
+            aria-label="Open edgeProjDsgn GitHub repository"
+          >
+            <span>REPO</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
     </header>
 
-    <!-- Architecture & Deployment Mode Overview -->
-    <div class="strategy-grid">
-      <div class="strategy-card">
-        <strong>Unified static build</strong>
-        <code>npm run install:all</code> and <code>npm run build:unified</code> produce one <code>dist/</code>. Root <code>vercel.json</code> rewrites unmatched <code>/&lt;slug&gt;/</code> paths to that app's <code>index.html</code>. The same artifact can be served locally with <code>npm run serve:unified</code> on port 4173.
+    <!-- =====================================================================
+         2. EDITORIAL INTRO STRIP
+         ===================================================================== -->
+    <section id="top" class="intro-strip">
+      <div>
+        <div class="eyebrow">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>shrguhaneogi-pixel · Unified Ecosystem Hub</span>
+        </div>
+        <h1 class="hero-title">
+          Five interactive modules,<br />
+          framed at the <span class="serif-italic">edge.</span>
+        </h1>
       </div>
-      <div class="strategy-card">
-        <strong>Optional custom subdomain URLs</strong>
-        Independent hosts can override links with <code>VITE_APP_*_URL</code> environment variables in <code>EcosystemNav</code>.
+
+      <div class="intro-right">
+        <p class="hero-sub">
+          Spin the reactive 3D showcase to inspect each sub-project, or scroll straight into the fluid hairline bento matrix below.
+        </p>
+
+        <div class="stage-toolbar">
+          <div class="segmented" role="group" aria-label="3D carousel projection mode">
+            <button type="button" data-mode="arc" class="is-selected">ARC</button>
+            <button type="button" data-mode="ring">RING</button>
+            <button type="button" data-mode="flat">FLAT</button>
+          </div>
+
+          <button type="button" id="autoBtn" class="ctrl-btn" aria-pressed="false" aria-label="Toggle auto rotation">
+            <svg id="autoIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.5v13l10-6.5-10-6.5z" />
+            </svg>
+            <span id="autoLabel">AUTO</span>
+          </button>
+
+          <span id="envLabel" class="ctrl-btn" aria-live="polite">ROUTE: /SLUG/</span>
+        </div>
       </div>
+    </section>
+
+    <!-- =====================================================================
+         3. REACTIVE 3D CAROUSEL STAGE (portfolios.here-inspired centerpiece)
+         ===================================================================== -->
+    <main
+      id="stage"
+      class="stage-section"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="edgeProjDsgn sub-projects 3D showcase"
+    >
+      <div class="stage-grid-bg" aria-hidden="true"></div>
+      <div class="stage-spotlight" aria-hidden="true"></div>
+
+      <div class="stage-corner-meta">
+        <span id="stageModeMeta">PROJECTION · CONCAVE ARC</span>
+        <span id="stageCounterMeta">01 / 05</span>
+      </div>
+
+      <div class="stage-viewport">
+        <div id="stageWorld" class="stage-world"></div>
+      </div>
+
+      <div class="stage-controls">
+        <button type="button" id="prevBtn" class="ctrl-btn" aria-label="Previous sub-project">
+          ‹ PREV
+        </button>
+
+        <span class="stage-hint">
+          DRAG · SWIPE · H-SCROLL · KEYS ← → / 1–5 · CLICK CENTER TO INSPECT
+        </span>
+
+        <button type="button" id="nextBtn" class="ctrl-btn" aria-label="Next sub-project">
+          NEXT ›
+        </button>
+      </div>
+    </main>
+
+    <!-- Polite live announcement for screen readers on carousel change -->
+    <div id="liveAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- =====================================================================
+         4. ACTIVE PICK SPOTLIGHT RIBBON (echoes portfolios.here curation strip)
+         ===================================================================== -->
+    <section class="spotlight-ribbon" aria-label="Selected module spotlight">
+      <div class="spotlight-info">
+        <div class="spotlight-kicker">
+          <span class="accent-dot" id="spotDot" aria-hidden="true"></span>
+          <span id="spotIndex">ACTIVE PICK · 01 / 05</span>
+          <span>·</span>
+          <span id="spotRoute">/barter-bridge/</span>
+        </div>
+        <div id="spotTitle" class="spotlight-title">Barter Bridge</div>
+        <p id="spotDesc" class="spotlight-desc"></p>
+      </div>
+
+      <div class="spotlight-actions">
+        <button type="button" id="spotInspectBtn" class="ctrl-btn">
+          INSPECT SPECS
+        </button>
+        <a
+          id="spotLaunchBtn"
+          href="/barter-bridge/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ctrl-btn primary"
+        >
+          <span>LAUNCH MODULE</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. SYNCHRONIZED 5-CELL HAIRLINE INDEX RAIL
+         ===================================================================== -->
+    <nav
+      id="indexRail"
+      class="hairline-grid seamless-top index-rail"
+      aria-label="Sub-project quick index"
+    ></nav>
+
+    <!-- =====================================================================
+         6. FLUID DYNAMIC BENTO HAIRLINE GRID (7 + 5 / 4 + 4 + 4)
+         ===================================================================== -->
+    <div id="grid" class="section-band">
+      <div class="section-band-left">
+        <h2 class="section-title">Fluid Bento Matrix</h2>
+        <span class="section-sub">7+5 / 4+4+4 · CURSOR-ILLUMINATED 1PX SEAMS</span>
+      </div>
+      <span class="section-sub">CLICK “PIN HERO” TO PROMOTE ANY MODULE</span>
     </div>
+    <section
+      id="bentoGrid"
+      class="hairline-grid bento-grid"
+      aria-label="All five sub-projects bento grid"
+    ></section>
 
-    <!-- 5 Application Launch Cards -->
-    <div class="cards-grid">
-      <!-- 1. Barter Bridge -->
-      <a href="/barter-bridge/" class="app-card" data-slug="barter-bridge" data-port="5173">
-        <div class="accent-bar" style="background: #B2FF05;"></div>
-        <div class="app-card-top">
-          <div class="app-meta">
-            <span class="app-badge" style="color: #B2FF05;">Civic Participation</span>
-            <span class="app-port">Port :5173</span>
-          </div>
-          <h2 class="app-title">The Barter Bridge</h2>
-          <div class="app-subtitle" style="color: #B2FF05;">Civic Preference AST Engine</div>
-          <p class="app-desc">
-            Guided municipal trade-off choice flow transforming public pairwise selections into an explainable Abstract Syntax Tree (AST) with Borda and Bradley-Terry ranking calculations.
-          </p>
-        </div>
-        <div class="app-footer">
-          <span style="color: #64748B;">/barter-bridge/</span>
-          <span class="app-launch-btn" style="color: #B2FF05;">Launch App →</span>
-        </div>
-      </a>
-
-      <!-- 2. Diagnostic Liquidity -->
-      <a href="/diagnostic-liquidity/" class="app-card" data-slug="diagnostic-liquidity" data-port="5174">
-        <div class="accent-bar" style="background: #00E676;"></div>
-        <div class="app-card-top">
-          <div class="app-meta">
-            <span class="app-badge" style="color: #00E676;">Agriculture & Insurance</span>
-            <span class="app-port">Port :5174</span>
-          </div>
-          <h2 class="app-title">Diagnostic Liquidity</h2>
-          <div class="app-subtitle" style="color: #00E676;">Algorithmic Crop Subsidy Triage</div>
-          <p class="app-desc">
-            Mobile-first crop foliage intake preview, interactive Canvas 2D lesion bounding-box inspection (#FF00FF), explainable AI confidence scoring, and parametric subsidy claim settlement.
-          </p>
-        </div>
-        <div class="app-footer">
-          <span style="color: #64748B;">/diagnostic-liquidity/</span>
-          <span class="app-launch-btn" style="color: #00E676;">Launch App →</span>
-        </div>
-      </a>
-
-      <!-- 3. Horizon Scrape -->
-      <a href="/horizon-scrape/" class="app-card" data-slug="horizon-scrape" data-port="5175">
-        <div class="accent-bar" style="background: #FFD600;"></div>
-        <div class="app-card-top">
-          <div class="app-meta">
-            <span class="app-badge" style="color: #FFD600;">Environmental Sensing</span>
-            <span class="app-port">Port :5175</span>
-          </div>
-          <h2 class="app-title">Horizon-Scrape</h2>
-          <div class="app-subtitle" style="color: #FFD600;">Ambient Optical Smog Canvas</div>
-          <p class="app-desc">
-            Dual-stage comparison of simulated haze and a simulated clear horizon, city-scale observation map with 24-hour scrubber, and methodology notes that a haze proxy is not PM2.5.
-          </p>
-        </div>
-        <div class="app-footer">
-          <span style="color: #64748B;">/horizon-scrape/</span>
-          <span class="app-launch-btn" style="color: #FFD600;">Launch App →</span>
-        </div>
-      </a>
-
-      <!-- 4. Parametric Pulse -->
-      <a href="/parametric-pulse/" class="app-card" data-slug="parametric-pulse" data-port="5176">
-        <div class="accent-bar" style="background: #00E5FF;"></div>
-        <div class="app-card-top">
-          <div class="app-meta">
-            <span class="app-badge" style="color: #00E5FF;">Climate Risk</span>
-            <span class="app-port">Port :5176</span>
-          </div>
-          <h2 class="app-title">Parametric Pulse</h2>
-          <div class="app-subtitle" style="color: #00E5FF;">Cyclone Trajectory & Smart-Contract Liquidity</div>
-          <p class="app-desc">
-            Interactive coastal cyclone trajectory canvas with timeline scrubber, forecast checkpoint inspector, exposure calculator, and automated parametric liquidity payout state machine.
-          </p>
-        </div>
-        <div class="app-footer">
-          <span style="color: #64748B;">/parametric-pulse/</span>
-          <span class="app-launch-btn" style="color: #00E5FF;">Launch App →</span>
-        </div>
-      </a>
-
-      <!-- 5. Sacrificial Pathways -->
-      <a href="/sacrificial-pathways/" class="app-card" data-slug="sacrificial-pathways" data-port="5177">
-        <div class="accent-bar" style="background: #FF3D00;"></div>
-        <div class="app-card-top">
-          <div class="app-meta">
-            <span class="app-badge" style="color: #FF3D00;">Hydraulic Defense</span>
-            <span class="app-port">Port :5177</span>
-          </div>
-          <h2 class="app-title">Sacrificial Pathways</h2>
-          <div class="app-subtitle" style="color: #FF3D00;">Topographic Floodwater Routing</div>
-          <p class="app-desc">
-            2.5D topographic contour surface with hydraulic flow velocity vectors, sacrificial gate diversion toggle (#FF3D00), broad-crested weir diversion math, and sectoral consequence analyzer.
-          </p>
-        </div>
-        <div class="app-footer">
-          <span style="color: #64748B;">/sacrificial-pathways/</span>
-          <span class="app-launch-btn" style="color: #FF3D00;">Launch App →</span>
-        </div>
-      </a>
+    <!-- =====================================================================
+         7. ECOSYSTEM ARCHITECTURE & SHARED TOKENS STRIP
+         ===================================================================== -->
+    <div id="architecture" class="section-band">
+      <div class="section-band-left">
+        <h2 class="section-title">Ecosystem Wiring</h2>
+        <span class="section-sub">UNIFIED ORIGIN · HUB THEME</span>
+      </div>
+      <span class="section-sub" id="tokenReadout">THEME TOKEN · edge-theme</span>
     </div>
+    <section class="hairline-grid arch-grid" aria-label="Ecosystem architecture notes">
+      <article class="tile arch-cell">
+        <span class="arch-kicker">01 · Unified Build & Routing</span>
+        <h3 class="arch-title">Single-origin sub-paths</h3>
+        <p class="arch-copy">
+          Production builds bundle all five sub-projects under one origin (<span class="mono">/slug/</span>). The hub is served on port <span class="mono">5180</span>. Local app servers use ports <span class="mono">:5173–:5177</span>.
+        </p>
+        <div class="code-line">
+          <code id="cmdBuild">npm run build:unified</code>
+          <button type="button" data-copy="npm run build:unified">COPY</button>
+        </div>
+      </article>
+
+      <article class="tile arch-cell">
+        <span class="arch-kicker">02 · Hub Theme</span>
+        <h3 class="arch-title">Persistent light / dark tokens</h3>
+        <p class="arch-copy">
+          The hub remembers its own Paper or Obsidian theme in this browser.
+        </p>
+        <div class="code-line">
+          <code id="cmdTheme">localStorage.getItem("edge-theme")</code>
+          <button type="button" data-copy='localStorage.getItem("edge-theme")'>COPY</button>
+        </div>
+      </article>
+
+      <article class="tile arch-cell">
+        <span class="arch-kicker">03 · Source Repository</span>
+        <h3 class="arch-title">Clone & launch locally</h3>
+        <p class="arch-copy">
+          Clone the repository, run <span class="mono">npm run install:all</span>, then start the hub with <span class="mono">npm run dev:hub</span> on port 5180.
+        </p>
+        <div class="code-line">
+          <code>git clone .../edgeProjDsgn.git</code>
+          <button type="button" data-copy="git clone https://github.com/shrguhaneogi-pixel/edgeProjDsgn.git">COPY</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- =====================================================================
+         8. EDITORIAL FOOTER RAIL
+         ===================================================================== -->
+    <footer class="footer-rail">
+      <div class="footer-left">
+        <span>© 2026 edgeProjDsgn</span>
+        <span>·</span>
+        <a
+          href="https://github.com/shrguhaneogi-pixel"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          @shrguhaneogi-pixel
+        </a>
+        <span>·</span>
+        <a
+          href="https://github.com/shrguhaneogi-pixel/edgeProjDsgn"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub Source ↗
+        </a>
+        <span>·</span>
+        <a href="#top">Top ↑</a>
+      </div>
+
+      <div class="footer-right" aria-label="Keyboard shortcuts">
+        <span class="shortcut-chip">← → SPIN</span>
+        <span class="shortcut-chip">1–5 SELECT</span>
+        <span class="shortcut-chip">T THEME</span>
+        <span class="shortcut-chip">R RING</span>
+        <span class="shortcut-chip">⌘K JUMP</span>
+      </div>
+    </footer>
   </div>
 
-  <script>
-    // In local development, dynamic fallback links point directly to assigned local server ports
-    // when running multi-server dev. The hub itself is served on port 5180. When previewing a
-    // unified static build (for example via `npm run serve:unified` on port 4173), relative
-    // subpaths are preserved to support static routing out-of-the-box.
-    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    const isStaticPreview = isLocalhost && window.location.port !== '' && !['5180', '5173', '5174', '5175', '5176', '5177'].includes(window.location.port) && !window.location.search.includes('dev=true');
+  <!-- =======================================================================
+       9. SLIDE-OVER MODULE INSPECTOR DRAWER
+       ======================================================================= -->
+  <div id="overlayBackdrop" class="overlay-backdrop" aria-hidden="true"></div>
 
-    if (isLocalhost && !isStaticPreview) {
-      const cards = document.querySelectorAll('.app-card');
-      cards.forEach(card => {
-        const port = card.getAttribute('data-port');
-        const slug = card.getAttribute('data-slug');
-        if (port && slug) {
-          card.setAttribute('href', `http://localhost:${port}/${slug}/`);
+  <aside
+    id="inspectorDrawer"
+    class="drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawerTitle"
+    aria-hidden="true"
+  >
+    <div class="drawer-head">
+      <span id="drawerIndex">MODULE 01 / 05</span>
+      <button type="button" id="drawerClose" class="ctrl-btn" aria-label="Close inspector">
+        ESC ✕
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div id="drawerVisual" class="drawer-visual"></div>
+
+      <div>
+        <div class="eyebrow" style="margin-bottom: 0.45rem;">
+          <span class="accent-dot" id="drawerDot" aria-hidden="true"></span>
+          <span id="drawerTag">Module 01</span>
+        </div>
+        <h2 id="drawerTitle" class="drawer-title">Barter Bridge</h2>
+      </div>
+
+      <p id="drawerDesc" class="drawer-desc"></p>
+
+      <div class="spec-table">
+        <div class="spec-row">
+          <span class="spec-label">Slug</span>
+          <span id="specSlug" class="spec-val">barter-bridge</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-label">Dev Port</span>
+          <span id="specPort" class="spec-val">:5173</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-label">Resolved URL</span>
+          <span id="specUrl" class="spec-val">/barter-bridge/</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-label">Theme Token</span>
+          <span class="spec-val">localStorage["edge-theme"]</span>
+        </div>
+      </div>
+
+      <div class="code-line" style="margin-top: 0;">
+        <code id="drawerCopyTarget">/barter-bridge/</code>
+        <button type="button" id="drawerCopyBtn">COPY URL</button>
+      </div>
+    </div>
+
+    <div class="drawer-foot">
+      <div style="display: flex; gap: 0.4rem;">
+        <button type="button" id="drawerPrev" class="ctrl-btn">‹ PREV</button>
+        <button type="button" id="drawerNext" class="ctrl-btn">NEXT ›</button>
+      </div>
+
+      <a
+        id="drawerLaunch"
+        href="/barter-bridge/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="ctrl-btn primary"
+      >
+        <span>LAUNCH</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- =======================================================================
+       10. COMMAND PALETTE (⌘K / Ctrl+K)
+       ======================================================================= -->
+  <div
+    id="cmdModal"
+    class="cmd-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Quick navigation command palette"
+    aria-hidden="true"
+  >
+    <div class="cmd-input-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </svg>
+      <input
+        id="cmdInput"
+        class="cmd-input"
+        type="text"
+        placeholder="Jump to module, toggle theme, switch ARC/RING…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <span class="kbd-pill" style="display: inline-block;">ESC</span>
+    </div>
+    <div id="cmdList" class="cmd-list"></div>
+  </div>
+
+  <!-- Subtle Hairline Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- =======================================================================
+       11. APPLICATION LOGIC
+       ======================================================================= -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* -----------------------------------------------------------------------
+         CONFIGURATION — slugs, names, and ports from scripts/apps-manifest.json.
+         ----------------------------------------------------------------------- */
+      const REPO_URL = "https://github.com/shrguhaneogi-pixel/edgeProjDsgn";
+
+      const PROJECTS = [
+        {
+          id: "barter-bridge",
+          index: "01",
+          slug: "barter-bridge",
+          title: "Barter Bridge",
+          shortTitle: "Barter Bridge",
+          port: 5173,
+          portLabel: "Port :5173",
+          tag: "Sub-Project 01",
+          accent: "#3b82f6",
+          summary:
+            "Five-pair civic trade-off survey whose personal summary ranks projects by how often you chose them.",
+          summaryLong:
+            "Five-pair civic trade-off survey. Your summary ranks projects by how often you chose them. A separate district view uses seeded demo votes and adjustable category weights. Choices stay in your browser session.",
+        },
+        {
+          id: "diagnostic-liquidity",
+          index: "02",
+          slug: "diagnostic-liquidity",
+          title: "Diagnostic Liquidity",
+          shortTitle: "Diag. Liquidity",
+          port: 5174,
+          portLabel: "Port :5174",
+          tag: "Sub-Project 02",
+          accent: "#10b981",
+          summary:
+            "Crop diagnosis demo with seeded severity values and a simulated subsidy settlement.",
+          summaryLong:
+            "Crop diagnosis demo with seeded severity values and a simulated subsidy settlement. Maize is seeded at 38%, wheat at 62%, and healthy soy at 4%. Settlements are simulated; no signatures are generated and no money moves.",
+        },
+        {
+          id: "horizon-scrape",
+          index: "03",
+          slug: "horizon-scrape",
+          title: "Horizon Scrape",
+          shortTitle: "Horizon Scrape",
+          port: 5175,
+          portLabel: "Port :5175",
+          tag: "Sub-Project 03",
+          accent: "#f59e0b",
+          summary:
+            "Simulated haze observations whose visibility is estimated from an optical-attenuation value.",
+          summaryLong:
+            "Simulated haze observations. Visibility is estimated from an optical-attenuation value using the Koschmieder relation. Submissions are slider-driven simulations with no photo upload. Sharpness and horizon position set attenuation; exposure only gates the quality checks. A haze proxy is not a PM2.5 measurement.",
+        },
+        {
+          id: "parametric-pulse",
+          index: "04",
+          slug: "parametric-pulse",
+          title: "Parametric Pulse",
+          shortTitle: "Parametric Pulse",
+          port: 5176,
+          portLabel: "Port :5176",
+          tag: "Sub-Project 04",
+          accent: "#a855f7",
+          summary:
+            "Simulated cyclone payout trigger that settles only when the eligibility rule is met.",
+          summaryLong:
+            "Simulated cyclone payout trigger. Settlement runs only when the eligibility rule is met: the selected asset must match, wind must meet the minimum, and distance must be within the limit.",
+        },
+        {
+          id: "sacrificial-pathways",
+          index: "05",
+          slug: "sacrificial-pathways",
+          title: "Sacrificial Pathways",
+          shortTitle: "Sacrif. Pathways",
+          port: 5177,
+          portLabel: "Port :5177",
+          tag: "Sub-Project 05",
+          accent: "#f43f5e",
+          summary:
+            "Illustrative flood-diversion model that is not hydraulically validated.",
+          summaryLong:
+            "Illustrative flood-diversion model. Results are not hydraulically validated and must not be used for operational decisions.",
+        },
+      ];
+
+      /* -----------------------------------------------------------------------
+         BESPOKE THEME-AWARE INLINE SVG SCHEMATICS
+         Minimal architectural motifs keyed strictly to each project's name.
+         ----------------------------------------------------------------------- */
+      function getProjectSvg(id) {
+        switch (id) {
+          case "barter-bridge":
+            return `
+              <svg viewBox="0 0 280 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <line x1="20" y1="55" x2="260" y2="55" class="svg-stroke-muted" stroke-width="1" stroke-dasharray="3 4"/>
+                <path d="M52 55 C95 16, 185 16, 228 55" class="svg-accent-stroke anim-dash" stroke-width="1.5" stroke-dasharray="8 6"/>
+                <path d="M228 55 C185 94, 95 94, 52 55" class="svg-stroke anim-dash" stroke-width="1.25" stroke-dasharray="6 6"/>
+                <rect x="34" y="37" width="36" height="36" rx="1" stroke="currentColor" stroke-width="1.25" opacity="0.8"/>
+                <rect x="210" y="37" width="36" height="36" rx="1" stroke="currentColor" stroke-width="1.25" opacity="0.8"/>
+                <circle cx="140" cy="26" r="4" class="svg-accent anim-pulse"/>
+                <circle cx="140" cy="84" r="3" fill="currentColor" opacity="0.45"/>
+                <circle cx="52" cy="55" r="3" fill="currentColor"/>
+                <circle cx="228" cy="55" r="3" fill="currentColor"/>
+              </svg>`;
+          case "diagnostic-liquidity":
+            return `
+              <svg viewBox="0 0 280 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <line x1="24" y1="88" x2="256" y2="88" class="svg-stroke-muted" stroke-width="1"/>
+                <line x1="24" y1="56" x2="256" y2="56" class="svg-stroke-muted" stroke-width="1" stroke-dasharray="2 5"/>
+                <line x1="24" y1="24" x2="256" y2="24" class="svg-stroke-muted" stroke-width="1" stroke-dasharray="2 5"/>
+                <rect x="34" y="64" width="16" height="24" stroke="currentColor" opacity="0.45" stroke-width="1"/>
+                <rect x="64" y="48" width="16" height="40" stroke="currentColor" opacity="0.58" stroke-width="1"/>
+                <rect x="94" y="32" width="16" height="56" stroke="currentColor" opacity="0.72" stroke-width="1"/>
+                <rect x="124" y="42" width="16" height="46" class="svg-accent-stroke" stroke-width="1.5"/>
+                <rect x="154" y="26" width="16" height="62" stroke="currentColor" opacity="0.72" stroke-width="1"/>
+                <rect x="184" y="54" width="16" height="34" stroke="currentColor" opacity="0.55" stroke-width="1"/>
+                <rect x="214" y="40" width="16" height="48" stroke="currentColor" opacity="0.65" stroke-width="1"/>
+                <path d="M24 72 C68 62, 102 30, 132 42 C164 55, 198 20, 256 36" class="svg-accent-stroke anim-dash" stroke-width="1.5" stroke-dasharray="10 4"/>
+                <g class="anim-scan">
+                  <line x1="132" y1="14" x2="132" y2="96" class="svg-accent-stroke" stroke-width="1" stroke-dasharray="2 2"/>
+                  <circle cx="132" cy="42" r="4" class="svg-accent anim-pulse"/>
+                </g>
+              </svg>`;
+          case "horizon-scrape":
+            return `
+              <svg viewBox="0 0 280 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <line x1="18" y1="68" x2="262" y2="68" stroke="currentColor" stroke-width="1.25" opacity="0.8"/>
+                <path d="M62 68 A78 78 0 0 1 218 68" class="svg-stroke-muted" stroke-width="1"/>
+                <path d="M90 68 A50 50 0 0 1 190 68" class="svg-accent-stroke anim-dash" stroke-width="1.5" stroke-dasharray="7 5"/>
+                <path d="M116 68 A24 24 0 0 1 164 68" class="svg-stroke" stroke-width="1.2"/>
+                <line x1="42" y1="80" x2="238" y2="80" class="svg-stroke-muted" stroke-width="1" stroke-dasharray="14 6 4 6"/>
+                <line x1="68" y1="90" x2="212" y2="90" class="svg-stroke-muted" stroke-width="1" stroke-dasharray="6 8 18 6"/>
+                <line x1="98" y1="100" x2="182" y2="100" class="svg-stroke-muted" stroke-width="1" stroke-dasharray="4 6"/>
+                <g class="anim-scan">
+                  <line x1="140" y1="16" x2="140" y2="68" class="svg-accent-stroke" stroke-width="1.2"/>
+                  <circle cx="140" cy="68" r="3.5" class="svg-accent anim-pulse"/>
+                </g>
+              </svg>`;
+          case "parametric-pulse":
+            return `
+              <svg viewBox="0 0 280 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <line x1="20" y1="55" x2="260" y2="55" class="svg-stroke-muted" stroke-width="1"/>
+                <path d="M20 55 C55 15, 78 95, 114 55 C150 15, 174 95, 210 55 C232 30, 246 42, 260 55" class="svg-accent-stroke anim-dash" stroke-width="1.6" stroke-dasharray="12 4"/>
+                <path d="M20 55 C55 34, 78 76, 114 55 C150 34, 174 76, 210 55 C232 42, 246 48, 260 55" class="svg-stroke" stroke-width="1" opacity="0.45"/>
+                <line x1="67" y1="24" x2="67" y2="55" class="svg-stroke-muted" stroke-width="1" stroke-dasharray="2 3"/>
+                <line x1="162" y1="55" x2="162" y2="86" class="svg-stroke-muted" stroke-width="1" stroke-dasharray="2 3"/>
+                <circle cx="67" cy="24" r="3.5" class="svg-accent anim-pulse"/>
+                <circle cx="162" cy="86" r="3.5" class="svg-accent anim-pulse"/>
+                <circle cx="114" cy="55" r="2.5" fill="currentColor"/>
+                <circle cx="210" cy="55" r="2.5" fill="currentColor"/>
+              </svg>`;
+          case "sacrificial-pathways":
+          default:
+            return `
+              <svg viewBox="0 0 280 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M36 55 L92 55 L140 24 L204 24 L244 55" class="svg-accent-stroke anim-dash" stroke-width="1.6" stroke-dasharray="8 5"/>
+                <path d="M92 55 L140 55 L204 55 L244 55" class="svg-stroke-muted" stroke-width="1" stroke-dasharray="3 5"/>
+                <path d="M92 55 L140 86 L204 86 L244 55" class="svg-stroke" stroke-width="1.15" opacity="0.6"/>
+                <line x1="140" y1="24" x2="140" y2="86" class="svg-stroke-muted" stroke-width="1" stroke-dasharray="2 4"/>
+                <line x1="204" y1="24" x2="204" y2="86" class="svg-stroke-muted" stroke-width="1" stroke-dasharray="2 4"/>
+                <circle cx="36" cy="55" r="4" fill="currentColor"/>
+                <circle cx="92" cy="55" r="3.5" fill="currentColor"/>
+                <circle cx="140" cy="24" r="3.5" class="svg-accent anim-pulse"/>
+                <circle cx="204" cy="24" r="3.5" class="svg-accent"/>
+                <circle cx="140" cy="86" r="2.5" fill="currentColor" opacity="0.5"/>
+                <circle cx="204" cy="86" r="2.5" fill="currentColor" opacity="0.5"/>
+                <circle cx="244" cy="55" r="4" fill="currentColor"/>
+              </svg>`;
         }
-      });
-    }
+      }
+
+      /* -----------------------------------------------------------------------
+         UTILITIES
+         ----------------------------------------------------------------------- */
+      const COUNT = PROJECTS.length;
+      const ANGLE_STEP = 360 / COUNT; // 72 deg evenly spaced around circle
+
+      function mod(n, m) {
+        return ((n % m) + m) % m;
+      }
+
+      /** Shortest signed circular distance in [-count/2, +count/2] */
+      function wrapOffset(index, current, count) {
+        const raw = mod(index - current, count);
+        return raw > count / 2 ? raw - count : raw;
+      }
+
+      function isLocalHost() {
+        const h = window.location.hostname;
+        return h === "localhost" || h === "127.0.0.1";
+      }
+
+      const isLocalhost = isLocalHost();
+      const isStaticPreview =
+        isLocalhost &&
+        window.location.port !== "" &&
+        !['5180', '5173', '5174', '5175', '5176', '5177'].includes(window.location.port) &&
+        !window.location.search.includes("dev=true");
+      const useDevLinks = isLocalhost && !isStaticPreview;
+
+      function getReducedMotion() {
+        return (
+          window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        );
+      }
+
+      /* -----------------------------------------------------------------------
+         APPLICATION STATE
+         ----------------------------------------------------------------------- */
+      const state = {
+        theme: document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+        mode: "arc", // "arc" | "ring" | "flat"
+        env: useDevLinks ? "dev" : "prod", // "dev" | "prod"
+        autoPlay: false,
+        virtualSlot: 0, // integer snapped target slot
+        currentSlot: 0, // continuously spring-interpolated slot
+        slotVel: 0,
+        featuredBentoId: PROJECTS[0].id,
+        tiltTargetX: 0,
+        tiltTargetY: 0,
+        tiltX: 0,
+        tiltY: 0,
+        stageWidth: 1024,
+        drawerOpen: false,
+        cmdOpen: false,
+        cmdHighlight: 0,
+        filteredCmds: [],
+      };
+
+      function resolveUrl(project) {
+        return state.env === "dev"
+          ? `http://localhost:${project.port}/${project.slug}/`
+          : `/${project.slug}/`;
+      }
+
+      function activeIndex() {
+        return mod(state.virtualSlot, COUNT);
+      }
+
+      /* -----------------------------------------------------------------------
+         DOM REFERENCES
+         ----------------------------------------------------------------------- */
+      const el = {
+        stage: document.getElementById("stage"),
+        stageWorld: document.getElementById("stageWorld"),
+        stageModeMeta: document.getElementById("stageModeMeta"),
+        stageCounterMeta: document.getElementById("stageCounterMeta"),
+        liveAnnouncer: document.getElementById("liveAnnouncer"),
+        prevBtn: document.getElementById("prevBtn"),
+        nextBtn: document.getElementById("nextBtn"),
+        autoBtn: document.getElementById("autoBtn"),
+        autoIcon: document.getElementById("autoIcon"),
+        autoLabel: document.getElementById("autoLabel"),
+        envLabel: document.getElementById("envLabel"),
+        themeToggle: document.getElementById("themeToggle"),
+        themeIcon: document.getElementById("themeIcon"),
+        themeLabel: document.getElementById("themeLabel"),
+        tokenReadout: document.getElementById("tokenReadout"),
+        spotDot: document.getElementById("spotDot"),
+        spotIndex: document.getElementById("spotIndex"),
+        spotRoute: document.getElementById("spotRoute"),
+        spotTitle: document.getElementById("spotTitle"),
+        spotDesc: document.getElementById("spotDesc"),
+        spotInspectBtn: document.getElementById("spotInspectBtn"),
+        spotLaunchBtn: document.getElementById("spotLaunchBtn"),
+        indexRail: document.getElementById("indexRail"),
+        bentoGrid: document.getElementById("bentoGrid"),
+        overlayBackdrop: document.getElementById("overlayBackdrop"),
+        drawer: document.getElementById("inspectorDrawer"),
+        drawerClose: document.getElementById("drawerClose"),
+        drawerIndex: document.getElementById("drawerIndex"),
+        drawerVisual: document.getElementById("drawerVisual"),
+        drawerDot: document.getElementById("drawerDot"),
+        drawerTag: document.getElementById("drawerTag"),
+        drawerTitle: document.getElementById("drawerTitle"),
+        drawerDesc: document.getElementById("drawerDesc"),
+        specSlug: document.getElementById("specSlug"),
+        specPort: document.getElementById("specPort"),
+        specUrl: document.getElementById("specUrl"),
+        drawerCopyTarget: document.getElementById("drawerCopyTarget"),
+        drawerCopyBtn: document.getElementById("drawerCopyBtn"),
+        drawerPrev: document.getElementById("drawerPrev"),
+        drawerNext: document.getElementById("drawerNext"),
+        drawerLaunch: document.getElementById("drawerLaunch"),
+        cmdTrigger: document.getElementById("cmdTrigger"),
+        cmdModal: document.getElementById("cmdModal"),
+        cmdInput: document.getElementById("cmdInput"),
+        cmdList: document.getElementById("cmdList"),
+        toast: document.getElementById("toast"),
+      };
+
+      /* -----------------------------------------------------------------------
+         TOAST & CLIPBOARD HELPERS
+         ----------------------------------------------------------------------- */
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.remove("is-visible");
+        }, 2100);
+      }
+
+      async function copyText(text, label) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          showToast(label || `COPIED · ${text}`);
+        } catch (_err) {
+          showToast("CLIPBOARD UNAVAILABLE");
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         THEME ENGINE (hub-only localStorage["edge-theme"])
+         ----------------------------------------------------------------------- */
+      function renderThemeUi() {
+        const isDark = state.theme === "dark";
+        document.documentElement.dataset.theme = state.theme;
+        el.themeLabel.textContent = isDark ? "DARK" : "LIGHT";
+        el.tokenReadout.textContent = isDark
+          ? "THEME · OBSIDIAN (#08080A)"
+          : "THEME · PAPER (#F5F5F1)";
+        el.themeIcon.innerHTML = isDark
+          ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+          : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+      }
+
+      function toggleTheme() {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        try {
+          localStorage.setItem("edge-theme", state.theme);
+        } catch (_err) {
+          /* Safe ignore in restricted storage contexts */
+        }
+        renderThemeUi();
+        showToast(
+          state.theme === "dark"
+            ? "THEME → OBSIDIAN BLUEPRINT"
+            : "THEME → ARCHITECTURAL PAPER"
+        );
+      }
+
+      /* -----------------------------------------------------------------------
+         ROUTE MODE LABEL (read-only; chosen by port, with ?dev=true override)
+         ----------------------------------------------------------------------- */
+      function renderEnvUi() {
+        el.envLabel.textContent =
+          state.env === "dev" ? "ROUTE: DEV" : "ROUTE: /SLUG/";
+      }
+
+      /* -----------------------------------------------------------------------
+         BUILD 3D CAROUSEL CARDS & INDEX RAIL
+         ----------------------------------------------------------------------- */
+      const cardEls = [];
+      const railEls = [];
+
+      function buildCarouselAndRail() {
+        el.stageWorld.innerHTML = "";
+        el.indexRail.innerHTML = "";
+        cardEls.length = 0;
+        railEls.length = 0;
+
+        PROJECTS.forEach((project, idx) => {
+          // 1. 3D Stage Card
+          const card = document.createElement("article");
+          card.className = "carousel-card";
+          card.style.setProperty("--accent", project.accent);
+          card.setAttribute("data-index", String(idx));
+          card.setAttribute("data-slug", project.slug);
+          card.setAttribute("data-port", String(project.port));
+          card.setAttribute("tabindex", "0");
+          card.setAttribute("role", "group");
+          card.setAttribute("aria-label", `${project.index} ${project.title}`);
+          card.innerHTML = `
+            <div class="card-active-bar" aria-hidden="true"></div>
+            <div class="card-head">
+              <span class="card-index-group">
+                <span class="accent-dot" aria-hidden="true"></span>
+                <span>${project.portLabel}</span>
+              </span>
+              <span class="status-chip">FOCUS</span>
+            </div>
+            <div class="card-visual">
+              ${getProjectSvg(project.id)}
+            </div>
+            <div class="card-foot">
+              <div class="card-title-wrap">
+                <h2 class="card-title">${project.title}</h2>
+                <p class="card-summary">${project.summary}</p>
+              </div>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </div>
+          `;
+
+          // Local specular sheen tracks pointer inside each card
+          card.addEventListener("pointermove", (e) => {
+            const r = card.getBoundingClientRect();
+            card.style.setProperty("--cx", `${e.clientX - r.left}px`);
+            card.style.setProperty("--cy", `${e.clientY - r.top}px`);
+          });
+
+          // First click focuses side card; clicking active card opens Spec Inspector
+          card.addEventListener("click", () => {
+            if (drag.wasDrag) return;
+            if (idx === activeIndex()) {
+              openDrawer();
+            } else {
+              goToIndex(idx);
+            }
+          });
+
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              if (idx === activeIndex()) openDrawer();
+              else goToIndex(idx);
+            }
+          });
+
+          el.stageWorld.appendChild(card);
+          cardEls.push(card);
+
+          // 2. Synchronized Hairline Index Rail Button
+          const railBtn = document.createElement("button");
+          railBtn.type = "button";
+          railBtn.className = "tile rail-item";
+          railBtn.style.setProperty("--accent", project.accent);
+          railBtn.innerHTML = `
+            <span class="rail-meta">
+              <span>${project.portLabel}</span>
+              <span class="accent-dot" aria-hidden="true" style="opacity:0.65;"></span>
+            </span>
+            <span class="rail-name">${project.shortTitle}</span>
+          `;
+          railBtn.addEventListener("click", () => goToIndex(idx));
+          el.indexRail.appendChild(railBtn);
+          railEls.push(railBtn);
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         ACTIVE MODULE SYNC (Spotlight Ribbon, Status Chips, Rail, Drawer)
+         ----------------------------------------------------------------------- */
+      function updateActiveUi(announce = false) {
+        const idx = activeIndex();
+        const project = PROJECTS[idx];
+        const url = resolveUrl(project);
+
+        el.stageCounterMeta.textContent = `${project.index} / 0${COUNT}`;
+
+        cardEls.forEach((card, i) => {
+          const isAct = i === idx;
+          card.classList.toggle("is-active", isAct);
+          const chip = card.querySelector(".status-chip");
+          if (chip) chip.textContent = isAct ? "ACTIVE" : "FOCUS";
+        });
+
+        railEls.forEach((btn, i) => {
+          btn.classList.toggle("is-active", i === idx);
+          btn.setAttribute("aria-current", i === idx ? "true" : "false");
+        });
+
+        el.spotDot.style.backgroundColor = project.accent;
+        el.spotIndex.textContent = `ACTIVE PICK · ${project.index} / 0${COUNT}`;
+        el.spotRoute.textContent = url;
+        el.spotTitle.textContent = project.title;
+        el.spotDesc.textContent = project.summaryLong;
+        el.spotLaunchBtn.setAttribute("href", url);
+
+        if (state.drawerOpen) {
+          populateDrawer(project);
+        }
+        if (announce) {
+          el.liveAnnouncer.textContent = `Active module ${project.index} of ${COUNT}: ${project.title}`;
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         CAROUSEL NAVIGATION & PROJECTION MODES
+         ----------------------------------------------------------------------- */
+      function goToIndex(targetIdx) {
+        const delta = wrapOffset(targetIdx, activeIndex(), COUNT);
+        state.virtualSlot += delta;
+        updateActiveUi(true);
+      }
+
+      function step(dir) {
+        state.virtualSlot += dir;
+        updateActiveUi(true);
+      }
+
+      function setMode(newMode) {
+        state.mode = newMode;
+        document.querySelectorAll("[data-mode]").forEach((btn) => {
+          btn.classList.toggle("is-selected", btn.dataset.mode === newMode);
+        });
+        const labels = {
+          arc: "PROJECTION · CONCAVE ARC",
+          ring: "PROJECTION · 3D CYLINDER RING",
+          flat: "PROJECTION · EDITORIAL DECK",
+        };
+        el.stageModeMeta.textContent = labels[newMode] || labels.arc;
+      }
+
+      let autoTimer = null;
+      function setAutoPlay(enabled) {
+        state.autoPlay = enabled;
+        el.autoBtn.setAttribute("aria-pressed", String(enabled));
+        el.autoLabel.textContent = enabled ? "PAUSE" : "AUTO";
+        el.autoIcon.innerHTML = enabled
+          ? '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>'
+          : '<path d="M8 5.5v13l10-6.5-10-6.5z"/>';
+        clearInterval(autoTimer);
+        if (enabled) {
+          autoTimer = setInterval(() => {
+            if (!drag.active && !state.drawerOpen && !state.cmdOpen && !stageHovered) {
+              step(1);
+            }
+          }, 3400);
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         60FPS SPRING PHYSICS & 3D TRANSFORM LOOP
+         ----------------------------------------------------------------------- */
+      let stageHovered = false;
+      const drag = {
+        active: false,
+        startX: 0,
+        startSlot: 0,
+        wasDrag: false,
+      };
+
+      function updateStageTransforms() {
+        const width = state.stageWidth;
+        const cardW = Math.min(width * 0.82, 392);
+        const arcSpacing = Math.max(195, Math.min(315, cardW * 0.82));
+        const flatSpacing = Math.max(240, Math.min(410, cardW * 1.06));
+        const ringRadius = Math.round(
+          ((cardW + 64) / 2) / Math.tan(Math.PI / COUNT)
+        );
+        const reduced = getReducedMotion();
+
+        // Apply subtle reactive tilt to entire 3D world
+        if (reduced || state.mode === "flat") {
+          el.stageWorld.style.transform = "none";
+        } else {
+          el.stageWorld.style.transform = `rotateX(${state.tiltX.toFixed(2)}deg) rotateY(${state.tiltY.toFixed(2)}deg)`;
+        }
+
+        cardEls.forEach((card, idx) => {
+          const offset = wrapOffset(idx, state.currentSlot, COUNT);
+          const abs = Math.abs(offset);
+
+          if (state.mode === "ring" && !reduced) {
+            const deg = offset * ANGLE_STEP;
+            const rad = (deg * Math.PI) / 180;
+            const cos = Math.cos(rad);
+            // Shifting back by -ringRadius keeps the active card locked at Z=0 for crisp 1px hairlines
+            card.style.transform = `translate(-50%, -50%) translateZ(${-ringRadius}px) rotateY(${deg.toFixed(2)}deg) translateZ(${ringRadius}px)`;
+            card.style.opacity = (0.2 + 0.8 * Math.max(0, (cos + 0.45) / 1.45)).toFixed(3);
+            card.style.zIndex = String(Math.round(cos * 100) + 100);
+            card.style.pointerEvents = cos < -0.25 ? "none" : "auto";
+          } else if (state.mode === "flat" || reduced) {
+            const x = offset * flatSpacing;
+            const scale = Math.max(0.88, 1 - abs * 0.08);
+            card.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, 0px, 0px) scale(${scale.toFixed(3)})`;
+            card.style.opacity = Math.max(0.28, 1 - abs * 0.32).toFixed(3);
+            card.style.zIndex = String(Math.round((COUNT - abs) * 20));
+            card.style.pointerEvents = abs > 2.2 ? "none" : "auto";
+          } else {
+            // Concave Arc (Default) — side cards fan cleanly inward like a gallery
+            const x = offset * arcSpacing;
+            const z = -abs * 96 - offset * offset * 24;
+            const rotY = -offset * 21;
+            const scale = Math.max(0.76, 1 - abs * 0.08);
+            card.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+            card.style.opacity = Math.max(0.24, 1 - abs * 0.28).toFixed(3);
+            card.style.zIndex = String(Math.round((COUNT - abs) * 20));
+            card.style.pointerEvents = "auto";
+          }
+        });
+      }
+
+      let lastTs = performance.now();
+      function animate(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        if (!drag.active) {
+          // Critically damped spring toward snapped slot
+          const stiffness = 135;
+          const damping = 18;
+          const force = (state.virtualSlot - state.currentSlot) * stiffness;
+          const accel = force - state.slotVel * damping;
+          state.slotVel += accel * dt;
+          state.currentSlot += state.slotVel * dt;
+
+          if (
+            Math.abs(state.virtualSlot - state.currentSlot) < 0.0008 &&
+            Math.abs(state.slotVel) < 0.0008
+          ) {
+            state.currentSlot = state.virtualSlot;
+            state.slotVel = 0;
+          }
+        }
+
+        // Smooth stage pointer-tilt easing
+        const lerp = 1 - Math.exp(-dt * 9);
+        state.tiltX += (state.tiltTargetX - state.tiltX) * lerp;
+        state.tiltY += (state.tiltTargetY - state.tiltY) * lerp;
+
+        updateStageTransforms();
+        requestAnimationFrame(animate);
+      }
+
+      /* -----------------------------------------------------------------------
+         POINTER, TOUCH & HORIZONTAL WHEEL HANDLERS ON STAGE
+         ----------------------------------------------------------------------- */
+      function bindStageInteractions() {
+        const measure = () => {
+          state.stageWidth = el.stage.getBoundingClientRect().width || window.innerWidth;
+        };
+        measure();
+        if (window.ResizeObserver) {
+          const ro = new ResizeObserver(measure);
+          ro.observe(el.stage);
+        } else {
+          window.addEventListener("resize", measure);
+        }
+
+        el.stage.addEventListener("pointerenter", () => {
+          stageHovered = true;
+        });
+
+        el.stage.addEventListener("pointerdown", (e) => {
+          // Do not hijack button clicks on stage controls bar
+          if (e.target.closest("button, a")) return;
+          if (e.button !== 0 && e.pointerType === "mouse") return;
+          drag.active = true;
+          drag.wasDrag = false;
+          drag.startX = e.clientX;
+          drag.startSlot = state.currentSlot;
+          state.slotVel = 0;
+          el.stage.classList.add("is-dragging");
+        });
+
+        window.addEventListener("pointermove", (e) => {
+          // Stage spotlight & subtle 3D parallax
+          const rect = el.stage.getBoundingClientRect();
+          const inside =
+            e.clientX >= rect.left &&
+            e.clientX <= rect.right &&
+            e.clientY >= rect.top &&
+            e.clientY <= rect.bottom;
+          if (inside && !getReducedMotion()) {
+            const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+            state.tiltTargetY = nx * 5.5;
+            state.tiltTargetX = -ny * 3.8;
+            el.stage.style.setProperty("--sx", `${e.clientX - rect.left}px`);
+            el.stage.style.setProperty("--sy", `${e.clientY - rect.top}px`);
+          }
+
+          if (!drag.active) return;
+          const dx = e.clientX - drag.startX;
+          if (Math.abs(dx) > 7) drag.wasDrag = true;
+          state.currentSlot = drag.startSlot - dx / Math.max(210, state.stageWidth * 0.25);
+        });
+
+        const endDrag = () => {
+          if (!drag.active) return;
+          drag.active = false;
+          el.stage.classList.remove("is-dragging");
+          if (drag.wasDrag) {
+            state.virtualSlot = Math.round(state.currentSlot);
+            updateActiveUi(true);
+            // Reset wasDrag on next macrotask so trailing click event stays suppressed
+            setTimeout(() => {
+              drag.wasDrag = false;
+            }, 0);
+          }
+        };
+
+        window.addEventListener("pointerup", endDrag);
+        window.addEventListener("pointercancel", endDrag);
+
+        el.stage.addEventListener("pointerleave", () => {
+          stageHovered = false;
+          state.tiltTargetX = 0;
+          state.tiltTargetY = 0;
+        });
+
+        // Horizontal wheel or Shift+Wheel spins carousel without hijacking vertical page scroll
+        let wheelLock = 0;
+        el.stage.addEventListener(
+          "wheel",
+          (e) => {
+            const useDelta = e.shiftKey ? e.deltaY : e.deltaX;
+            if (Math.abs(useDelta) < 16) return;
+            e.preventDefault();
+            const now = performance.now();
+            if (now - wheelLock < 260) return;
+            wheelLock = now;
+            step(useDelta > 0 ? 1 : -1);
+          },
+          { passive: false }
+        );
+      }
+
+      /* -----------------------------------------------------------------------
+         FLUID DYNAMIC BENTO HAIRLINE GRID (7+5 / 4+4+4) WITH FLIP PROMOTION
+         ----------------------------------------------------------------------- */
+      function renderBentoGrid(useFlip = false) {
+        const prevRects = new Map();
+        if (useFlip && !getReducedMotion()) {
+          el.bentoGrid.querySelectorAll(".bento-card").forEach((card) => {
+            prevRects.set(card.dataset.id, card.getBoundingClientRect());
+          });
+        }
+
+        const featured =
+          PROJECTS.find((p) => p.id === state.featuredBentoId) || PROJECTS[0];
+        const ordered = [
+          featured,
+          ...PROJECTS.filter((p) => p.id !== featured.id),
+        ];
+
+        el.bentoGrid.innerHTML = "";
+
+        ordered.forEach((project, position) => {
+          const isFeatured = position === 0;
+          const url = resolveUrl(project);
+          const originalIdx = PROJECTS.findIndex((p) => p.id === project.id);
+
+          const article = document.createElement("article");
+          article.className = `tile bento-card bento-span-${position}${isFeatured ? " is-featured" : ""}`;
+          article.dataset.id = project.id;
+          article.style.setProperty("--accent", project.accent);
+
+          article.innerHTML = `
+            <div class="bento-top">
+              <span class="bento-index">
+                <span class="accent-dot" aria-hidden="true"></span>
+                <span>${project.portLabel}</span>
+              </span>
+              <div class="bento-controls">
+                <button
+                  type="button"
+                  class="bento-chip-btn"
+                  data-inspect-idx="${originalIdx}"
+                >
+                  SPECS
+                </button>
+                <button
+                  type="button"
+                  class="bento-chip-btn${isFeatured ? " is-pinned" : ""}"
+                  data-pin-id="${project.id}"
+                >
+                  ${isFeatured ? "HERO" : "PIN HERO"}
+                </button>
+              </div>
+            </div>
+
+            <div class="bento-diagram" aria-hidden="true">
+              ${getProjectSvg(project.id)}
+            </div>
+
+            <div class="bento-bottom">
+              <div style="min-width: 0;">
+                <h3 class="bento-title">
+                  <a
+                    href="${url}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="bento-link"
+                  >
+                    ${project.title}
+                  </a>
+                </h3>
+                <p class="bento-desc">${project.summary}</p>
+                <span class="bento-route">${url}</span>
+              </div>
+              <span class="bento-launch" aria-hidden="true">↗</span>
+            </div>
+          `;
+
+          el.bentoGrid.appendChild(article);
+        });
+
+        // Delegate buttons inside newly rendered grid
+        el.bentoGrid.querySelectorAll("[data-pin-id]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const targetId = btn.dataset.pinId;
+            if (targetId === state.featuredBentoId) return;
+            state.featuredBentoId = targetId;
+            const proj = PROJECTS.find((p) => p.id === targetId);
+            renderBentoGrid(true);
+            if (proj) showToast(`HERO SLOT → ${proj.title.toUpperCase()}`);
+          });
+        });
+
+        el.bentoGrid.querySelectorAll("[data-inspect-idx]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            goToIndex(Number(btn.dataset.inspectIdx));
+            openDrawer();
+          });
+        });
+
+        // Smooth FLIP layout transition on hero promotion
+        if (useFlip && !getReducedMotion()) {
+          el.bentoGrid.querySelectorAll(".bento-card").forEach((card) => {
+            const oldRect = prevRects.get(card.dataset.id);
+            if (!oldRect) return;
+            const newRect = card.getBoundingClientRect();
+            const dx = oldRect.left - newRect.left;
+            const dy = oldRect.top - newRect.top;
+            if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+            card.animate(
+              [
+                { transform: `translate(${dx}px, ${dy}px)`, opacity: 0.85 },
+                { transform: "translate(0px, 0px)", opacity: 1 },
+              ],
+              { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+            );
+          });
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         CURSOR-ILLUMINATED 1PX HAIRLINE SEAM TRACKING
+         ----------------------------------------------------------------------- */
+      function bindHairlineGlows() {
+        document.querySelectorAll(".hairline-grid").forEach((grid) => {
+          grid.addEventListener("pointermove", (e) => {
+            const r = grid.getBoundingClientRect();
+            grid.style.setProperty("--mx", `${e.clientX - r.left}px`);
+            grid.style.setProperty("--my", `${e.clientY - r.top}px`);
+          });
+          grid.addEventListener("pointerleave", () => {
+            grid.style.setProperty("--mx", "-420px");
+            grid.style.setProperty("--my", "-420px");
+          });
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         MODULE SPEC INSPECTOR DRAWER
+         ----------------------------------------------------------------------- */
+      function populateDrawer(project) {
+        const url = resolveUrl(project);
+        el.drawerIndex.textContent = `MODULE ${project.index} / 0${COUNT}`;
+        el.drawerVisual.innerHTML = getProjectSvg(project.id);
+        el.drawerVisual.style.setProperty("--accent", project.accent);
+        el.drawerDot.style.backgroundColor = project.accent;
+        el.drawerTag.textContent = project.tag;
+        el.drawerTitle.textContent = project.title;
+        el.drawerDesc.textContent = project.summaryLong;
+        el.specSlug.textContent = project.slug;
+        el.specPort.textContent = `:${project.port}`;
+        el.specUrl.textContent = url;
+        el.drawerCopyTarget.textContent = url;
+        el.drawerLaunch.setAttribute("href", url);
+      }
+
+      function openDrawer() {
+        closeCmdPalette();
+        populateDrawer(PROJECTS[activeIndex()]);
+        state.drawerOpen = true;
+        el.drawer.classList.add("is-open");
+        el.drawer.setAttribute("aria-hidden", "false");
+        el.overlayBackdrop.classList.add("is-open");
+        el.overlayBackdrop.setAttribute("aria-hidden", "false");
+      }
+
+      function closeDrawer() {
+        state.drawerOpen = false;
+        el.drawer.classList.remove("is-open");
+        el.drawer.setAttribute("aria-hidden", "true");
+        if (!state.cmdOpen) {
+          el.overlayBackdrop.classList.remove("is-open");
+          el.overlayBackdrop.setAttribute("aria-hidden", "true");
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         COMMAND PALETTE (⌘K / Ctrl+K)
+         ----------------------------------------------------------------------- */
+      function buildCommands() {
+        const projectCmds = PROJECTS.map((p, idx) => ({
+          label: `${p.index} — ${p.title}`,
+          sub: `Focus & Inspect · :${p.port}`,
+          keywords: `${p.title} ${p.slug} ${p.index} ${p.port}`,
+          run: () => {
+            goToIndex(idx);
+            openDrawer();
+          },
+        }));
+
+        const sysCmds = [
+          {
+            label: "Switch to Concave Arc View",
+            sub: "3D Stage",
+            keywords: "arc carousel view 3d",
+            run: () => setMode("arc"),
+          },
+          {
+            label: "Switch to 3D Cylinder Ring",
+            sub: "3D Stage",
+            keywords: "ring cylinder carousel 3d",
+            run: () => setMode("ring"),
+          },
+          {
+            label: "Switch to Flat Editorial Deck",
+            sub: "3D Stage",
+            keywords: "flat deck minimal",
+            run: () => setMode("flat"),
+          },
+          {
+            label: "Toggle Light / Dark Theme",
+            sub: "edge-theme",
+            keywords: "theme dark light paper obsidian",
+            run: () => toggleTheme(),
+          },
+          {
+            label: "Jump to Fluid Bento Grid",
+            sub: "#grid",
+            keywords: "bento grid matrix",
+            run: () =>
+              document
+                .getElementById("grid")
+                .scrollIntoView({ behavior: "smooth" }),
+          },
+          {
+            label: "Copy GitHub Repository URL",
+            sub: "shrguhaneogi-pixel/edgeProjDsgn",
+            keywords: "github repo clone copy",
+            run: () => copyText(REPO_URL, "COPIED REPO URL"),
+          },
+        ];
+
+        return [...projectCmds, ...sysCmds];
+      }
+
+      function renderCmdList(query = "") {
+        const q = query.trim().toLowerCase();
+        const all = buildCommands();
+        state.filteredCmds = q
+          ? all.filter(
+              (c) =>
+                c.label.toLowerCase().includes(q) ||
+                c.sub.toLowerCase().includes(q) ||
+                c.keywords.toLowerCase().includes(q)
+            )
+          : all;
+        state.cmdHighlight = 0;
+
+        el.cmdList.innerHTML = "";
+        if (!state.filteredCmds.length) {
+          const empty = document.createElement("div");
+          empty.className = "cmd-item";
+          empty.style.justifyContent = "center";
+          empty.textContent = "No matching modules or commands.";
+          el.cmdList.appendChild(empty);
+          return;
+        }
+
+        state.filteredCmds.forEach((cmd, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `cmd-item${idx === state.cmdHighlight ? " is-highlighted" : ""}`;
+          btn.innerHTML = `
+            <span>${cmd.label}</span>
+            <span class="cmd-item-sub">${cmd.sub}</span>
+          `;
+          btn.addEventListener("mouseenter", () => {
+            state.cmdHighlight = idx;
+            syncCmdHighlight();
+          });
+          btn.addEventListener("click", () => {
+            closeCmdPalette();
+            cmd.run();
+          });
+          el.cmdList.appendChild(btn);
+        });
+      }
+
+      function syncCmdHighlight() {
+        el.cmdList.querySelectorAll(".cmd-item").forEach((node, idx) => {
+          node.classList.toggle("is-highlighted", idx === state.cmdHighlight);
+        });
+      }
+
+      function openCmdPalette() {
+        closeDrawer();
+        state.cmdOpen = true;
+        el.cmdModal.classList.add("is-open");
+        el.cmdModal.setAttribute("aria-hidden", "false");
+        el.overlayBackdrop.classList.add("is-open");
+        el.overlayBackdrop.setAttribute("aria-hidden", "false");
+        el.cmdInput.value = "";
+        renderCmdList("");
+        setTimeout(() => el.cmdInput.focus(), 40);
+      }
+
+      function closeCmdPalette() {
+        state.cmdOpen = false;
+        el.cmdModal.classList.remove("is-open");
+        el.cmdModal.setAttribute("aria-hidden", "true");
+        if (!state.drawerOpen) {
+          el.overlayBackdrop.classList.remove("is-open");
+          el.overlayBackdrop.setAttribute("aria-hidden", "true");
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         EVENT WIRING & KEYBOARD SHORTCUTS
+         ----------------------------------------------------------------------- */
+      function bindControls() {
+        el.prevBtn.addEventListener("click", () => step(-1));
+        el.nextBtn.addEventListener("click", () => step(1));
+        el.themeToggle.addEventListener("click", toggleTheme);
+        el.autoBtn.addEventListener("click", () => setAutoPlay(!state.autoPlay));
+        el.spotInspectBtn.addEventListener("click", openDrawer);
+        el.drawerClose.addEventListener("click", closeDrawer);
+        el.drawerPrev.addEventListener("click", () => step(-1));
+        el.drawerNext.addEventListener("click", () => step(1));
+        el.drawerCopyBtn.addEventListener("click", () =>
+          copyText(resolveUrl(PROJECTS[activeIndex()]), "COPIED MODULE URL")
+        );
+        el.cmdTrigger.addEventListener("click", openCmdPalette);
+
+        el.overlayBackdrop.addEventListener("click", () => {
+          closeDrawer();
+          closeCmdPalette();
+        });
+
+        document.querySelectorAll("[data-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => setMode(btn.dataset.mode));
+        });
+
+        document.querySelectorAll("[data-copy]").forEach((btn) => {
+          btn.addEventListener("click", () =>
+            copyText(btn.dataset.copy, "COPIED COMMAND")
+          );
+        });
+
+        el.cmdInput.addEventListener("input", () => renderCmdList(el.cmdInput.value));
+        el.cmdInput.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            if (!state.filteredCmds.length) return;
+            state.cmdHighlight = (state.cmdHighlight + 1) % state.filteredCmds.length;
+            syncCmdHighlight();
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            if (!state.filteredCmds.length) return;
+            state.cmdHighlight =
+              (state.cmdHighlight - 1 + state.filteredCmds.length) %
+              state.filteredCmds.length;
+            syncCmdHighlight();
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            const chosen = state.filteredCmds[state.cmdHighlight];
+            if (chosen) {
+              closeCmdPalette();
+              chosen.run();
+            }
+          }
+        });
+
+        // Global shortcuts
+        window.addEventListener("keydown", (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            state.cmdOpen ? closeCmdPalette() : openCmdPalette();
+            return;
+          }
+
+          if (e.key === "Escape") {
+            closeDrawer();
+            closeCmdPalette();
+            return;
+          }
+
+          const typing =
+            e.target instanceof HTMLInputElement ||
+            e.target instanceof HTMLTextAreaElement;
+          if (typing || state.cmdOpen) return;
+
+          if (e.key === "ArrowRight") step(1);
+          else if (e.key === "ArrowLeft") step(-1);
+          else if (e.key.toLowerCase() === "t") toggleTheme();
+          else if (e.key.toLowerCase() === "r")
+            setMode(state.mode === "ring" ? "arc" : "ring");
+          else if (e.key.toLowerCase() === "i") openDrawer();
+          else {
+            const num = Number(e.key);
+            if (num >= 1 && num <= COUNT) goToIndex(num - 1);
+          }
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         INITIALIZATION
+         ----------------------------------------------------------------------- */
+      function init() {
+        try {
+          buildCarouselAndRail();
+          renderThemeUi();
+          renderEnvUi();
+          renderBentoGrid(false);
+          bindStageInteractions();
+          bindHairlineGlows();
+          bindControls();
+          updateActiveUi(false);
+          updateStageTransforms();
+          requestAnimationFrame(animate);
+        } catch (err) {
+          console.error("edgeProjDsgn initialization error:", err);
+        }
+      }
+
+      window.addEventListener("DOMContentLoaded", init);
+    })();
   </script>
 </body>
 </html>
