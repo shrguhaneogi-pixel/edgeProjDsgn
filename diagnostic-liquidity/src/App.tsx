@@ -206,22 +206,29 @@ export default function App() {
 
         {/* Loading State Overlay / Skeleton */}
         {isLoading ? (
-          <div style={loadingSkeletonStyle}>
+          <div className="motion-view-stage">
+          <div className="motion-view-enter" style={loadingSkeletonStyle}>
             <div style={spinnerStyle} />
             <p style={{ margin: '0.5rem 0 0 0', color: '#00E676', fontWeight: 600 }}>
               Running Edge Diagnostics & Lesion Triage...
             </p>
           </div>
+          </div>
         ) : state.isAccessibilityView ? (
           /* Accessible ARIA Data Table Fallback View */
+          <div className="motion-view-stage">
+          <div className="motion-view-enter">
           <AccessibleCropCaseReport
             sample={activeSample}
             assessment={state.assessment}
             claimStatus={state.claimStatus}
           />
+          </div>
+          </div>
         ) : (
           /* Primary Visual Workspace */
-          <>
+          <div key={state.activeSampleId} className="motion-view-stage">
+          <div className="motion-view-enter">
             {/* HTML5 Canvas 2D Lesion Inspector */}
             <LesionInspectorCanvas
               sample={activeSample}
@@ -254,7 +261,8 @@ export default function App() {
                 onResetState={() => dispatch({ type: 'RESET_CLAIM_STATE' })}
               />
             </div>
-          </>
+          </div>
+          </div>
         )}
 
         {/* Keyboard Shortcuts Legend Bar */}

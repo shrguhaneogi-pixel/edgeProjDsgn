@@ -245,15 +245,26 @@ export default function App() {
         }}
       >
         {state.viewMode === 'METHODOLOGY' ? (
+          <div className="motion-view-stage">
+          <div className="motion-view-enter">
           <MethodologyPanel />
+          </div>
+          </div>
         ) : state.viewMode === 'LIST_VIEW' ? (
+          <div className="motion-view-stage">
+          <div className="motion-view-enter">
           <AccessibleObservationList
             observations={state.observations}
             activeObservationId={state.activeObservationId}
             onSelectObservation={(id) => dispatch({ type: 'SELECT_OBSERVATION', payload: id })}
           />
+          </div>
+          </div>
         ) : (
+          <div className="motion-view-stage">
           <div
+            key={activeObs.id}
+            className="motion-view-enter"
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
@@ -367,6 +378,7 @@ export default function App() {
                 onTogglePlayback={() => dispatch({ type: 'TOGGLE_PLAYBACK' })}
               />
             </div>
+          </div>
           </div>
         )}
       </main>

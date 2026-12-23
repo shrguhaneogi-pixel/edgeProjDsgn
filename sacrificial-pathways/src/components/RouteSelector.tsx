@@ -26,6 +26,7 @@ export const RouteSelector: React.FC<Props> = ({ state, dispatch }) => {
             return (
               <button
                 key={scenario.id}
+                className="motion-card-zoom"
                 onClick={() => dispatch({ type: 'SELECT_SCENARIO', payload: scenario.id })}
                 style={{
                   textAlign: 'left',
@@ -36,7 +37,7 @@ export const RouteSelector: React.FC<Props> = ({ state, dispatch }) => {
                   color: isSelected ? '#FFFFFF' : '#8B949E',
                   cursor: 'pointer',
                   fontSize: '0.825rem',
-                  transition: 'all 0.15s ease'
+                  transform: isSelected ? 'translate3d(12px, 0, 0) scale(1.04)' : 'none'
                 }}
               >
                 <div style={{ fontWeight: 600, color: isSelected ? '#FF3D00' : '#F0F6FC', marginBottom: '0.2rem' }}>

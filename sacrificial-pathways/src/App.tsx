@@ -160,7 +160,8 @@ export default function App() {
 
       {/* Loading Skeleton */}
       {isLoading ? (
-        <div style={{ padding: '4rem 2rem', textAlign: 'center', background: '#161B22', borderRadius: '8px', border: '1px solid #30363D' }}>
+        <div className="motion-view-stage">
+        <div className="motion-view-enter" style={{ padding: '4rem 2rem', textAlign: 'center', background: '#161B22', borderRadius: '8px', border: '1px solid #30363D' }}>
           <div style={{ fontSize: '1rem', color: '#00A3FF', fontWeight: 600, marginBottom: '0.5rem' }}>
             Initializing Catchment Topographic Heightmap Raster...
           </div>
@@ -168,19 +169,25 @@ export default function App() {
             Evaluating hydraulic velocity vectors & sectoral inundation thresholds.
           </div>
         </div>
+        </div>
       ) : (
         /* Main Grid Workspace */
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '1.5rem' }}>
+        <div className="motion-view-stage">
+        <div className="motion-view-enter" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '1.5rem' }}>
           {/* Left Workspace */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             {state.isAccessibilityView ? (
+              <div key="accessible-table" className="motion-step-enter">
               <AccessibleElevationTable
                 sectorRisks={sectorRisks}
                 gateStatus={gateStatus}
                 dischargeM3PerSec={dischargeM3PerSec}
               />
+              </div>
             ) : (
+              <div key={`canvas-${state.activeScenarioId}-${gateStatus}`} className="motion-step-enter">
               <TerrainCanvas2D state={state} dispatch={dispatch} />
+              </div>
             )}
 
             {/* Flow Telemetry Math Card */}
@@ -221,6 +228,7 @@ export default function App() {
               </div>
             )}
           </div>
+        </div>
         </div>
       )}
       </div>

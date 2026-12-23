@@ -115,7 +115,8 @@ export const ClaimSettlementCard: React.FC<ClaimSettlementCardProps> = ({
 
             return (
               <div
-                key={step.status}
+                key={isCurrent ? `${step.status}-active` : step.status}
+                className={isCurrent ? 'motion-step-enter' : undefined}
                 style={{
                   ...stepNodeStyle,
                   background: isCurrent

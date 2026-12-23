@@ -44,8 +44,10 @@ export default function App() {
       <main style={{ flex: 1, padding: '24px', maxWidth: '1400px', margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
         {/* VIEW 1: RESIDENT FORCED-CHOICE SURVEY */}
         {state.viewMode === 'RESIDENT_SURVEY' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', alignItems: 'center' }}>
+          <div className="motion-view-stage">
+          <div className="motion-view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '20px', alignItems: 'center' }}>
             <p style={{ margin: 0 }}>Choose one project in each of the {demoComparisons.length} pairs. Your choices stay in this browser session.</p>
+            <div key={state.currentSurveyStep} className="motion-step-enter" style={{ width: '100%' }}>
             <PairwiseChoiceCard
               comparison={currentComparison}
               selectedProjectId={currentSelectedChoice}
@@ -53,6 +55,7 @@ export default function App() {
               currentStep={state.currentSurveyStep}
               totalSteps={demoComparisons.length}
             />
+            </div>
 
             {/* Step Navigation Controls */}
             <div style={{ display: 'flex', gap: '12px', maxWidth: '800px', width: '100%', justifyContent: 'space-between', flexWrap: 'wrap' }}>
@@ -134,21 +137,27 @@ export default function App() {
               )}
             </div>
           </div>
+          </div>
         )}
 
         {/* VIEW 2: PERSONAL PRIORITY SUMMARY */}
         {state.viewMode === 'PERSONAL_SUMMARY' && (
+          <div className="motion-view-stage">
+          <div className="motion-view-enter">
           <PersonalSummary
             userChoices={state.userChoices}
             projects={state.projects}
             onRestartSurvey={() => dispatch({ type: 'RESET_SURVEY' })}
             onViewAST={() => dispatch({ type: 'SET_VIEW_MODE', payload: 'ADMIN_AST' })}
           />
+          </div>
+          </div>
         )}
 
         {/* VIEW 3: ADMIN AST WORKSPACE */}
         {state.viewMode === 'ADMIN_AST' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '24px' }}>
+          <div className="motion-view-stage">
+          <div className="motion-view-enter" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '24px' }}>
             {/* Left 3.5 Columns: District Rankings */}
             <div style={{ minWidth: 0 }}>
               <RankingChart rankings={state.rankings} />
@@ -175,15 +184,20 @@ export default function App() {
               />
             </div>
           </div>
+          </div>
         )}
 
         {/* VIEW 4: ACCESSIBLE ARIA TREE VIEW */}
         {state.viewMode === 'ACCESSIBLE_TREE' && (
+          <div className="motion-view-stage">
+          <div className="motion-view-enter">
           <ARIATreeFallback
             nodes={state.astNodes}
             selectedNodeId={state.selectedNodeId}
             onSelectNode={(id) => dispatch({ type: 'SELECT_AST_NODE', payload: id })}
           />
+          </div>
+          </div>
         )}
       </main>
 

@@ -41,6 +41,7 @@ export const ConsequenceAnalyzer: React.FC<Props> = ({ state, onSelectSector }) 
           return (
             <button
               key={risk.sectorId}
+              className="motion-card-zoom"
               type="button"
               onClick={() => onSelectSector(risk.sectorId)}
               aria-pressed={isSelected}
@@ -50,7 +51,7 @@ export const ConsequenceAnalyzer: React.FC<Props> = ({ state, onSelectSector }) 
                 border: isSelected ? '2px solid #FF3D00' : '1px solid #30363D',
                 padding: '0.85rem 1rem',
                 cursor: 'pointer',
-                transition: 'all 0.15s ease',
+                transform: isSelected ? 'translate3d(0, -10px, 0) scale(1.05)' : 'none',
                 textAlign: 'left',
                 color: 'inherit',
                 width: '100%'

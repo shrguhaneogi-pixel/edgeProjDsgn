@@ -69,6 +69,7 @@ export const PairwiseChoiceCard: React.FC<PairwiseChoiceCardProps> = ({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '20px' }}>
         {/* Option A */}
         <div
+          className="motion-card-zoom"
           onClick={() => onSelectOption(projectA.id)}
           style={{
             background: selectedProjectId === projectA.id ? 'rgba(178, 255, 5, 0.2)' : '#FFFFFF',
@@ -80,7 +81,7 @@ export const PairwiseChoiceCard: React.FC<PairwiseChoiceCardProps> = ({
             flexDirection: 'column',
             gap: '12px',
             cursor: 'pointer',
-            transition: 'all 150ms ease-out',
+            transform: selectedProjectId === projectA.id ? 'translate3d(0, -12px, 0) scale(1.08)' : 'none',
             position: 'relative',
           }}
         >
@@ -136,6 +137,7 @@ export const PairwiseChoiceCard: React.FC<PairwiseChoiceCardProps> = ({
 
         {/* Option B */}
         <div
+          className="motion-card-zoom"
           onClick={() => onSelectOption(projectB.id)}
           style={{
             background: selectedProjectId === projectB.id ? 'rgba(178, 255, 5, 0.2)' : '#FFFFFF',
@@ -147,7 +149,7 @@ export const PairwiseChoiceCard: React.FC<PairwiseChoiceCardProps> = ({
             flexDirection: 'column',
             gap: '12px',
             cursor: 'pointer',
-            transition: 'all 150ms ease-out',
+            transform: selectedProjectId === projectB.id ? 'translate3d(0, -12px, 0) scale(1.08)' : 'none',
             position: 'relative',
           }}
         >

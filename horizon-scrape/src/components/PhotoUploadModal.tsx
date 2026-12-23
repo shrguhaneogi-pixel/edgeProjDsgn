@@ -84,6 +84,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
 
   return (
     <div
+      className="motion-modal-overlay"
       style={{
         position: 'fixed',
         top: 0,
@@ -102,6 +103,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
     >
       <div
         ref={dialogRef}
+        className="motion-modal-panel"
         role="dialog"
         aria-modal="true"
         aria-labelledby="upload-modal-title"

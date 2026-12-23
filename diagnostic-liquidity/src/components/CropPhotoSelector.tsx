@@ -42,12 +42,14 @@ export const CropPhotoSelector: React.FC<CropPhotoSelectorProps> = ({
           return (
             <button
               key={sample.id}
+              className="motion-card-zoom"
               onClick={() => onSelectSample(sample.id)}
               style={{
                 ...cardStyle,
                 borderColor: cardBorderColor,
                 boxShadow: isSelected ? '0 0 12px rgba(0, 230, 118, 0.25)' : 'none',
                 background: isSelected ? '#1A271E' : '#121A14',
+                transform: isSelected ? 'translate3d(0, -10px, 0) scale(1.08)' : 'none',
               }}
               aria-pressed={isSelected}
             >
@@ -147,7 +149,6 @@ const cardStyle: React.CSSProperties = {
   borderRadius: '8px',
   border: '1px solid #2D3B30',
   cursor: 'pointer',
-  transition: 'all 0.2s ease',
 };
 
 const cardHeaderStyle: React.CSSProperties = {
