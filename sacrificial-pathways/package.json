@@ -8,6 +8,7 @@
     "build": "tsc && vite build",
     "typecheck": "tsc --noEmit",
     "test:hydraulics": "node test-hydraulics.mjs",
+    "test:a11y": "node --test test-a11y.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

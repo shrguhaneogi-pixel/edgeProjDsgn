@@ -33,22 +33,27 @@ export const ConsequenceAnalyzer: React.FC<Props> = ({ state, onSelectSector }) 
       </div>
 
       {/* Sector Exposure Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1rem', marginBottom: '1.25rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
         {sectorRisks.map(risk => {
           const isSelected = selectedSectorId === risk.sectorId;
           const statusColor = risk.riskStatus === 'CRITICAL' ? '#FF2A6D' : risk.riskStatus === 'WARNING' ? '#FFAB00' : '#00E676';
 
           return (
-            <div
+            <button
               key={risk.sectorId}
+              type="button"
               onClick={() => onSelectSector(risk.sectorId)}
+              aria-pressed={isSelected}
               style={{
                 background: isSelected ? 'rgba(255, 61, 0, 0.08)' : '#0D1117',
                 borderRadius: '6px',
                 border: isSelected ? '2px solid #FF3D00' : '1px solid #30363D',
                 padding: '0.85rem 1rem',
                 cursor: 'pointer',
-                transition: 'all 0.15s ease'
+                transition: 'all 0.15s ease',
+                textAlign: 'left',
+                color: 'inherit',
+                width: '100%'
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
@@ -83,7 +88,7 @@ export const ConsequenceAnalyzer: React.FC<Props> = ({ state, onSelectSector }) 
                   ${(risk.exposedAssetValueUsd / 1_000_000).toFixed(2)}M / ${(risk.assetValueUsd / 1_000_000).toFixed(0)}M
                 </strong>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

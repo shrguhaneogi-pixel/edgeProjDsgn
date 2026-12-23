@@ -134,7 +134,7 @@ export const ObservationMap: React.FC<ObservationMapProps> = ({
                     height: '32px',
                     borderRadius: '50%',
                     border: `2px solid ${markerColor}`,
-                    animation: 'pulse 1.8s infinite',
+                    animation: 'none',
                   }}
                 />
               )}

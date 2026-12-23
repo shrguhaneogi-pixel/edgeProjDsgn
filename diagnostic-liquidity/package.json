@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test:payouts": "node test-payouts.mjs",
     "test:demo": "node test-demo.mjs",
+    "test:a11y": "node --test test-a11y.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -20,6 +20,21 @@ export default function App() {
     [state.payoutStep, state.payoutRunId]
   );
 
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const applyReducedMotion = () => {
+      if (mediaQuery.matches !== state.reducedMotion) {
+        dispatch({ type: 'TOGGLE_REDUCED_MOTION' });
+      }
+      if (mediaQuery.matches && state.isPlaying) {
+        dispatch({ type: 'TOGGLE_PLAYBACK' });
+      }
+    };
+    applyReducedMotion();
+    mediaQuery.addEventListener('change', applyReducedMotion);
+    return () => mediaQuery.removeEventListener('change', applyReducedMotion);
+  }, [state.reducedMotion, state.isPlaying]);
+
   // Auto-play interval effect
   useEffect(() => {
     let interval: number;
@@ -77,9 +92,9 @@ export default function App() {
             onSelectHour={(h) => dispatch({ type: 'SET_HOUR_INDEX', payload: h })}
           />
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '24px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '24px' }}>
             {/* Left 8 Columns: Storm Scene & Scrubber */}
-            <div style={{ gridColumn: 'span 8', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <StormCanvas2D
                 checkpoints={activeScenario.checkpoints}
                 currentCheckpoint={currentCheckpoint}
@@ -101,7 +116,7 @@ export default function App() {
             </div>
 
             {/* Right 4 Columns: Telemetry, Rule Inspector, & Payout Engine */}
-            <div style={{ gridColumn: 'span 4', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <TelemetryInspector
                 checkpoint={currentCheckpoint}
                 assets={activeScenario.assets}

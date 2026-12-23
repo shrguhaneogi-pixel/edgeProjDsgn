@@ -55,7 +55,7 @@ export default function App() {
             />
 
             {/* Step Navigation Controls */}
-            <div style={{ display: 'flex', gap: '12px', maxWidth: '800px', width: '100%', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', gap: '12px', maxWidth: '800px', width: '100%', justifyContent: 'space-between', flexWrap: 'wrap' }}>
               <button
                 onClick={() => dispatch({ type: 'SET_SURVEY_STEP', payload: state.currentSurveyStep - 1 })}
                 disabled={state.currentSurveyStep === 1}
@@ -148,14 +148,14 @@ export default function App() {
 
         {/* VIEW 3: ADMIN AST WORKSPACE */}
         {state.viewMode === 'ADMIN_AST' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '24px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '24px' }}>
             {/* Left 3.5 Columns: District Rankings */}
-            <div style={{ gridColumn: 'span 4' }}>
+            <div style={{ minWidth: 0 }}>
               <RankingChart rankings={state.rankings} />
             </div>
 
             {/* Center 5 Columns: AST Canvas */}
-            <div style={{ gridColumn: 'span 5' }}>
+            <div style={{ minWidth: 0 }}>
               <ASTCanvasSVG
                 nodes={state.astNodes}
                 selectedNodeId={state.selectedNodeId}
@@ -164,7 +164,7 @@ export default function App() {
             </div>
 
             {/* Right 3.5 Columns: Node Inspector */}
-            <div style={{ gridColumn: 'span 3' }}>
+            <div style={{ minWidth: 0 }}>
               <ASTNodeInspector
                 selectedNode={selectedNode}
                 categoryWeights={state.categoryWeights}

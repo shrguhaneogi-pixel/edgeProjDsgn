@@ -157,8 +157,8 @@ export default function App() {
           </div>
 
           {/* Navigation tabs and local observation simulator */}
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <div style={{ display: 'flex', background: '#1E293B', borderRadius: '6px', padding: '3px', border: '1px solid #334155' }}>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', background: '#1E293B', borderRadius: '6px', padding: '3px', border: '1px solid #334155', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 onClick={() => dispatch({ type: 'SET_VIEW_MODE', payload: 'MAP_VIEW' })}
@@ -256,12 +256,12 @@ export default function App() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(12, 1fr)',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
               gap: '20px',
             }}
           >
             {/* Left 7 Columns: Dual Stage Comparison & Observation Details */}
-            <div style={{ gridColumn: 'span 7', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <ComparisonSlider
                 observation={activeObs}
                 sliderPosition={state.sliderPosition}
@@ -354,7 +354,7 @@ export default function App() {
             </div>
 
             {/* Right 5 Columns: Map & 24h Time Scrubber */}
-            <div style={{ gridColumn: 'span 5', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <ObservationMap
                 observations={state.observations}
                 activeObservationId={state.activeObservationId}

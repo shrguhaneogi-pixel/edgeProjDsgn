@@ -32,9 +32,13 @@ export default function App() {
 
     // Reduced motion media query listener
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mediaQuery.matches && state.isAnimating) {
-      dispatch({ type: 'TOGGLE_ANIMATION' });
-    }
+    const applyReducedMotion = () => {
+      if (mediaQuery.matches && state.isAnimating) {
+        dispatch({ type: 'TOGGLE_ANIMATION' });
+      }
+    };
+    applyReducedMotion();
+    mediaQuery.addEventListener('change', applyReducedMotion);
 
     // Keyboard Shortcuts Listener
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -65,6 +69,7 @@ export default function App() {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
       window.removeEventListener('keydown', handleKeyDown);
+      mediaQuery.removeEventListener('change', applyReducedMotion);
     };
   }, [state.isAnimating]);
 
@@ -95,7 +100,7 @@ export default function App() {
       )}
 
       {/* Top Header */}
-      <header style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #30363D', paddingBottom: '1rem' }}>
+      <header style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #30363D', paddingBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
         <div>
           <h1 style={{ margin: 0, fontSize: '1.5rem', color: '#FF3D00', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <span>Sacrificial Pathways</span>
@@ -107,7 +112,7 @@ export default function App() {
             Illustrative flood simulation. Results are not hydraulically validated.
           </p>
         </div>
-        <div style={{ textAlign: 'right', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+        <div style={{ textAlign: 'right', display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
           <button
             onClick={() => setIsTestModalOpen(true)}
             style={{
@@ -165,7 +170,7 @@ export default function App() {
         </div>
       ) : (
         /* Main Grid Workspace */
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '1.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '1.5rem' }}>
           {/* Left Workspace */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             {state.isAccessibilityView ? (

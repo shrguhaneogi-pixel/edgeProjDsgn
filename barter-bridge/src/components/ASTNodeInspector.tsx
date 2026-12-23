@@ -81,17 +81,18 @@ export const ASTNodeInspector: React.FC<ASTNodeInspectorProps> = ({
         {Object.entries(categoryWeights).map(([cat, weight]) => (
           <div key={cat} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontFamily: 'JetBrains Mono, monospace' }}>
-              <span>{cat} WEIGHT</span>
+              <label htmlFor={`weight-${cat}`}>{cat} WEIGHT</label>
               <strong>{weight.toFixed(2)}</strong>
             </div>
             <input
+              id={`weight-${cat}`}
               type="range"
               min={0.05}
               max={0.60}
               step={0.05}
               value={weight}
               onChange={(e) => onWeightChange(cat, parseFloat(e.target.value))}
-              style={{ accentColor: '#000000', cursor: 'pointer' }}
+              style={{ accentColor: '#000000', cursor: 'pointer', width: '100%' }}
             />
           </div>
         ))}

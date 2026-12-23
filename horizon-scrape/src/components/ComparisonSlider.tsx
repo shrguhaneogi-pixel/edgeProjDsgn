@@ -277,7 +277,7 @@ export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
       </div>
 
       {/* Accessible Slider Range Control */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
         <label
           htmlFor="comparison-range-slider"
           style={{ fontSize: '12px', color: '#94A3B8', minWidth: '90px' }}

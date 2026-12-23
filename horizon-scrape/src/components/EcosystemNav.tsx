@@ -195,8 +195,8 @@ export const EcosystemNav: React.FC<EcosystemNavProps> = ({ currentApp }) => {
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              overflowX: 'auto',
-              WebkitOverflowScrolling: 'touch',
+              flexWrap: 'wrap',
+              maxWidth: '100%',
               padding: '2px 0'
             }}
           >
