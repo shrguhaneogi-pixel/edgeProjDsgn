@@ -34,13 +34,13 @@
 **Completion Date:** 2026-10-10  
 **Commit:** `efd7a8b74dcec9ab5204003da4ecf696aab52485`  
 - **Research Log Updated:** Evaluated 3 rendering approaches; selected Canvas 2D + SVG layered scene (Primary) and SVG Tabular layout (Accessibility Fallback). Documented NOAA hurricane data math & spline track equations.
-- **Design Notes Rewritten:** [`parametric-pulse/DESIGN_NOTES.md`](file:///c:/project/edgeProjDsgn/parametric-pulse/DESIGN_NOTES.md) rewritten with complete 23-point specification.
+- **Design Notes Rewritten:** [`parametric-pulse/DESIGN_NOTES.md`](parametric-pulse/DESIGN_NOTES.md) rewritten with complete 23-point specification.
 - **Validation Matrix:** Updated Phase 1 for Parametric Pulse to `PASS`.
 
 ### Phase 2: Architecture & Setup (Parametric Pulse)
 **Completion Date:** 2026-10-10  
 **Commit:** `63b76f745b1c096b1b58fb3904eda73a1598cdb4`  
-- **Architecture Defined:** Updated [`docs/IMPLEMENTATION_PLAN.md`](file:///c:/project/edgeProjDsgn/docs/IMPLEMENTATION_PLAN.md) with complete React 19 + TypeScript + Vite stack specification.
+- **Architecture Defined:** Updated [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) with complete React 19 + TypeScript + Vite stack specification.
 - **Project Scaffolded:** Initialized `parametric-pulse/package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/types/index.ts`, `src/main.tsx`, `src/App.tsx`, and `.gitignore`.
 - **Dependencies Installed:** Successfully ran `npm install` (71 packages).
 - **Verification Commands Executed:** `npm run lint` (`tsc --noEmit`) PASSED clean; `npm run build` (`vite build`) PASSED clean in 5.55s.
@@ -48,10 +48,10 @@
 
 ### Phase 3 Stage A: Interaction Specification & State Models (Parametric Pulse)
 **Completion Date:** 2026-10-10  
-- **State Models & Schemas Defined:** Created [`parametric-pulse/src/types/stateModel.ts`](file:///c:/project/edgeProjDsgn/parametric-pulse/src/types/stateModel.ts) defining `ScrubberState`, `AssetExposureState`, `TriggerEvaluationState`, `PayoutLifecycleState`, `AppState`, and `AppAction`.
-- **Pure State Reducer & Haversine Distance:** Implemented [`parametric-pulse/src/state/appReducer.ts`](file:///c:/project/edgeProjDsgn/parametric-pulse/src/state/appReducer.ts) with pure handlers for `SET_CHECKPOINT_HOUR`, `SELECT_SCENARIO`, `SELECT_ASSET`, `TOGGLE_PLAYBACK`, `EVALUATE_TRIGGER`, `ADVANCE_PAYOUT_STEP`, `RESET_STATE`, and `calculateDistanceKm`.
-- **Deterministic Data Scenarios:** Created [`parametric-pulse/src/data/demoScenarios.ts`](file:///c:/project/edgeProjDsgn/parametric-pulse/src/data/demoScenarios.ts) defining Category 2 offshore and Category 4 landfall cyclone scenarios.
-- **Documentation Updated:** Updated [`parametric-pulse/DESIGN_NOTES.md`](file:///c:/project/edgeProjDsgn/parametric-pulse/DESIGN_NOTES.md) and [`docs/IMPLEMENTATION_PLAN.md`](file:///c:/project/edgeProjDsgn/docs/IMPLEMENTATION_PLAN.md).
+- **State Models & Schemas Defined:** Created [`parametric-pulse/src/types/stateModel.ts`](parametric-pulse/src/types/stateModel.ts) defining `ScrubberState`, `AssetExposureState`, `TriggerEvaluationState`, `PayoutLifecycleState`, `AppState`, and `AppAction`.
+- **Pure State Reducer & Haversine Distance:** Implemented [`parametric-pulse/src/state/appReducer.ts`](parametric-pulse/src/state/appReducer.ts) with pure handlers for `SET_CHECKPOINT_HOUR`, `SELECT_SCENARIO`, `SELECT_ASSET`, `TOGGLE_PLAYBACK`, `EVALUATE_TRIGGER`, `ADVANCE_PAYOUT_STEP`, `RESET_STATE`, and `calculateDistanceKm`.
+- **Deterministic Data Scenarios:** Created [`parametric-pulse/src/data/demoScenarios.ts`](parametric-pulse/src/data/demoScenarios.ts) defining Category 2 offshore and Category 4 landfall cyclone scenarios.
+- **Documentation Updated:** Updated [`parametric-pulse/DESIGN_NOTES.md`](parametric-pulse/DESIGN_NOTES.md) and [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md).
 - **Verification Commands Executed:** `npm run lint` (`tsc --noEmit`) PASSED clean; `npm run build` (`vite build`) PASSED clean in 4.80s.
 - **Validation Matrix:** Updated Parametric Pulse Stage A to `PASS`.
 
@@ -72,13 +72,13 @@
 **Completion Date:** 2026-10-10  
 **Commit:** `1bc1a244491da5d59ee59426b5130ce3e515e30d`  
 - **Research Log Updated:** Evaluated 3 technical approaches; selected Custom SVG AST Canvas (Primary) and HTML ARIA Treeview (Accessibility Fallback). Documented Bradley-Terry pairwise scoring and AST weighted evaluation equations.
-- **Design Notes Rewritten:** [`barter-bridge/DESIGN_NOTES.md`](file:///c:/project/edgeProjDsgn/barter-bridge/DESIGN_NOTES.md) rewritten with complete 23-point specification.
+- **Design Notes Rewritten:** [`barter-bridge/DESIGN_NOTES.md`](barter-bridge/DESIGN_NOTES.md) rewritten with complete 23-point specification.
 - **Validation Matrix:** Updated Phase 1 for The Barter Bridge to `PASS`.
 
 ### Phase 2: Architecture & Setup (The Barter Bridge)
 **Completion Date:** 2026-10-10  
 **Commit:** `c2f2811401d2424276c087d375fc757957024591`  
-- **Architecture Defined:** Updated [`docs/IMPLEMENTATION_PLAN.md`](file:///c:/project/edgeProjDsgn/docs/IMPLEMENTATION_PLAN.md) with complete React 19 + TypeScript + Vite stack specification.
+- **Architecture Defined:** Updated [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) with complete React 19 + TypeScript + Vite stack specification.
 - **Project Scaffolded:** Initialized `barter-bridge/package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/types/index.ts`, `src/types/stateModel.ts`, `src/main.tsx`, `src/App.tsx`, and `.gitignore`.
 - **Dependencies Installed:** Successfully ran `npm install` (71 packages).
 - **Verification Commands Executed:** `npm run lint` (`tsc --noEmit`) PASSED clean; `npm run build` (`vite build`) PASSED clean in 6.90s.
@@ -87,19 +87,19 @@
 ### Phase 3 Stage A: Interaction Specification & State Models (The Barter Bridge)
 **Completion Date:** 2026-10-10  
 **Commit:** `7860661dca0c0aa06d4cd70e0f22fc27ae5ece18`  
-- **Data Contracts & Schemas:** Created [`barter-bridge/src/types/index.ts`](file:///c:/project/edgeProjDsgn/barter-bridge/src/types/index.ts) and [`barter-bridge/src/types/stateModel.ts`](file:///c:/project/edgeProjDsgn/barter-bridge/src/types/stateModel.ts) defining `DistrictProject`, `PairwiseComparison`, `ASTNode`, `DistrictRanking`, `AppState`, and `AppAction`.
-- **State Reducer & Math Evaluator:** Built [`barter-bridge/src/state/appReducer.ts`](file:///c:/project/edgeProjDsgn/barter-bridge/src/state/appReducer.ts) and [`barter-bridge/src/utils/astEvaluator.ts`](file:///c:/project/edgeProjDsgn/barter-bridge/src/utils/astEvaluator.ts) implementing Borda/Bradley-Terry preference aggregation and policy simulation diff calculations.
-- **Deterministic Data Module:** Created [`barter-bridge/src/data/demoDistrictData.ts`](file:///c:/project/edgeProjDsgn/barter-bridge/src/data/demoDistrictData.ts) defining 5 municipal projects, 5 pairwise comparison steps, 12 AST decision nodes, and 250 seeded public response records.
+- **Data Contracts & Schemas:** Created [`barter-bridge/src/types/index.ts`](barter-bridge/src/types/index.ts) and [`barter-bridge/src/types/stateModel.ts`](barter-bridge/src/types/stateModel.ts) defining `DistrictProject`, `PairwiseComparison`, `ASTNode`, `DistrictRanking`, `AppState`, and `AppAction`.
+- **State Reducer & Math Evaluator:** Built [`barter-bridge/src/state/appReducer.ts`](barter-bridge/src/state/appReducer.ts) and [`barter-bridge/src/utils/astEvaluator.ts`](barter-bridge/src/utils/astEvaluator.ts) implementing Borda/Bradley-Terry preference aggregation and policy simulation diff calculations.
+- **Deterministic Data Module:** Created [`barter-bridge/src/data/demoDistrictData.ts`](barter-bridge/src/data/demoDistrictData.ts) defining 5 municipal projects, 5 pairwise comparison steps, 12 AST decision nodes, and 250 seeded public response records.
 - **Validation Matrix:** Updated Stage A for The Barter Bridge to `PASS`.
 
 ### Phase 3 Stage B: Signature Prototype Components (The Barter Bridge)
 **Completion Date:** 2026-10-10  
 **Commit:** `b061fe6`  
 - **Signature Components Built:**
-  - [`barter-bridge/src/components/PairwiseChoiceCard.tsx`](file:///c:/project/edgeProjDsgn/barter-bridge/src/components/PairwiseChoiceCard.tsx): Neo-Brutalist forced-choice survey component comparing two projects at a time with category tags, $USD costs, and impact summaries.
-  - [`barter-bridge/src/components/ASTCanvasSVG.tsx`](file:///c:/project/edgeProjDsgn/barter-bridge/src/components/ASTCanvasSVG.tsx): Interactive SVG AST decision tree visualizer rendering Root, Operator, Category, and Leaf nodes with connecting vector edges.
-  - [`barter-bridge/src/components/ASTNodeInspector.tsx`](file:///c:/project/edgeProjDsgn/barter-bridge/src/components/ASTNodeInspector.tsx): Side drawer inspecting selected AST node attributes and adjusting category policy weights.
-  - [`barter-bridge/src/components/RankingChart.tsx`](file:///c:/project/edgeProjDsgn/barter-bridge/src/components/RankingChart.tsx): Bar chart comparing baseline public preference rankings with policy simulation overrides and rank diff indicators (`+1`, `-1`).
+  - [`barter-bridge/src/components/PairwiseChoiceCard.tsx`](barter-bridge/src/components/PairwiseChoiceCard.tsx): Neo-Brutalist forced-choice survey component comparing two projects at a time with category tags, $USD costs, and impact summaries.
+  - [`barter-bridge/src/components/ASTCanvasSVG.tsx`](barter-bridge/src/components/ASTCanvasSVG.tsx): Interactive SVG AST decision tree visualizer rendering Root, Operator, Category, and Leaf nodes with connecting vector edges.
+  - [`barter-bridge/src/components/ASTNodeInspector.tsx`](barter-bridge/src/components/ASTNodeInspector.tsx): Side drawer inspecting selected AST node attributes and adjusting category policy weights.
+  - [`barter-bridge/src/components/RankingChart.tsx`](barter-bridge/src/components/RankingChart.tsx): Bar chart comparing baseline public preference rankings with policy simulation overrides and rank diff indicators (`+1`, `-1`).
 - **Validation Matrix:** Updated Stage B for The Barter Bridge to `PASS`.
 
 ---
@@ -120,14 +120,14 @@
 **Completion Date:** 2026-10-10  
 **Commit:** `98a7d20`  
 - **Research Log Updated:** Evaluated 3 technical rendering approaches; selected Custom HTML5 Canvas 2D Topographic Elevation Surface with Iso-contour & Flow Vector Layering (Primary) and Accessible Structured Data Table (Accessibility Fallback). Documented Manning's hydraulic flow equations and sacrificial weir diversion physics.
-- **Design Notes Rewritten:** [`sacrificial-pathways/DESIGN_NOTES.md`](file:///c:/project/edgeProjDsgn/sacrificial-pathways/DESIGN_NOTES.md) rewritten with complete 23-point specification including user journey, screen inventory, cinematic terrain visual tokens (`#0D1117`, `#FF3D00`, `#00A3FF`), hydraulic flow math, and WCAG 2.1 AA accessibility standards.
+- **Design Notes Rewritten:** [`sacrificial-pathways/DESIGN_NOTES.md`](sacrificial-pathways/DESIGN_NOTES.md) rewritten with complete 23-point specification including user journey, screen inventory, cinematic terrain visual tokens (`#0D1117`, `#FF3D00`, `#00A3FF`), hydraulic flow math, and WCAG 2.1 AA accessibility standards.
 - **Validation Matrix:** Updated Phase 1 for Sacrificial Pathways to `PASS`.
 
 ---
 ### Phase 2: Architecture & Setup (Sacrificial Pathways)
 **Completion Date:** 2026-10-10  
 **Commit:** `1d41c2a`  
-- **Architecture Defined:** Updated [`docs/IMPLEMENTATION_PLAN.md`](file:///c:/project/edgeProjDsgn/docs/IMPLEMENTATION_PLAN.md) with complete React 19 + TypeScript + Vite stack specification.
+- **Architecture Defined:** Updated [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) with complete React 19 + TypeScript + Vite stack specification.
 - **Project Scaffolded:** Initialized `sacrificial-pathways/package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/types/index.ts`, `src/main.tsx`, `src/App.tsx`, and `.gitignore`.
 - **Dependencies Installed:** Successfully ran `npm install` (71 packages).
 - **Verification Commands Executed:** `npm run lint` (`tsc --noEmit`) PASSED clean; `npm run build` (`vite build`) PASSED clean in 2.44s.
@@ -137,9 +137,9 @@
 ### Phase 3 Stage A: Interaction Specification & State Models (Sacrificial Pathways)
 **Completion Date:** 2026-10-10  
 **Commit:** `b079908`  
-- **Data Contracts & Schemas:** Created [`sacrificial-pathways/src/types/stateModel.ts`](file:///c:/project/edgeProjDsgn/sacrificial-pathways/src/types/stateModel.ts) and expanded [`sacrificial-pathways/src/types/index.ts`](file:///c:/project/edgeProjDsgn/sacrificial-pathways/src/types/index.ts) defining `SectorAsset`, `ElevationPoint`, `SacrificialGate`, `TerrainScenario`, `HydraulicTelemetryState`, `AppState`, and `AppAction`.
-- **Hydraulic Flow Utilities & Reducer:** Built [`sacrificial-pathways/src/utils/flowCalculator.ts`](file:///c:/project/edgeProjDsgn/sacrificial-pathways/src/utils/flowCalculator.ts) implementing Manning's velocity $V = \frac{1}{n} R_h^{2/3} S_0^{1/2}$ and weir diversion flow $Q_{sacrificial}$, and [`sacrificial-pathways/src/state/appReducer.ts`](file:///c:/project/edgeProjDsgn/sacrificial-pathways/src/state/appReducer.ts) with pure action handlers (`SELECT_SCENARIO`, `TOGGLE_SACRIFICIAL_GATE`, `SET_DISCHARGE_RATE`, `SET_WATER_LEVEL_OFFSET`, `SELECT_SECTOR`, `TOGGLE_ACCESSIBILITY_VIEW`, `TOGGLE_ANIMATION`, `RESET_SIMULATION`).
-- **Deterministic Data Module:** Created [`sacrificial-pathways/src/data/demoTerrainScenarios.ts`](file:///c:/project/edgeProjDsgn/sacrificial-pathways/src/data/demoTerrainScenarios.ts) defining 4 municipal sectors and 3 deterministic flood scenarios.
+- **Data Contracts & Schemas:** Created [`sacrificial-pathways/src/types/stateModel.ts`](sacrificial-pathways/src/types/stateModel.ts) and expanded [`sacrificial-pathways/src/types/index.ts`](sacrificial-pathways/src/types/index.ts) defining `SectorAsset`, `ElevationPoint`, `SacrificialGate`, `TerrainScenario`, `HydraulicTelemetryState`, `AppState`, and `AppAction`.
+- **Hydraulic Flow Utilities & Reducer:** Built [`sacrificial-pathways/src/utils/flowCalculator.ts`](sacrificial-pathways/src/utils/flowCalculator.ts) implementing Manning's velocity $V = \frac{1}{n} R_h^{2/3} S_0^{1/2}$ and weir diversion flow $Q_{sacrificial}$, and [`sacrificial-pathways/src/state/appReducer.ts`](sacrificial-pathways/src/state/appReducer.ts) with pure action handlers (`SELECT_SCENARIO`, `TOGGLE_SACRIFICIAL_GATE`, `SET_DISCHARGE_RATE`, `SET_WATER_LEVEL_OFFSET`, `SELECT_SECTOR`, `TOGGLE_ACCESSIBILITY_VIEW`, `TOGGLE_ANIMATION`, `RESET_SIMULATION`).
+- **Deterministic Data Module:** Created [`sacrificial-pathways/src/data/demoTerrainScenarios.ts`](sacrificial-pathways/src/data/demoTerrainScenarios.ts) defining 4 municipal sectors and 3 deterministic flood scenarios.
 - **Verification Commands Executed:** `npm run lint` (`tsc --noEmit`) PASSED clean; `npm run build` (`vite build`) PASSED clean in 4.62s.
 - **Validation Matrix:** Updated Stage A for Sacrificial Pathways to `PASS`.
 
@@ -148,9 +148,9 @@
 **Completion Date:** 2026-10-10  
 **Commit:** `e8e40c9`  
 - **Signature Canvas & Controls:**
-  - [`sacrificial-pathways/src/components/TerrainCanvas2D.tsx`](file:///c:/project/edgeProjDsgn/sacrificial-pathways/src/components/TerrainCanvas2D.tsx): Custom HTML5 Canvas 2D terrain elevation visualizer rendering 2.5D topographic contour lines, main river channel, sacrificial bypass channel (`#FF3D00`), flow particle animation, sector risk polygons, and interactive sector selection.
-  - [`sacrificial-pathways/src/components/RouteSelector.tsx`](file:///c:/project/edgeProjDsgn/sacrificial-pathways/src/components/RouteSelector.tsx): Hydraulic scenario selector, sacrificial gate toggle button (`#FF3D00`), peak surge discharge slider $Q$, datum offset slider $h$, flow animation toggle, and reset button.
-  - [`sacrificial-pathways/src/App.tsx`](file:///c:/project/edgeProjDsgn/sacrificial-pathways/src/App.tsx): Integrated workspace layout connecting canvas, live telemetry bar, controls, and selected sector inspector.
+  - [`sacrificial-pathways/src/components/TerrainCanvas2D.tsx`](sacrificial-pathways/src/components/TerrainCanvas2D.tsx): Custom HTML5 Canvas 2D terrain elevation visualizer rendering 2.5D topographic contour lines, main river channel, sacrificial bypass channel (`#FF3D00`), flow particle animation, sector risk polygons, and interactive sector selection.
+  - [`sacrificial-pathways/src/components/RouteSelector.tsx`](sacrificial-pathways/src/components/RouteSelector.tsx): Hydraulic scenario selector, sacrificial gate toggle button (`#FF3D00`), peak surge discharge slider $Q$, datum offset slider $h$, flow animation toggle, and reset button.
+  - [`sacrificial-pathways/src/App.tsx`](sacrificial-pathways/src/App.tsx): Integrated workspace layout connecting canvas, live telemetry bar, controls, and selected sector inspector.
 - **Verification Commands Executed:** `npm run lint` (`tsc --noEmit`) PASSED clean; `npm run build` (`vite build`) PASSED clean in 2.87s.
 - **Validation Matrix:** Updated Stage B for Sacrificial Pathways to `PASS`.
 
@@ -159,9 +159,9 @@
 **Completion Date:** 2026-10-10  
 **Commit:** `82f3815`  
 - **Formula & Consequence Components:**
-  - [`sacrificial-pathways/src/components/FlowTelemetryCard.tsx`](file:///c:/project/edgeProjDsgn/sacrificial-pathways/src/components/FlowTelemetryCard.tsx): Formula breakdown card for Manning's Kinematic Velocity $V = \frac{1}{n} R_h^{2/3} S_0^{1/2}$ and Broad-Crested Weir Diversion Flow $Q_{sacrificial} = C_d \cdot b \cdot (h_{river} - h_{gate})^{3/2}$.
-  - [`sacrificial-pathways/src/components/ConsequenceAnalyzer.tsx`](file:///c:/project/edgeProjDsgn/sacrificial-pathways/src/components/ConsequenceAnalyzer.tsx): Sector exposure grid displaying asset valuation diffs ($USD), risk percentage, status badges, and sacrificial channel trade-off callout.
-  - [`sacrificial-pathways/src/App.tsx`](file:///c:/project/edgeProjDsgn/sacrificial-pathways/src/App.tsx): Integrated full workspace with canvas, telemetry cards, consequence analyzer, controls, and inspector.
+  - [`sacrificial-pathways/src/components/FlowTelemetryCard.tsx`](sacrificial-pathways/src/components/FlowTelemetryCard.tsx): Formula breakdown card for Manning's Kinematic Velocity $V = \frac{1}{n} R_h^{2/3} S_0^{1/2}$ and Broad-Crested Weir Diversion Flow $Q_{sacrificial} = C_d \cdot b \cdot (h_{river} - h_{gate})^{3/2}$.
+  - [`sacrificial-pathways/src/components/ConsequenceAnalyzer.tsx`](sacrificial-pathways/src/components/ConsequenceAnalyzer.tsx): Sector exposure grid displaying asset valuation diffs ($USD), risk percentage, status badges, and sacrificial channel trade-off callout.
+  - [`sacrificial-pathways/src/App.tsx`](sacrificial-pathways/src/App.tsx): Integrated full workspace with canvas, telemetry cards, consequence analyzer, controls, and inspector.
 - **Verification Commands Executed:** `npm run lint` (`tsc --noEmit`) PASSED clean; `npm run build` (`vite build`) PASSED clean in 3.86s.
 - **Validation Matrix:** Updated Stage C for Sacrificial Pathways to `PASS`.
 
@@ -170,8 +170,8 @@
 **Completion Date:** 2026-10-10  
 **Commit:** `0ec6cae`  
 - **Accessible Table & System States:**
-  - [`sacrificial-pathways/src/components/AccessibleElevationTable.tsx`](file:///c:/project/edgeProjDsgn/sacrificial-pathways/src/components/AccessibleElevationTable.tsx): Built ARIA table (`role="table"`) fallback listing all 4 terrain sectors with elevation, water depth, exposed asset valuation, risk score percent, and live region announcements (`aria-live="polite"`).
-  - [`sacrificial-pathways/src/App.tsx`](file:///c:/project/edgeProjDsgn/sacrificial-pathways/src/App.tsx): Implemented loading heightmap raster skeleton, offline status banner (`navigator.onLine`), runtime error fallback card, and responsive mode toggles.
+  - [`sacrificial-pathways/src/components/AccessibleElevationTable.tsx`](sacrificial-pathways/src/components/AccessibleElevationTable.tsx): Built ARIA table (`role="table"`) fallback listing all 4 terrain sectors with elevation, water depth, exposed asset valuation, risk score percent, and live region announcements (`aria-live="polite"`).
+  - [`sacrificial-pathways/src/App.tsx`](sacrificial-pathways/src/App.tsx): Implemented loading heightmap raster skeleton, offline status banner (`navigator.onLine`), runtime error fallback card, and responsive mode toggles.
 - **Verification Commands Executed:** `npm run lint` (`tsc --noEmit`) PASSED clean; `npm run build` (`vite build`) PASSED clean in 2.56s.
 - **Validation Matrix:** Updated Stage D for Sacrificial Pathways to `PASS`.
 
@@ -191,8 +191,8 @@
 **Completion Date:** 2026-10-10  
 **Commit:** `b31d6e0`  
 - **Unit Testing & Test Modal:**
-  - [`sacrificial-pathways/src/utils/flowCalculator.test.ts`](file:///c:/project/edgeProjDsgn/sacrificial-pathways/src/utils/flowCalculator.test.ts): Programmatic unit test suite verifying Manning's velocity equation, weir channel diversion flow, sector risk scoring, and depth reduction deltas.
-  - [`sacrificial-pathways/src/components/TestRunnerModal.tsx`](file:///c:/project/edgeProjDsgn/sacrificial-pathways/src/components/TestRunnerModal.tsx): Interactive in-app test runner modal connected to top action bar button and shortcut <kbd>T</kbd>.
+  - [`sacrificial-pathways/src/utils/flowCalculator.test.ts`](sacrificial-pathways/src/utils/flowCalculator.test.ts): Programmatic unit test suite verifying Manning's velocity equation, weir channel diversion flow, sector risk scoring, and depth reduction deltas.
+  - [`sacrificial-pathways/src/components/TestRunnerModal.tsx`](sacrificial-pathways/src/components/TestRunnerModal.tsx): Interactive in-app test runner modal connected to top action bar button and shortcut <kbd>T</kbd>.
 - **Verification Commands Executed:** `npm run lint` (`tsc --noEmit`) PASSED clean; `npm run build` (`vite build`) PASSED clean in 3.11s.
 - **Validation Matrix:** Updated Stage F for Sacrificial Pathways to `PASS`.
 
@@ -207,7 +207,7 @@
   - Stage D (Complete States): Built `AccessibleElevationTable.tsx` (ARIA table fallback `role="table"`) and loading/offline/error handling in `App.tsx`. Commit `0ec6cae`.
   - Stage E (Design Polish): Cinematic dark palette (`#0D1117`, `#161B22`, `#FF3D00`), global keyboard shortcuts (`1-3`, `G`, `A`, `R`), and `prefers-reduced-motion` detection. Commit `bcc8cff`.
   - Stage F (Integration & Testing): Built `flowCalculator.test.ts` unit test suite and `TestRunnerModal.tsx` in-app runner. Commit `b31d6e0`.
-  - Stage G (Release): Rewritten [`sacrificial-pathways/README.md`](file:///c:/project/edgeProjDsgn/sacrificial-pathways/README.md) with complete documentation, architecture, run commands, and 2-minute demonstration script.
+  - Stage G (Release): Rewritten [`sacrificial-pathways/README.md`](sacrificial-pathways/README.md) with complete documentation, architecture, run commands, and 2-minute demonstration script.
 - **Validation Matrix Status:** All stages (Phase 0, Phase 1, Phase 2, Stages A-G) for Project 03 (Sacrificial Pathways) marked **PASS**.
 
 ---
@@ -215,14 +215,14 @@
 **Completion Date:** 2026-10-10  
 **Commit:** `88e4980`  
 - **Research Log Updated:** Evaluated 3 technical rendering approaches; selected Custom HTML5 Canvas 2D Crop Image Inspector + Bounding Box Engine (Primary) and Accessible Crop Case Report (Accessibility Fallback). Documented crop damage ratio $D_{ratio}$, explainable diagnostic confidence score $C_{score}$, and parametric subsidy payout formula $P_{subsidy}$.
-- **Design Notes Rewritten:** [`diagnostic-liquidity/DESIGN_NOTES.md`](file:///c:/project/edgeProjDsgn/diagnostic-liquidity/DESIGN_NOTES.md) rewritten with complete 23-point specification including farmer user journey, screen inventory, botanical field visual tokens (`#0F1410`, `#00E676`, `#FFAB00`, `#FF00FF`), and WCAG 2.1 AA accessibility standards.
+- **Design Notes Rewritten:** [`diagnostic-liquidity/DESIGN_NOTES.md`](diagnostic-liquidity/DESIGN_NOTES.md) rewritten with complete 23-point specification including farmer user journey, screen inventory, botanical field visual tokens (`#0F1410`, `#00E676`, `#FFAB00`, `#FF00FF`), and WCAG 2.1 AA accessibility standards.
 - **Validation Matrix:** Updated Phase 1 for Diagnostic Liquidity to `PASS`.
 
 ---
 ### Phase 2: Architecture & Setup (Diagnostic Liquidity)
 **Completion Date:** 2026-10-10  
 **Commit:** `00e4026`  
-- **Architecture Defined:** Updated [`docs/IMPLEMENTATION_PLAN.md`](file:///c:/project/edgeProjDsgn/docs/IMPLEMENTATION_PLAN.md) with complete React 19 + TypeScript + Vite stack specification.
+- **Architecture Defined:** Updated [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) with complete React 19 + TypeScript + Vite stack specification.
 - **Project Scaffolded:** Initialized `diagnostic-liquidity/package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/types/index.ts`, `src/main.tsx`, `src/App.tsx`, and `.gitignore`.
 - **Dependencies Installed:** Successfully ran `npm install` (71 packages).
 - **Verification Commands Executed:** `npm run lint` (`tsc --noEmit`) PASSED clean; `npm run build` (`vite build`) PASSED clean in 19.08s.
@@ -232,9 +232,9 @@
 ### Phase 3 Stage A: Interaction Specification & State Models (Diagnostic Liquidity)
 **Completion Date:** 2026-10-10  
 **Commit:** `605936d`  
-- **State Models & Schemas Defined:** Created [`diagnostic-liquidity/src/types/stateModel.ts`](file:///c:/project/edgeProjDsgn/diagnostic-liquidity/src/types/stateModel.ts) and expanded [`diagnostic-liquidity/src/types/index.ts`](file:///c:/project/edgeProjDsgn/diagnostic-liquidity/src/types/index.ts) defining `CropPhotoSample`, `BoundingBox`, `SymptomMatch`, `ClaimStatus`, `DiagnosticAssessmentState`, `AppState`, and `AppAction`.
-- **Diagnostic Math Utilities & Pure Reducer:** Implemented [`diagnostic-liquidity/src/utils/diagnosticEvaluator.ts`](file:///c:/project/edgeProjDsgn/diagnostic-liquidity/src/utils/diagnosticEvaluator.ts) ($D_{ratio}$, $C_{score}$, and $P_{subsidy}$ calculation formulas) and [`diagnostic-liquidity/src/state/appReducer.ts`](file:///c:/project/edgeProjDsgn/diagnostic-liquidity/src/state/appReducer.ts) handling state actions.
-- **Deterministic Crop Data:** Created [`diagnostic-liquidity/src/data/demoCropData.ts`](file:///c:/project/edgeProjDsgn/diagnostic-liquidity/src/data/demoCropData.ts) seeding Maize Northern Leaf Blight ($3,230 USD), Wheat Stem Rust ($7,118 USD), and Healthy Soy ($0 USD).
+- **State Models & Schemas Defined:** Created [`diagnostic-liquidity/src/types/stateModel.ts`](diagnostic-liquidity/src/types/stateModel.ts) and expanded [`diagnostic-liquidity/src/types/index.ts`](diagnostic-liquidity/src/types/index.ts) defining `CropPhotoSample`, `BoundingBox`, `SymptomMatch`, `ClaimStatus`, `DiagnosticAssessmentState`, `AppState`, and `AppAction`.
+- **Diagnostic Math Utilities & Pure Reducer:** Implemented [`diagnostic-liquidity/src/utils/diagnosticEvaluator.ts`](diagnostic-liquidity/src/utils/diagnosticEvaluator.ts) ($D_{ratio}$, $C_{score}$, and $P_{subsidy}$ calculation formulas) and [`diagnostic-liquidity/src/state/appReducer.ts`](diagnostic-liquidity/src/state/appReducer.ts) handling state actions.
+- **Deterministic Crop Data:** Created [`diagnostic-liquidity/src/data/demoCropData.ts`](diagnostic-liquidity/src/data/demoCropData.ts) seeding Maize Northern Leaf Blight ($3,230 USD), Wheat Stem Rust ($7,118 USD), and Healthy Soy ($0 USD).
 - **Verification Commands Executed:** `npm run lint` (`tsc --noEmit`) PASSED clean; `npm run build` (`vite build`) PASSED clean in 9.23s.
 - **Validation Matrix:** Updated Stage A for Diagnostic Liquidity to `PASS`.
 
@@ -248,7 +248,7 @@
 - **Stage D (Complete States):** Built `AccessibleCropCaseReport.tsx` (ARIA fallback table structure `role="region"`) and loading/offline/error handling in `App.tsx`.
 - **Stage E (Design Polish):** Botanical field dark aesthetic (`#060A07`, `#0F1410`, `#00E676`, `#FFAB00`, `#FF00FF`), global keyboard navigation shortcuts (`1-3`, `S`, `B`, `H`, `A`, `T`, `R`), and `prefers-reduced-motion` detection.
 - **Stage F (Integration & Testing):** Built `diagnosticEvaluator.test.ts` unit test suite (6 assertions) and `TestRunnerModal.tsx` in-app test runner.
-- **Stage G (Release):** Rewritten [`diagnostic-liquidity/README.md`](file:///c:/project/edgeProjDsgn/diagnostic-liquidity/README.md) with complete documentation, architecture, run commands, keyboard shortcuts table, and 2-minute demonstration script.
+- **Stage G (Release):** Rewritten [`diagnostic-liquidity/README.md`](diagnostic-liquidity/README.md) with complete documentation, architecture, run commands, keyboard shortcuts table, and 2-minute demonstration script.
 - **Validation Matrix Status:** All stages (Phase 0, Phase 1, Phase 2, Stages A-G) for Project 04 (Diagnostic Liquidity) marked **PASS**.
 
 ---

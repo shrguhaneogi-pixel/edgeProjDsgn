@@ -196,7 +196,7 @@
 <body>
   <div class="top-badge-strip">
     <span>◈ EDGE SYSTEMS UNIFIED ARCHITECTURE GATEWAY</span>
-    <span>5 Standardized Applications • Tri-Mode Deployment Ready</span>
+    <span>5 Standardized Applications • Unified static build, optional subdomain URLs</span>
   </div>
 
   <div class="container">
@@ -206,23 +206,19 @@
         Edge Systems Collection
       </h1>
       <p class="brand-desc">
-        A standardized suite of five civic, climate, and agricultural engineering decision tools. Built with Vite, React 19, TypeScript, and zero runtime dependencies.
+        A standardized suite of five civic, climate, and agricultural engineering decision tools. Built with Vite, React 19, and TypeScript. Each app's package.json lists runtime dependencies react, react-dom, and lucide-react. The hub page has no npm runtime packages.
       </p>
     </header>
 
     <!-- Architecture & Deployment Mode Overview -->
     <div class="strategy-grid">
       <div class="strategy-card">
-        <strong>Strategy A: Unified Static Build</strong>
-        One Vercel project installs with <code>npm run install:all</code>, builds with <code>npm run build:unified</code>, and serves <code>dist/</code>. Root <code>vercel.json</code> rewrites unmatched <code>/&lt;slug&gt;/</code> paths to that app's <code>index.html</code>.
+        <strong>Unified static build</strong>
+        <code>npm run install:all</code> and <code>npm run build:unified</code> produce one <code>dist/</code>. Root <code>vercel.json</code> rewrites unmatched <code>/&lt;slug&gt;/</code> paths to that app's <code>index.html</code>. The same artifact can be served locally with <code>npm run serve:unified</code> on port 4173.
       </div>
       <div class="strategy-card">
-        <strong>Strategy B: Custom Subdomains</strong>
-        Independent multi-host deployments linked via <code>VITE_APP_*_URL</code> environment variables in <code>EcosystemNav</code>.
-      </div>
-      <div class="strategy-card">
-        <strong>Strategy C: Unified Static Build</strong>
-        Single merged <code>dist/</code> artifact created via <code>npm run build:unified</code> with automatic subpath SPA routing rules.
+        <strong>Optional custom subdomain URLs</strong>
+        Independent hosts can override links with <code>VITE_APP_*_URL</code> environment variables in <code>EcosystemNav</code>.
       </div>
     </div>
 
@@ -279,7 +275,7 @@
           <h2 class="app-title">Horizon-Scrape</h2>
           <div class="app-subtitle" style="color: #FFD600;">Ambient Optical Smog Canvas</div>
           <p class="app-desc">
-            Dual-stage horizon photo comparison (original vs Dark-Channel dehazed visual proxy), city-scale observation map with 24-hour scrubber, and explicit epistemological boundary documentation.
+            Dual-stage comparison of simulated haze and a simulated clear horizon, city-scale observation map with 24-hour scrubber, and methodology notes that a haze proxy is not PM2.5.
           </p>
         </div>
         <div class="app-footer">

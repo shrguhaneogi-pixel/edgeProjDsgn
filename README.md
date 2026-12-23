@@ -1,6 +1,6 @@
 # Edge Systems — Design-First Suite Monorepo
 
-A standardized monorepo of five civic, climate, and agricultural decision systems built with Vite, React 19, TypeScript, and HTML5 Canvas/SVG visualization engines. Each sub-project operates as an independently buildable Single-Page Application (SPA) while integrating into a unified ecosystem via a zero-dependency cross-app navigation bar (`EcosystemNav`) and multi-mode deployment gateways.
+A standardized monorepo of five civic, climate, and agricultural decision systems built with Vite, React 19, TypeScript, and HTML5 Canvas/SVG visualization engines. Each sub-project operates as an independently buildable Single-Page Application (SPA) while integrating into a unified ecosystem via the shared `EcosystemNav` source and two documented deployment modes.
 
 ---
 
@@ -21,19 +21,21 @@ All five applications are standardized with deterministic dev/preview ports (`st
 
 ## Shared Cross-Application Navigation (`EcosystemNav`)
 
-Every application mounts `EcosystemNav` (`src/components/EcosystemNav.tsx`) at the top of its layout. The navigation bar operates with **zero runtime npm dependencies** using high-contrast dark glassmorphism styling (`backdrop-filter: blur(10px)`, `z-index: 9999`) and features a 3-tier environment-aware URL resolution engine:
+Every application mounts `EcosystemNav` (`src/components/EcosystemNav.tsx`) at the top of its layout. The navigation bar is application source that uses that app's React runtime. Each app `package.json` lists runtime dependencies `react`, `react-dom`, and `lucide-react`. The bar uses high-contrast dark glassmorphism styling (`backdrop-filter: blur(10px)`, `z-index: 9999`) and a 3-tier environment-aware URL resolution engine:
 
-1. **Explicit Subdomain Override (Strategy B)**: Inspects `import.meta.env.VITE_APP_<UPPER_SNAKE_NAME>_URL` for custom production subdomains.
+1. **Explicit Subdomain Override**: Inspects `import.meta.env.VITE_APP_<UPPER_SNAKE_NAME>_URL` for custom production subdomains.
 2. **Local Multi-Server Dev Fallback (`import.meta.env.DEV`)**: Directs to `http://localhost:<assigned-port>/<project-slug>/` so developers can switch between simultaneously running local servers with a single click. The hub link uses `http://localhost:5180/`.
-3. **Production Subpath Default (Strategy A & C)**: Routes to `/<project-slug>/` for single-domain subpath deployments.
+3. **Production Subpath Default (unified static build)**: Routes to `/<project-slug>/` for single-domain subpath deployments.
 
 ---
 
-## Tri-Mode Deployment Guide
+## Deployment Guide
 
-The repository is architected to deploy seamlessly under three distinct operational strategies without modifying application source code:
+The repository documents two operational modes. Application source does not need to change between them.
 
-### Strategy A: Unified Vercel static build
+### Unified static build
+
+This mode covers the root Vercel project and any single host that serves the merged `dist/` directory.
 The root Vercel project builds the whole suite into one static `dist/` directory. Root `vercel.json` sets the install command, build command, and output directory. Property names follow [Vercel project configuration](https://vercel.com/docs/project-configuration) and the [`vercel.json` reference](https://vercel.com/docs/project-configuration/vercel-json):
 
 ```json
@@ -58,9 +60,9 @@ Vercel reads `vercel.json` from the project root. Rewrites run after the filesys
 
 Each app still has its own `vercel.json` with a SPA rewrite of `/(.*)` to `/index.html`. Keep those files for a standalone Vercel project whose Root Directory is that app folder. They are not the configuration for the unified root project. A standalone app build still uses that app's default Vite base `/<slug>/` unless `VITE_BASE_PATH` is set.
 
-`scripts/build-unified.mjs` also writes `dist/_redirects` for Netlify and Cloudflare Pages, and `dist/vercel.json`. Those generated files are build artifacts. Unified Vercel routing comes from the root `vercel.json`. Whether a preview deploy serves the hub, the five slugs, and deep-link refreshes stays unverified until a preview deploy is run.
+`scripts/build-unified.mjs` also writes `dist/_redirects` for Netlify and Cloudflare Pages, and `dist/vercel.json`. Those generated files are build artifacts. Unified Vercel routing comes from the root `vercel.json`. On 23 Dec 2026, Vercel CLI `inspect` of `https://edgeprojdsgn.vercel.app` showed Production deployment `dpl_8GGMsT2vGsgHbCahuxEmN2UDswdn` for commit `2f44ced7b2b1009e0a6e971cc7ffd491846553aa`. A Preview deployment of this project remains unverified in this README.
 
-### Strategy B: Custom Subdomains (Decoupled Multi-Domain)
+### Optional custom subdomain URLs
 Deploy each project to its own top-level subdomain or domain (e.g. `https://pulse.example.com/`):
 1. Set `VITE_BASE_PATH=/` in the project's build environment.
 2. Provide cross-app URL overrides in `.env` (refer to `.env.example`):
@@ -69,7 +71,7 @@ Deploy each project to its own top-level subdomain or domain (e.g. `https://puls
    VITE_APP_PARAMETRIC_PULSE_URL=https://pulse.example.com/
    ```
 
-### Strategy C: Unified Static Monorepo Build (Single Host / Cloudflare Pages / Netlify)
+### Local unified artifact
 From the repository root, install each app's locked dependencies before assembling the suite into a single static `dist/` directory:
 ```bash
 npm run install:all
@@ -87,7 +89,7 @@ Local check of that artifact: `npm run serve:unified` serves `dist/` on port 417
 1. Confirm locally with `npm run install:all`, `npm run build:unified`, and `npm run serve:unified`. Open `http://localhost:4173/`, each `/<slug>/` path, a deep link under each slug, and refresh those URLs.
 2. Connect this repository to a Vercel project whose Root Directory is the repository root. Git pushes then create preview deployments for branches and a production deployment for the production branch. See [Deploying Git Repositories with Vercel](https://vercel.com/docs/deployments/git).
 3. Root `vercel.json` supplies `installCommand`, `buildCommand`, `outputDirectory`, and the slug rewrites. Do not point this project at a per-app folder if the goal is the unified hub.
-4. After a preview URL exists, open the hub, the five slugs, a deep link under each slug, and refresh those pages. That Vercel check has not been run from this repository documentation.
+4. After a preview URL exists, open the hub, the five slugs, a deep link under each slug, and refresh those pages. Production of commit `2f44ced` was confirmed by Vercel CLI on 23 Dec 2026. A Preview URL check remains unverified in this README.
 
 ### Roll back
 If production is wrong, use Vercel Instant Rollback on the project's Production Deployment tile, or from the Deployments tab. Instant Rollback points the production domains at a previous production deployment. Hobby plans can roll back to the immediately previous deployment. After a rollback, Vercel turns off auto-assignment of production domains until you undo the rollback by promoting a deployment. See [Performing an Instant Rollback on a Deployment](https://vercel.com/docs/instant-rollback).
@@ -160,4 +162,4 @@ npm run serve:unified
 - **Treat 3D & Canvas as information architecture.** Spatial elements must explain system state, not merely decorate the page.
 - **Build the failure states.** A polished fallback is part of the product, not a last-minute patch.
 - **Make claims proportionate to evidence.** Surface uncertainty, methodology, and human review boundaries.
-- **Zero External Dependencies for Gateway.** Infrastructure orchestration, routing fallbacks, and ecosystem navigation rely solely on standard Node.js, TypeScript, and modern browser APIs.
+- **Gateway scripts stay on Node.js.** Hub serving and unified routing fallbacks use standard Node.js. Each app still depends on `react`, `react-dom`, and `lucide-react` at runtime.

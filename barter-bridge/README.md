@@ -2,7 +2,7 @@
 > **Civic Preference AST Engine & Trade-Off Simulator**  
 > Turn conflicting community priorities into an auditable, inspectable decision process.
 
-![Status](https://img.shields.io/badge/status-completed_prototype-success) ![Stack](https://img.shields.io/badge/stack-React_19_|_TypeScript_|_SVG_AST-B2FF05) ![Build](https://img.shields.io/badge/build-passing-brightgreen)
+![Status](https://img.shields.io/badge/status-completed_prototype-success) ![Stack](https://img.shields.io/badge/stack-React_19_|_TypeScript_|_SVG_AST-B2FF05)
 
 ---
 
@@ -21,7 +21,7 @@ The tree shows the baseline. The district chart uses the same score for both bas
 - **ASTNodeInspector (`src/components/ASTNodeInspector.tsx`):** Side drawer inspecting selected AST node attributes and tuning category policy weights.
 - **RankingChart (`src/components/RankingChart.tsx`):** Bar chart comparing baseline public preference rankings with policy simulation overrides and rank diff badges (`+1`, `-1`).
 - **PersonalSummary (`src/components/PersonalSummary.tsx`):** Individual participant priority matrix card summarizing survey choices.
-- **ARIATreeFallback (`src/components/ARIATreeFallback.tsx`):** Full ARIA-compliant nested HTML tree structure (`role="tree"`) for screen reader accessibility (WCAG 2.1 AA).
+- **ARIATreeFallback (`src/components/ARIATreeFallback.tsx`):** Nested HTML tree (`role="tree"`) with keyboard selection. Screen-reader use is NOT VERIFIED.
 - **TestRunnerModal (`src/components/TestRunnerModal.tsx`):** In-app checks for district rankings and policy simulation rank changes.
 
 ---
@@ -79,6 +79,6 @@ npm run build
 ---
 
 ## 7. Accessibility & Keyboard Support
-- **WCAG 2.1 AA Compliant:** High contrast ratio ($\ge 7:1$), 3px lime focus ring with 2px black offset.
+- Contrast ratios and WCAG 2.1 AA compliance: NOT VERIFIED in this README.
 - **Keyboard Navigation:** Choice selection via `KeyA`/`KeyB` or `ArrowLeft`/`ArrowRight`.
-- **ARIA Treeview:** Click **ARIA TREE** in the header for a screen reader nested tree view with `ArrowUp`/`ArrowDown` keyboard navigation.
+- **ARIA Treeview:** Click **ARIA TREE** in the header for a nested tree view with `ArrowUp`/`ArrowDown` keyboard navigation. Screen-reader checks: NOT VERIFIED.

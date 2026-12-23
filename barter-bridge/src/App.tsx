@@ -189,7 +189,7 @@ export default function App() {
 
       {/* Footer */}
       <footer style={{ background: '#FFFFFF', borderTop: '2px solid #000000', padding: '16px 24px', textAlign: 'center', fontSize: '0.75rem', color: '#71717A', fontFamily: 'JetBrains Mono, monospace' }}>
-        THE BARTER BRIDGE v1.0 // CIVIC PREFERENCE AST ENGINE // RE-DESIGN VERIFIED
+        THE BARTER BRIDGE v1.0 // CIVIC PREFERENCE AST ENGINE
       </footer>
 
       {/* Interactive Unit Test Runner Modal */}
