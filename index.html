@@ -490,10 +490,12 @@
       background-color: var(--bg);
       position: relative;
       overflow: hidden;
+      overflow-x: clip;
+      max-width: 100%;
       display: flex;
       flex-direction: column;
       min-height: clamp(27rem, 56vh, 36rem);
-      perspective: 1200px;
+      perspective: none;
       touch-action: pan-y;
       cursor: grab;
       user-select: none;
@@ -536,6 +538,7 @@
 
     .stage-corner-meta {
       position: relative;
+      order: 1;
       z-index: 20;
       display: flex;
       justify-content: space-between;
@@ -551,20 +554,21 @@
     .stage-viewport {
       position: relative;
       flex: 1;
+      order: 2;
       z-index: 10;
       display: flex;
       align-items: center;
       justify-content: center;
       min-height: clamp(20.5rem, 42vh, 26.5rem);
-      transform-style: preserve-3d;
+      overflow: hidden;
+      overflow-x: clip;
+      max-width: 100%;
     }
 
     .stage-world {
       position: relative;
       width: 100%;
       height: 100%;
-      transform-style: preserve-3d;
-      will-change: transform;
     }
 
     /* Individual 3D Project Plate */
@@ -580,10 +584,7 @@
       border: 1px solid var(--line);
       background-color: var(--surface);
       padding: 1.25rem;
-      transform-style: preserve-3d;
-      backface-visibility: visible;
       box-shadow: var(--shadow-card);
-      will-change: transform, opacity;
       transition:
         background-color 220ms var(--ease-out),
         border-color 220ms var(--ease-out),
@@ -754,11 +755,54 @@
       background-color: var(--ink);
       color: var(--bg);
       border-color: var(--ink);
-      transform: translate(2px, -2px);
+    }
+
+    .sr-project-links {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .sr-project-links:focus-within {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+      white-space: normal;
+      padding: 0.75rem 1rem 0;
+      z-index: 30;
+    }
+
+    .sr-project-links ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .sr-project-links a {
+      display: inline-flex;
+      min-height: 32px;
+      align-items: center;
+      border: 1px solid var(--line);
+      padding: 0 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
     }
 
     .stage-controls {
       position: relative;
+      order: 3;
       z-index: 30;
       display: flex;
       align-items: center;
@@ -1601,6 +1645,26 @@
         perspective: none;
       }
     }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .stage-section {
+        perspective: 1200px;
+      }
+
+      .stage-viewport,
+      .stage-world {
+        transform-style: preserve-3d;
+      }
+
+      .carousel-card {
+        transform-style: preserve-3d;
+        backface-visibility: visible;
+      }
+
+      .carousel-card.is-active:hover .card-arrow {
+        transform: translate(2px, -2px);
+      }
+    }
   </style>
 </head>
 <body>
@@ -1697,13 +1761,13 @@
         </p>
 
         <div class="stage-toolbar">
-          <div class="segmented" role="group" aria-label="3D carousel projection mode">
-            <button type="button" data-mode="arc" class="is-selected">ARC</button>
-            <button type="button" data-mode="ring">RING</button>
-            <button type="button" data-mode="flat">FLAT</button>
+          <div class="segmented" role="group" aria-label="Carousel projection mode">
+            <button type="button" data-mode="arc" class="is-selected" aria-pressed="true">ARC</button>
+            <button type="button" data-mode="ring" aria-pressed="false">RING</button>
+            <button type="button" data-mode="flat" aria-pressed="false">FLAT</button>
           </div>
 
-          <button type="button" id="autoBtn" class="ctrl-btn" aria-pressed="false" aria-label="Toggle auto rotation">
+          <button type="button" id="autoBtn" class="ctrl-btn" aria-label="Start automatic rotation">
             <svg id="autoIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M8 5.5v13l10-6.5-10-6.5z" />
             </svg>
@@ -1723,19 +1787,20 @@
       class="stage-section"
       role="region"
       aria-roledescription="carousel"
-      aria-label="edgeProjDsgn sub-projects 3D showcase"
+      aria-label="edgeProjDsgn sub-projects"
     >
       <div class="stage-grid-bg" aria-hidden="true"></div>
       <div class="stage-spotlight" aria-hidden="true"></div>
 
-      <div class="stage-corner-meta">
-        <span id="stageModeMeta">PROJECTION · CONCAVE ARC</span>
-        <span id="stageCounterMeta">01 / 05</span>
-      </div>
-
-      <div class="stage-viewport">
-        <div id="stageWorld" class="stage-world"></div>
-      </div>
+      <nav class="sr-project-links" aria-label="Open a sub-project">
+        <ul>
+          <li><a href="/barter-bridge/" data-project-link="barter-bridge">Barter Bridge</a></li>
+          <li><a href="/diagnostic-liquidity/" data-project-link="diagnostic-liquidity">Diagnostic Liquidity</a></li>
+          <li><a href="/horizon-scrape/" data-project-link="horizon-scrape">Horizon Scrape</a></li>
+          <li><a href="/parametric-pulse/" data-project-link="parametric-pulse">Parametric Pulse</a></li>
+          <li><a href="/sacrificial-pathways/" data-project-link="sacrificial-pathways">Sacrificial Pathways</a></li>
+        </ul>
+      </nav>
 
       <div class="stage-controls">
         <button type="button" id="prevBtn" class="ctrl-btn" aria-label="Previous sub-project">
@@ -1743,12 +1808,21 @@
         </button>
 
         <span class="stage-hint">
-          DRAG · SWIPE · H-SCROLL · KEYS ← → / 1–5 · CLICK CENTER TO INSPECT
+          DRAG · SWIPE · H-SCROLL · PREV / NEXT · 1–5 · CLICK CENTER TO INSPECT
         </span>
 
         <button type="button" id="nextBtn" class="ctrl-btn" aria-label="Next sub-project">
           NEXT ›
         </button>
+      </div>
+
+      <div class="stage-corner-meta">
+        <span id="stageModeMeta">PROJECTION · CONCAVE ARC</span>
+        <span id="stageCounterMeta">01 / 05</span>
+      </div>
+
+      <div class="stage-viewport">
+        <div id="stageWorld" class="stage-world" aria-live="polite" aria-atomic="false"></div>
       </div>
     </main>
 
@@ -1887,11 +1961,15 @@
       </div>
 
       <div class="footer-right" aria-label="Keyboard shortcuts">
-        <span class="shortcut-chip">← → SPIN</span>
+        <span class="shortcut-chip">TAB MOVE</span>
+        <span class="shortcut-chip">ENTER / SPACE ACTIVATE</span>
         <span class="shortcut-chip">1–5 SELECT</span>
         <span class="shortcut-chip">T THEME</span>
-        <span class="shortcut-chip">R RING</span>
-        <span class="shortcut-chip">⌘K JUMP</span>
+        <span class="shortcut-chip">R ARC / RING</span>
+        <span class="shortcut-chip">I INSPECT</span>
+        <span class="shortcut-chip">CTRL / ⌘K JUMP</span>
+        <span class="shortcut-chip">↑ ↓ JUMP LIST</span>
+        <span class="shortcut-chip">ESC CLOSE</span>
       </div>
     </footer>
   </div>
@@ -2229,10 +2307,7 @@
         currentSlot: 0, // continuously spring-interpolated slot
         slotVel: 0,
         featuredBentoId: PROJECTS[0].id,
-        tiltTargetX: 0,
-        tiltTargetY: 0,
-        tiltX: 0,
-        tiltY: 0,
+        carouselFocused: false,
         stageWidth: 1024,
         drawerOpen: false,
         cmdOpen: false,
@@ -2371,6 +2446,10 @@
       function renderEnvUi() {
         el.envLabel.textContent =
           state.env === "dev" ? "ROUTE: DEV" : "ROUTE: /SLUG/";
+        document.querySelectorAll("[data-project-link]").forEach((anchor) => {
+          const project = PROJECTS.find((item) => item.slug === anchor.dataset.projectLink);
+          if (project) anchor.setAttribute("href", resolveUrl(project));
+        });
       }
 
       /* -----------------------------------------------------------------------
@@ -2393,9 +2472,9 @@
           card.setAttribute("data-index", String(idx));
           card.setAttribute("data-slug", project.slug);
           card.setAttribute("data-port", String(project.port));
-          card.setAttribute("tabindex", "0");
           card.setAttribute("role", "group");
-          card.setAttribute("aria-label", `${project.index} ${project.title}`);
+          card.setAttribute("aria-roledescription", "slide");
+          card.setAttribute("aria-label", `${idx + 1} of ${COUNT}: ${project.title}`);
           card.innerHTML = `
             <div class="card-active-bar" aria-hidden="true"></div>
             <div class="card-head">
@@ -2478,6 +2557,15 @@
           card.classList.toggle("is-active", isAct);
           const chip = card.querySelector(".status-chip");
           if (chip) chip.textContent = isAct ? "ACTIVE" : "FOCUS";
+          if (isAct) {
+            card.removeAttribute("aria-hidden");
+            card.removeAttribute("inert");
+            card.setAttribute("tabindex", "0");
+          } else {
+            card.setAttribute("aria-hidden", "true");
+            card.setAttribute("inert", "");
+            card.removeAttribute("tabindex");
+          }
         });
 
         railEls.forEach((btn, i) => {
@@ -2495,7 +2583,7 @@
         if (state.drawerOpen) {
           populateDrawer(project);
         }
-        if (announce) {
+        if (announce && !autoplayIsRunning()) {
           el.liveAnnouncer.textContent = `Active module ${project.index} of ${COUNT}: ${project.title}`;
         }
       }
@@ -2507,48 +2595,111 @@
         const delta = wrapOffset(targetIdx, activeIndex(), COUNT);
         state.virtualSlot += delta;
         updateActiveUi(true);
+        kickLoop();
       }
 
       function step(dir) {
         state.virtualSlot += dir;
         updateActiveUi(true);
+        kickLoop();
+      }
+
+      function layoutMode() {
+        return getReducedMotion() ? "flat" : state.mode;
       }
 
       function setMode(newMode) {
-        state.mode = newMode;
+        const nextMode = getReducedMotion() ? "flat" : newMode;
+        state.mode = nextMode;
         document.querySelectorAll("[data-mode]").forEach((btn) => {
-          btn.classList.toggle("is-selected", btn.dataset.mode === newMode);
+          const selected = btn.dataset.mode === nextMode;
+          btn.classList.toggle("is-selected", selected);
+          btn.setAttribute("aria-pressed", String(selected));
+          btn.disabled = getReducedMotion() && btn.dataset.mode !== "flat";
         });
         const labels = {
           arc: "PROJECTION · CONCAVE ARC",
           ring: "PROJECTION · 3D CYLINDER RING",
           flat: "PROJECTION · EDITORIAL DECK",
         };
-        el.stageModeMeta.textContent = labels[newMode] || labels.arc;
+        el.stageModeMeta.textContent = labels[nextMode] || labels.flat;
+        kickLoop();
       }
 
+      let stageHovered = false;
       let autoTimer = null;
-      function setAutoPlay(enabled) {
-        state.autoPlay = enabled;
-        el.autoBtn.setAttribute("aria-pressed", String(enabled));
-        el.autoLabel.textContent = enabled ? "PAUSE" : "AUTO";
-        el.autoIcon.innerHTML = enabled
+
+      function autoplayIsRunning() {
+        return (
+          state.autoPlay &&
+          !getReducedMotion() &&
+          !document.hidden &&
+          !stageHovered &&
+          !state.carouselFocused
+        );
+      }
+
+      function syncAutoPlay() {
+        const running = autoplayIsRunning();
+        el.autoBtn.disabled = getReducedMotion();
+        el.autoBtn.removeAttribute("aria-pressed");
+        if (getReducedMotion()) {
+          el.autoLabel.textContent = "AUTO OFF";
+          el.autoBtn.setAttribute(
+            "aria-label",
+            "Automatic rotation unavailable with reduced motion"
+          );
+        } else if (!state.autoPlay) {
+          el.autoLabel.textContent = "AUTO";
+          el.autoBtn.setAttribute("aria-label", "Start automatic rotation");
+        } else if (running) {
+          el.autoLabel.textContent = "PAUSE";
+          el.autoBtn.setAttribute("aria-label", "Stop automatic rotation");
+        } else {
+          el.autoLabel.textContent = "PAUSED";
+          el.autoBtn.setAttribute("aria-label", "Stop automatic rotation");
+        }
+        el.autoIcon.innerHTML = state.autoPlay && !getReducedMotion()
           ? '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>'
           : '<path d="M8 5.5v13l10-6.5-10-6.5z"/>';
+        el.stageWorld.setAttribute("aria-live", running ? "off" : "polite");
         clearInterval(autoTimer);
-        if (enabled) {
+        autoTimer = null;
+        if (running) {
           autoTimer = setInterval(() => {
-            if (!drag.active && !state.drawerOpen && !state.cmdOpen && !stageHovered) {
+            if (!drag.active && !state.drawerOpen && !state.cmdOpen) {
               step(1);
             }
           }, 3400);
         }
       }
 
+      function setAutoPlay(enabled) {
+        if (getReducedMotion()) {
+          state.autoPlay = false;
+          syncAutoPlay();
+          return;
+        }
+        state.autoPlay = enabled;
+        syncAutoPlay();
+      }
+
+      function applyMotionPreference() {
+        if (getReducedMotion()) {
+          state.autoPlay = false;
+          state.currentSlot = state.virtualSlot;
+          state.slotVel = 0;
+          setMode("flat");
+        } else {
+          setMode(state.mode);
+        }
+        syncAutoPlay();
+        updateStageTransforms();
+      }
+
       /* -----------------------------------------------------------------------
          60FPS SPRING PHYSICS & 3D TRANSFORM LOOP
          ----------------------------------------------------------------------- */
-      let stageHovered = false;
       const drag = {
         active: false,
         startX: 0,
@@ -2565,19 +2716,15 @@
           ((cardW + 64) / 2) / Math.tan(Math.PI / COUNT)
         );
         const reduced = getReducedMotion();
+        const mode = layoutMode();
 
-        // Apply subtle reactive tilt to entire 3D world
-        if (reduced || state.mode === "flat") {
-          el.stageWorld.style.transform = "none";
-        } else {
-          el.stageWorld.style.transform = `rotateX(${state.tiltX.toFixed(2)}deg) rotateY(${state.tiltY.toFixed(2)}deg)`;
-        }
+        el.stageWorld.style.transform = "none";
 
         cardEls.forEach((card, idx) => {
           const offset = wrapOffset(idx, state.currentSlot, COUNT);
           const abs = Math.abs(offset);
 
-          if (state.mode === "ring" && !reduced) {
+          if (mode === "ring") {
             const deg = offset * ANGLE_STEP;
             const rad = (deg * Math.PI) / 180;
             const cos = Math.cos(rad);
@@ -2586,10 +2733,12 @@
             card.style.opacity = (0.2 + 0.8 * Math.max(0, (cos + 0.45) / 1.45)).toFixed(3);
             card.style.zIndex = String(Math.round(cos * 100) + 100);
             card.style.pointerEvents = cos < -0.25 ? "none" : "auto";
-          } else if (state.mode === "flat" || reduced) {
+          } else if (mode === "flat") {
             const x = offset * flatSpacing;
-            const scale = Math.max(0.88, 1 - abs * 0.08);
-            card.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, 0px, 0px) scale(${scale.toFixed(3)})`;
+            const scale = reduced ? 1 : Math.max(0.88, 1 - abs * 0.08);
+            card.style.transform = reduced
+              ? `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, 0px, 0px)`
+              : `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, 0px, 0px) scale(${scale.toFixed(3)})`;
             card.style.opacity = Math.max(0.28, 1 - abs * 0.32).toFixed(3);
             card.style.zIndex = String(Math.round((COUNT - abs) * 20));
             card.style.pointerEvents = abs > 2.2 ? "none" : "auto";
@@ -2608,11 +2757,30 @@
       }
 
       let lastTs = performance.now();
+      let rafId = 0;
+
+      function loopIsBusy() {
+        if (drag.active) return true;
+        if (getReducedMotion()) return false;
+        if (Math.abs(state.virtualSlot - state.currentSlot) >= 0.0008) return true;
+        if (Math.abs(state.slotVel) >= 0.0008) return true;
+        return false;
+      }
+
+      function kickLoop() {
+        if (rafId) return;
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(animate);
+      }
+
       function animate(ts) {
         const dt = Math.min(0.05, (ts - lastTs) / 1000);
         lastTs = ts;
 
-        if (!drag.active) {
+        if (getReducedMotion()) {
+          state.currentSlot = state.virtualSlot;
+          state.slotVel = 0;
+        } else if (!drag.active) {
           // Critically damped spring toward snapped slot
           const stiffness = 135;
           const damping = 18;
@@ -2630,13 +2798,12 @@
           }
         }
 
-        // Smooth stage pointer-tilt easing
-        const lerp = 1 - Math.exp(-dt * 9);
-        state.tiltX += (state.tiltTargetX - state.tiltX) * lerp;
-        state.tiltY += (state.tiltTargetY - state.tiltY) * lerp;
-
         updateStageTransforms();
-        requestAnimationFrame(animate);
+        if (loopIsBusy()) {
+          rafId = requestAnimationFrame(animate);
+        } else {
+          rafId = 0;
+        }
       }
 
       /* -----------------------------------------------------------------------
@@ -2645,6 +2812,7 @@
       function bindStageInteractions() {
         const measure = () => {
           state.stageWidth = el.stage.getBoundingClientRect().width || window.innerWidth;
+          kickLoop();
         };
         measure();
         if (window.ResizeObserver) {
@@ -2654,9 +2822,21 @@
           window.addEventListener("resize", measure);
         }
 
-        el.stage.addEventListener("pointerenter", () => {
+        const pauseHover = () => {
           stageHovered = true;
-        });
+          syncAutoPlay();
+        };
+        const resumeHover = () => {
+          stageHovered = false;
+          syncAutoPlay();
+        };
+
+        el.stage.addEventListener("pointerenter", pauseHover);
+        const toolbar = document.querySelector(".stage-toolbar");
+        if (toolbar) {
+          toolbar.addEventListener("pointerenter", pauseHover);
+          toolbar.addEventListener("pointerleave", resumeHover);
+        }
 
         el.stage.addEventListener("pointerdown", (e) => {
           // Do not hijack button clicks on stage controls bar
@@ -2668,21 +2848,18 @@
           drag.startSlot = state.currentSlot;
           state.slotVel = 0;
           el.stage.classList.add("is-dragging");
+          kickLoop();
         });
 
         window.addEventListener("pointermove", (e) => {
-          // Stage spotlight & subtle 3D parallax
+          // Stage spotlight follows the pointer
           const rect = el.stage.getBoundingClientRect();
           const inside =
             e.clientX >= rect.left &&
             e.clientX <= rect.right &&
             e.clientY >= rect.top &&
             e.clientY <= rect.bottom;
-          if (inside && !getReducedMotion()) {
-            const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-            const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-            state.tiltTargetY = nx * 5.5;
-            state.tiltTargetX = -ny * 3.8;
+          if (inside) {
             el.stage.style.setProperty("--sx", `${e.clientX - rect.left}px`);
             el.stage.style.setProperty("--sy", `${e.clientY - rect.top}px`);
           }
@@ -2691,6 +2868,8 @@
           const dx = e.clientX - drag.startX;
           if (Math.abs(dx) > 7) drag.wasDrag = true;
           state.currentSlot = drag.startSlot - dx / Math.max(210, state.stageWidth * 0.25);
+          if (getReducedMotion()) state.virtualSlot = state.currentSlot;
+          kickLoop();
         });
 
         const endDrag = () => {
@@ -2699,22 +2878,53 @@
           el.stage.classList.remove("is-dragging");
           if (drag.wasDrag) {
             state.virtualSlot = Math.round(state.currentSlot);
+            if (getReducedMotion()) state.currentSlot = state.virtualSlot;
             updateActiveUi(true);
+            kickLoop();
             // Reset wasDrag on next macrotask so trailing click event stays suppressed
             setTimeout(() => {
               drag.wasDrag = false;
             }, 0);
+          } else {
+            kickLoop();
           }
         };
 
         window.addEventListener("pointerup", endDrag);
         window.addEventListener("pointercancel", endDrag);
 
-        el.stage.addEventListener("pointerleave", () => {
-          stageHovered = false;
-          state.tiltTargetX = 0;
-          state.tiltTargetY = 0;
+        el.stage.addEventListener("pointerleave", resumeHover);
+
+        const carouselOwnsFocus = (node) => {
+          if (!(node instanceof Node)) return false;
+          if (node === el.autoBtn || el.autoBtn.contains(node)) return false;
+          if (el.stage.contains(node)) return true;
+          return Boolean(node.closest && node.closest(".stage-toolbar"));
+        };
+        document.addEventListener("focusin", (e) => {
+          if (carouselOwnsFocus(e.target)) {
+            state.carouselFocused = true;
+            syncAutoPlay();
+          }
         });
+        document.addEventListener("focusout", () => {
+          window.setTimeout(() => {
+            state.carouselFocused = carouselOwnsFocus(document.activeElement);
+            syncAutoPlay();
+          }, 0);
+        });
+        document.addEventListener("visibilitychange", () => {
+          syncAutoPlay();
+        });
+        if (window.matchMedia) {
+          const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+          const onMotionChange = () => applyMotionPreference();
+          if (motionQuery.addEventListener) {
+            motionQuery.addEventListener("change", onMotionChange);
+          } else if (motionQuery.addListener) {
+            motionQuery.addListener(onMotionChange);
+          }
+        }
 
         // Horizontal wheel or Shift+Wheel spins carousel without hijacking vertical page scroll
         let wheelLock = 0;
@@ -3115,9 +3325,7 @@
             e.target instanceof HTMLTextAreaElement;
           if (typing || state.cmdOpen) return;
 
-          if (e.key === "ArrowRight") step(1);
-          else if (e.key === "ArrowLeft") step(-1);
-          else if (e.key.toLowerCase() === "t") toggleTheme();
+          if (e.key.toLowerCase() === "t") toggleTheme();
           else if (e.key.toLowerCase() === "r")
             setMode(state.mode === "ring" ? "arc" : "ring");
           else if (e.key.toLowerCase() === "i") openDrawer();
@@ -3141,8 +3349,8 @@
           bindHairlineGlows();
           bindControls();
           updateActiveUi(false);
+          applyMotionPreference();
           updateStageTransforms();
-          requestAnimationFrame(animate);
         } catch (err) {
           console.error("edgeProjDsgn initialization error:", err);
         }
