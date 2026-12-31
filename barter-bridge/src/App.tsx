@@ -1,4 +1,7 @@
-import { useEffect, useReducer } from 'react';
+import { useEffect, useReducer, useState } from 'react';
+import { applyTheme, persistTheme, readResolvedTheme, subscribeTheme } from './design/theme';
+import { BbTheme } from './design/tokens';
+import { Button } from './components/ui';
 import { initialAppState, appReducer, surveyComplete } from './state/appReducer';
 import { Header } from './components/Header';
 import { EcosystemNav } from './components/EcosystemNav';
@@ -13,6 +16,14 @@ import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
 
 export default function App() {
   const [state, dispatch] = useReducer(appReducer, initialAppState);
+  const [theme, setTheme] = useState<BbTheme>(() =>
+    typeof document === 'undefined' ? 'light' : readResolvedTheme()
+  );
+
+  useEffect(() => {
+    applyTheme(readResolvedTheme());
+    return subscribeTheme(setTheme);
+  }, []);
 
   const currentComparison = state.comparisons[state.currentSurveyStep - 1] || state.comparisons[0];
   const selectedNode = state.selectedNodeId ? state.astNodes[state.selectedNodeId] || null : null;
@@ -46,8 +57,21 @@ export default function App() {
   }, [state.viewMode, currentComparison]);
 
   return (
-    <div style={{ minHeight: '100vh', background: '#F9F8F6', color: '#18181B', display: 'flex', flexDirection: 'column' }}>
+    <div className="bb-app" style={{ display: 'flex', flexDirection: 'column' }}>
       <EcosystemNav currentApp="barter-bridge" />
+      <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '8px 24px 0' }}>
+        <Button
+          variant="ghost"
+          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          onClick={() => {
+            const next = theme === 'dark' ? 'light' : 'dark';
+            persistTheme(next);
+            setTheme(next);
+          }}
+        >
+          {theme === 'dark' ? 'Light theme' : 'Dark theme'}
+        </Button>
+      </div>
 
       <Header
         viewMode={state.viewMode}
@@ -74,85 +98,34 @@ export default function App() {
             </div>
 
             <div style={{ display: 'flex', gap: '12px', maxWidth: '800px', width: '100%', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-              <button
-                type="button"
+              <Button
+                variant="secondary"
                 onClick={() => dispatch({ type: 'SET_SURVEY_STEP', payload: state.currentSurveyStep - 1 })}
                 disabled={state.currentSurveyStep === 1}
-                style={{
-                  background: '#FFFFFF',
-                  color: state.currentSurveyStep === 1 ? '#A1A1AA' : '#18181B',
-                  border: '2px solid #000000',
-                  padding: '10px 16px',
-                  fontWeight: 700,
-                  fontFamily: 'Space Grotesk, sans-serif',
-                  fontSize: '0.875rem',
-                  cursor: state.currentSurveyStep === 1 ? 'not-allowed' : 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
               >
                 <ArrowLeft size={16} aria-hidden="true" /> PREVIOUS STEP
-              </button>
+              </Button>
 
-              <button
-                type="button"
-                onClick={() => dispatch({ type: 'RESET_SURVEY' })}
-                style={{
-                  background: '#FFFFFF',
-                  color: '#71717A',
-                  border: '2px solid #000000',
-                  padding: '10px 16px',
-                  fontSize: '0.85rem',
-                  fontFamily: 'Space Grotesk, sans-serif',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
+              <Button variant="ghost" onClick={() => dispatch({ type: 'RESET_SURVEY' })}>
                 <RotateCcw size={14} aria-hidden="true" /> RESET SURVEY
-              </button>
+              </Button>
 
               {state.currentSurveyStep < state.comparisons.length ? (
-                <button
-                  type="button"
+                <Button
+                  variant="primary"
                   onClick={() => dispatch({ type: 'SET_SURVEY_STEP', payload: state.currentSurveyStep + 1 })}
                   disabled={!currentSelectedChoice}
-                  style={{
-                    background: currentSelectedChoice ? '#B2FF05' : '#E4E4E7',
-                    color: '#000000',
-                    border: '2px solid #000000',
-                    padding: '10px 20px',
-                    fontWeight: 700,
-                    fontFamily: 'Space Grotesk, sans-serif',
-                    fontSize: '0.875rem',
-                    cursor: currentSelectedChoice ? 'pointer' : 'not-allowed',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                  }}
                 >
                   NEXT STEP <ArrowRight size={16} aria-hidden="true" />
-                </button>
+                </Button>
               ) : (
-                <button
-                  type="button"
+                <Button
+                  variant="primary"
                   onClick={() => dispatch({ type: 'SET_VIEW_MODE', payload: 'PERSONAL_SUMMARY' })}
                   disabled={!canViewSummary}
-                  style={{
-                    background: canViewSummary ? '#10B981' : '#E4E4E7',
-                    color: '#000000',
-                    border: '2px solid #000000',
-                    padding: '10px 20px',
-                    fontWeight: 700,
-                    fontFamily: 'Space Grotesk, sans-serif',
-                    fontSize: '0.875rem',
-                    cursor: canViewSummary ? 'pointer' : 'not-allowed',
-                  }}
                 >
                   VIEW MY SUMMARY
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -218,8 +191,8 @@ export default function App() {
         )}
       </main>
 
-      <footer style={{ background: '#FFFFFF', borderTop: '2px solid #000000', padding: '16px 24px', textAlign: 'center', fontSize: '0.75rem', color: '#71717A', fontFamily: 'JetBrains Mono, monospace' }}>
-        THE BARTER BRIDGE v1.0 // CIVIC PREFERENCE AST ENGINE
+      <footer className="bb-tabular" style={{ borderTop: '1px solid var(--bb-hairline)', padding: '16px 24px', textAlign: 'center', fontSize: '0.75rem', color: 'var(--bb-secondary)' }}>
+        Civic budget prioritization studio. Seeded demo data stays local to this session.
       </footer>
 
       <TestRunnerModal isOpen={state.isTestModalOpen} onClose={() => dispatch({ type: 'TOGGLE_TEST_MODAL' })} />

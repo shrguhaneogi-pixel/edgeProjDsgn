@@ -1,7 +1,7 @@
-import React from 'react';
 import { ViewMode } from '../types/stateModel';
 import { ComparisonMode, DISTRICT_BUDGET_CAP_USD, FUNDING_SHORTFALL_USD, TOTAL_PROPOSAL_COST_USD } from '../data/projects';
 import { Scale, Layers, UserCheck, FileText, FlaskConical } from 'lucide-react';
+import { Button, DataBadge, SegmentedControl } from './ui';
 
 interface HeaderProps {
   viewMode: ViewMode;
@@ -23,170 +23,71 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header
       style={{
-        background: '#FFFFFF',
-        borderBottom: '2px solid #000000',
+        background: 'var(--bb-paper)',
+        borderBottom: '1px solid var(--bb-hairline)',
         padding: '16px 24px',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
         flexWrap: 'wrap',
         gap: '12px',
-        boxShadow: '0 2px 0px #000000',
       }}
     >
-      {/* Brand & District Title */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-        <div style={{ background: '#B2FF05', border: '2px solid #000000', padding: '8px', display: 'flex' }}>
-          <Scale size={20} color="#000000" />
+        <div style={{ background: 'var(--bb-accent)', padding: '8px', display: 'flex', borderRadius: 4 }}>
+          <Scale size={20} color="#111315" aria-hidden="true" />
         </div>
         <div>
-          <h1 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, fontFamily: 'Space Grotesk, sans-serif', color: '#18181B' }}>
-            THE BARTER BRIDGE
+          <h1 className="bb-display" style={{ margin: 0, fontSize: '1.6rem', color: 'var(--bb-ink)' }}>
+            Barter Bridge
           </h1>
-          <span style={{ fontSize: '0.75rem', color: '#71717A', fontFamily: 'JetBrains Mono, monospace' }}>
-            CIVIC PREFERENCE AST ENGINE // DISTRICT 4 CONSULTATION
+          <span className="bb-tabular" style={{ fontSize: '0.75rem', color: 'var(--bb-secondary)' }}>
+            Civic budget prioritization studio
           </span>
         </div>
       </div>
 
-      {/* Budget Allocation Pill */}
-      <div
-        style={{
-          background: '#F9F8F6',
-          border: '2px solid #000000',
-          padding: '4px 12px',
-          fontSize: '0.8rem',
-          fontFamily: 'JetBrains Mono, monospace',
-          fontWeight: 700,
-        }}
-      >
-        ${(DISTRICT_BUDGET_CAP_USD / 1_000_000).toFixed(1)}M CAP / ${(TOTAL_PROPOSAL_COST_USD / 1_000_000).toFixed(1)}M REQUESTED / ${(FUNDING_SHORTFALL_USD / 1_000_000).toFixed(1)}M SHORTFALL
+      <div className="bb-tabular" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <span>
+          ${(DISTRICT_BUDGET_CAP_USD / 1_000_000).toFixed(1)}M CAP / ${(TOTAL_PROPOSAL_COST_USD / 1_000_000).toFixed(1)}M REQUESTED / ${(FUNDING_SHORTFALL_USD / 1_000_000).toFixed(1)}M SHORTFALL
+        </span>
+        <DataBadge kind="Seeded Demo" />
       </div>
 
-      {/* View Mode Navigation Buttons */}
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-        <button
-          type="button"
-          onClick={() => onSetViewMode('RESIDENT_SURVEY')}
-          style={{
-            background: viewMode === 'RESIDENT_SURVEY' ? '#B2FF05' : '#FFFFFF',
-            color: '#000000',
-            border: '2px solid #000000',
-            padding: '6px 12px',
-            fontSize: '0.8rem',
-            fontFamily: 'Space Grotesk, sans-serif',
-            fontWeight: 700,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
-        >
-          <Layers size={14} />
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+        <Button variant={viewMode === 'RESIDENT_SURVEY' ? 'primary' : 'secondary'} onClick={() => onSetViewMode('RESIDENT_SURVEY')}>
+          <Layers size={14} aria-hidden="true" />
           SURVEY FLOW
-        </button>
-
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant={viewMode === 'PERSONAL_SUMMARY' ? 'primary' : 'secondary'}
           onClick={() => onSetViewMode('PERSONAL_SUMMARY')}
           disabled={!canViewSummary}
-          style={{
-            background: viewMode === 'PERSONAL_SUMMARY' ? '#B2FF05' : '#FFFFFF',
-            color: canViewSummary ? '#000000' : '#71717A',
-            border: '2px solid #000000',
-            padding: '6px 12px',
-            fontSize: '0.8rem',
-            fontFamily: 'Space Grotesk, sans-serif',
-            fontWeight: 700,
-            cursor: canViewSummary ? 'pointer' : 'not-allowed',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
         >
-          <UserCheck size={14} />
+          <UserCheck size={14} aria-hidden="true" />
           MY SUMMARY
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSetViewMode('ADMIN_AST')}
-          style={{
-            background: viewMode === 'ADMIN_AST' ? '#B2FF05' : '#FFFFFF',
-            color: '#000000',
-            border: '2px solid #000000',
-            padding: '6px 12px',
-            fontSize: '0.8rem',
-            fontFamily: 'Space Grotesk, sans-serif',
-            fontWeight: 700,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
-        >
-          <Scale size={14} />
+        </Button>
+        <Button variant={viewMode === 'ADMIN_AST' ? 'primary' : 'secondary'} onClick={() => onSetViewMode('ADMIN_AST')}>
+          <Scale size={14} aria-hidden="true" />
           ADMIN AST
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSetViewMode('ACCESSIBLE_TREE')}
-          style={{
-            background: viewMode === 'ACCESSIBLE_TREE' ? '#B2FF05' : '#FFFFFF',
-            color: '#000000',
-            border: '2px solid #000000',
-            padding: '6px 12px',
-            fontSize: '0.8rem',
-            fontFamily: 'Space Grotesk, sans-serif',
-            fontWeight: 700,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
-        >
-          <FileText size={14} />
+        </Button>
+        <Button variant={viewMode === 'ACCESSIBLE_TREE' ? 'primary' : 'secondary'} onClick={() => onSetViewMode('ACCESSIBLE_TREE')}>
+          <FileText size={14} aria-hidden="true" />
           ARIA TREE
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSetComparisonMode(comparisonMode === 'quick' ? 'full' : 'quick')}
-          style={{
-            background: '#FFFFFF',
-            color: '#000000',
-            border: '2px solid #000000',
-            padding: '6px 12px',
-            fontSize: '0.8rem',
-            fontFamily: 'Space Grotesk, sans-serif',
-            fontWeight: 700,
-            cursor: 'pointer',
-          }}
-        >
-          {comparisonMode === 'quick' ? '5-PAIR MODE' : '10-PAIR MODE'}
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpenTestRunner}
-          style={{
-            background: '#18181B',
-            color: '#B2FF05',
-            border: '2px solid #000000',
-            padding: '6px 12px',
-            fontSize: '0.8rem',
-            fontFamily: 'Space Grotesk, sans-serif',
-            fontWeight: 700,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
-        >
-          <FlaskConical size={14} />
+        </Button>
+        <SegmentedControl
+          label="Comparison schedule"
+          value={comparisonMode}
+          options={[
+            { id: 'quick', label: '5-pair' },
+            { id: 'full', label: '10-pair' },
+          ]}
+          onChange={onSetComparisonMode}
+        />
+        <Button variant="primary" onClick={onOpenTestRunner}>
+          <FlaskConical size={14} aria-hidden="true" />
           RUN TESTS
-        </button>
+        </Button>
       </div>
     </header>
   );

@@ -384,3 +384,45 @@ dist/index.html                  3.69 kB │ gzip:  1.15 kB
 dist/assets/index-C6UA2AGx.js  281.55 kB │ gzip: 84.97 kB
 ✓ built in 4.72s
 ```
+
+---
+
+## Phase 3 Token & Primitive Inventory
+
+Tokens live in `src/styles/tokens.css` and `src/design/tokens.ts` as `--bb-*` light ivory and dark ink values. Tailwind CSS v4 is wired through `@tailwindcss/vite` and `src/styles/app.css`. Theme resolves from `html[data-theme]`, `localStorage["edge-theme"]`, then `prefers-color-scheme`, with a standalone Light/Dark toggle. The app shell reserves right and bottom clearance for the hub dock.
+
+Primitives in `src/components/ui/`: `Button`, `SegmentedControl`, `SurfacePanel`, `DataBadge`, `Slider`, `Drawer`, `Modal`, `Tooltip`. Header, inspector sliders, survey actions, and the test runner now consume those primitives.
+
+```
+git diff --stat
+ barter-bridge/index.html                          |   4 +-
+ barter-bridge/package-lock.json                   | 728 +++++++++++++++++++---
+ barter-bridge/package.json                        |   4 +-
+ barter-bridge/src/App.tsx                         | 107 ++--
+ barter-bridge/src/components/ASTNodeInspector.tsx |  70 +--
+ barter-bridge/src/components/Header.tsx           | 179 ++----
+ barter-bridge/src/components/TestRunnerModal.tsx  | 161 +----
+ barter-bridge/src/main.tsx                        |   4 +
+ barter-bridge/vite.config.ts                      |   3 +-
+ 9 files changed, 801 insertions(+), 459 deletions(-)
+```
+
+Untracked: `src/components/ui/`, `src/design/`, `src/styles/`. No edits outside `barter-bridge/`.
+
+```
+npx tsc --noEmit
+(exit 0)
+```
+
+```
+npm test
+# test:demo 3 pass, test:a11y 2 pass, test:engine 10 pass
+```
+
+```
+npm run build
+dist/index.html                   3.77 kB │ gzip:  1.18 kB
+dist/assets/index-DTdpsytr.css   13.27 kB │ gzip:  3.67 kB
+dist/assets/index-BdmFbRnM.js   280.85 kB │ gzip: 85.82 kB
+✓ built in 6.26s
+```
