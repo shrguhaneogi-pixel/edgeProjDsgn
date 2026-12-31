@@ -1,93 +1,63 @@
-import { ViewMode } from '../types/stateModel';
-import { ComparisonMode, DISTRICT_BUDGET_CAP_USD, FUNDING_SHORTFALL_USD, TOTAL_PROPOSAL_COST_USD } from '../data/projects';
-import { Scale, Layers, UserCheck, FileText, FlaskConical } from 'lucide-react';
-import { Button, DataBadge, SegmentedControl } from './ui';
+import React from 'react';
+import { DISTRICT_BUDGET_CAP_USD, FUNDING_SHORTFALL_USD, TOTAL_PROPOSAL_COST_USD } from '../data/projects';
+import { Button, DataBadge, SegmentedControl, Tooltip } from './ui';
+
+export type StudioMode = 'decide' | 'simulate';
 
 interface HeaderProps {
-  viewMode: ViewMode;
-  canViewSummary: boolean;
-  comparisonMode: ComparisonMode;
-  onSetViewMode: (mode: ViewMode) => void;
-  onOpenTestRunner: () => void;
-  onSetComparisonMode: (mode: ComparisonMode) => void;
+  mode: StudioMode;
+  themeLabel: string;
+  onSetMode: (mode: StudioMode) => void;
+  onOpenMethodology: () => void;
+  onReset: () => void;
+  onToggleTheme: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
-  viewMode,
-  canViewSummary,
-  comparisonMode,
-  onSetViewMode,
-  onOpenTestRunner,
-  onSetComparisonMode,
+  mode,
+  themeLabel,
+  onSetMode,
+  onOpenMethodology,
+  onReset,
+  onToggleTheme,
 }) => {
   return (
-    <header
-      style={{
-        background: 'var(--bb-paper)',
-        borderBottom: '1px solid var(--bb-hairline)',
-        padding: '16px 24px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '12px',
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-        <div style={{ background: 'var(--bb-accent)', padding: '8px', display: 'flex', borderRadius: 4 }}>
-          <Scale size={20} color="#111315" aria-hidden="true" />
+    <header className="bb-studio-header">
+      <div className="bb-brand">
+        <div className="bb-brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 22 22">
+            <path d="M2 16 C6 16, 7 6, 11 6 C15 6, 16 16, 20 16" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M2 16 H20" stroke="currentColor" strokeWidth="1.4" />
+          </svg>
         </div>
         <div>
-          <h1 className="bb-display" style={{ margin: 0, fontSize: '1.6rem', color: 'var(--bb-ink)' }}>
-            Barter Bridge
-          </h1>
-          <span className="bb-tabular" style={{ fontSize: '0.75rem', color: 'var(--bb-secondary)' }}>
-            Civic budget prioritization studio
-          </span>
+          <h1 className="bb-display" style={{ margin: 0, fontSize: '1.7rem' }}>Barter Bridge</h1>
+          <p style={{ margin: 0, color: 'var(--bb-secondary)', fontSize: '0.85rem' }}>Civic Budget Prioritization Studio</p>
         </div>
       </div>
 
-      <div className="bb-tabular" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <span>
-          ${(DISTRICT_BUDGET_CAP_USD / 1_000_000).toFixed(1)}M CAP / ${(TOTAL_PROPOSAL_COST_USD / 1_000_000).toFixed(1)}M REQUESTED / ${(FUNDING_SHORTFALL_USD / 1_000_000).toFixed(1)}M SHORTFALL
-        </span>
+      <div className="bb-scarcity bb-tabular">
+        <span>${(DISTRICT_BUDGET_CAP_USD / 1_000_000).toFixed(1)}M District Cap</span>
+        <span>vs ${(TOTAL_PROPOSAL_COST_USD / 1_000_000).toFixed(1)}M Proposed</span>
+        <span>${(FUNDING_SHORTFALL_USD / 1_000_000).toFixed(1)}M Shortfall</span>
         <DataBadge kind="Seeded Demo" />
       </div>
 
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-        <Button variant={viewMode === 'RESIDENT_SURVEY' ? 'primary' : 'secondary'} onClick={() => onSetViewMode('RESIDENT_SURVEY')}>
-          <Layers size={14} aria-hidden="true" />
-          SURVEY FLOW
-        </Button>
-        <Button
-          variant={viewMode === 'PERSONAL_SUMMARY' ? 'primary' : 'secondary'}
-          onClick={() => onSetViewMode('PERSONAL_SUMMARY')}
-          disabled={!canViewSummary}
-        >
-          <UserCheck size={14} aria-hidden="true" />
-          MY SUMMARY
-        </Button>
-        <Button variant={viewMode === 'ADMIN_AST' ? 'primary' : 'secondary'} onClick={() => onSetViewMode('ADMIN_AST')}>
-          <Scale size={14} aria-hidden="true" />
-          ADMIN AST
-        </Button>
-        <Button variant={viewMode === 'ACCESSIBLE_TREE' ? 'primary' : 'secondary'} onClick={() => onSetViewMode('ACCESSIBLE_TREE')}>
-          <FileText size={14} aria-hidden="true" />
-          ARIA TREE
-        </Button>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <SegmentedControl
-          label="Comparison schedule"
-          value={comparisonMode}
+          label="Studio mode"
+          value={mode}
           options={[
-            { id: 'quick', label: '5-pair' },
-            { id: 'full', label: '10-pair' },
+            { id: 'decide', label: '1. Decide' },
+            { id: 'simulate', label: '2. Simulate & Inspect' },
           ]}
-          onChange={onSetComparisonMode}
+          onChange={onSetMode}
         />
-        <Button variant="primary" onClick={onOpenTestRunner}>
-          <FlaskConical size={14} aria-hidden="true" />
-          RUN TESTS
-        </Button>
+        <Button variant="secondary" onClick={onOpenMethodology}>Methodology</Button>
+        <Button variant="ghost" onClick={onReset}>Reset</Button>
+        <Tooltip content="Standalone theme fallback. Hub pages also write edge-theme.">
+          <Button variant="ghost" onClick={onToggleTheme} aria-label={themeLabel}>{themeLabel}</Button>
+        </Tooltip>
       </div>
     </header>
   );

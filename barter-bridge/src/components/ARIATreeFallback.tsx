@@ -73,12 +73,13 @@ export const ARIATreeFallback: React.FC<ARIATreeFallbackProps> = ({
           listStyle: 'none',
           padding: '10px 16px',
           paddingLeft,
-          background: isSelected ? '#B2FF05' : '#FFFFFF',
-          border: '1px solid #000000',
+          background: isSelected ? 'var(--bb-accent)' : 'var(--bb-paper)',
+          color: isSelected ? '#111315' : 'var(--bb-ink)',
+          border: '1px solid var(--bb-hairline)',
           marginBottom: '6px',
           borderRadius: '4px',
           cursor: 'pointer',
-          fontFamily: 'JetBrains Mono, monospace',
+          fontFamily: 'var(--bb-font-mono)',
           fontSize: '0.85rem',
         }}
       >
@@ -103,10 +104,9 @@ export const ARIATreeFallback: React.FC<ARIATreeFallbackProps> = ({
   return (
     <div
       style={{
-        background: '#FFFFFF',
-        border: '2px solid #000000',
-        boxShadow: '4px 4px 0px #000000',
-        borderRadius: '4px',
+        background: 'var(--bb-paper)',
+        border: '1px solid var(--bb-hairline)',
+        borderRadius: '8px',
         padding: '24px',
         maxWidth: '900px',
         margin: '0 auto',

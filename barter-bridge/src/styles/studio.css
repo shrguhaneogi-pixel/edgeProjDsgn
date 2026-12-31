@@ -1,0 +1,137 @@
+.bb-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.bb-studio-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+  background: var(--bb-paper);
+  border-bottom: 1px solid var(--bb-hairline);
+}
+
+.bb-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bb-brand-mark {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: var(--bb-ink);
+  color: var(--bb-accent);
+}
+
+.bb-scarcity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.bb-decide-grid,
+.bb-sim-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.bb-decide-grid {
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+}
+
+.bb-sim-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+
+.bb-briefing-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+}
+
+.bb-pair-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 180px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.bb-rank-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 88px 56px;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--bb-hairline);
+}
+
+.bb-rank-bar {
+  height: 8px;
+  background: var(--bb-hairline);
+  position: relative;
+}
+
+.bb-rank-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--bb-ink);
+}
+
+.bb-cutoff-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  color: var(--bb-accent-ink);
+  font-family: var(--bb-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bb-cutoff-line::before,
+.bb-cutoff-line::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: var(--bb-accent-ink);
+}
+
+.bb-ast-shell {
+  position: relative;
+  min-height: 420px;
+  overflow: hidden;
+  background: var(--bb-paper);
+  border: 1px solid var(--bb-hairline);
+}
+
+.bb-ast-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 900px) {
+  .bb-decide-grid,
+  .bb-sim-grid,
+  .bb-pair-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .bb-ast-shell {
+    min-height: 280px;
+    overflow: auto;
+  }
+}
