@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test:demo": "node test-demo.mjs",
     "test:a11y": "node --test test-a11y.mjs",
+    "test:engine": "node --test test-engine.mjs",
+    "test": "npm run test:demo && npm run test:a11y && npm run test:engine",
     "preview": "vite preview"
   },
   "dependencies": {

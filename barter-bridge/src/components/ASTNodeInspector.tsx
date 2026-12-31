@@ -4,18 +4,27 @@ import { Sliders } from 'lucide-react';
 interface ASTNodeInspectorProps {
   selectedNode: ASTNode | null;
   categoryWeights: Record<string, number>;
+  includePersonalInSimulation: boolean;
+  canBlendPersonal: boolean;
   onWeightChange: (category: string, weight: number) => void;
   onResetWeights: () => void;
+  onTogglePersonal: (value: boolean) => void;
 }
 
 export const ASTNodeInspector: React.FC<ASTNodeInspectorProps> = ({
   selectedNode,
   categoryWeights,
+  includePersonalInSimulation,
+  canBlendPersonal,
   onWeightChange,
   onResetWeights,
+  onTogglePersonal,
 }) => {
   return (
     <div
+      role="region"
+      aria-label="AST node inspector"
+      tabIndex={0}
       style={{
         background: '#FFFFFF',
         border: '2px solid #000000',
@@ -35,6 +44,7 @@ export const ASTNodeInspector: React.FC<ASTNodeInspectorProps> = ({
           </h3>
         </div>
         <button
+          type="button"
           onClick={onResetWeights}
           style={{
             background: '#18181B',
@@ -63,7 +73,7 @@ export const ASTNodeInspector: React.FC<ASTNodeInspectorProps> = ({
           </p>
           <div style={{ marginTop: '8px', display: 'flex', gap: '12px', fontSize: '0.75rem', fontFamily: 'JetBrains Mono, monospace' }}>
             <span>TYPE: <strong>{selectedNode.type}</strong></span>
-            <span>BASELINE SCORE: <strong>{selectedNode.score}</strong></span>
+            <span>SCORE: <strong>{selectedNode.score}</strong></span>
           </div>
         </div>
       ) : (
@@ -73,6 +83,17 @@ export const ASTNodeInspector: React.FC<ASTNodeInspectorProps> = ({
       )}
 
       {/* Category Weight Controls Sandbox */}
+      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', fontFamily: 'Space Grotesk, sans-serif' }}>
+        <input
+          id="blend-personal-ballot"
+          type="checkbox"
+          checked={includePersonalInSimulation}
+          disabled={!canBlendPersonal}
+          onChange={(event) => onTogglePersonal(event.target.checked)}
+        />
+        Blend my ballot into simulation
+      </label>
+
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '8px' }}>
         <h4 style={{ margin: 0, fontSize: '0.875rem', fontFamily: 'Space Grotesk, sans-serif', color: '#18181B' }}>
           POLICY WEIGHT MODELING SANDBOX

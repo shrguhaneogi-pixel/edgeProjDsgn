@@ -1,12 +1,15 @@
 import React from 'react';
 import { DistrictRanking } from '../types';
+import { BudgetCutoffResult } from '../engine/budget';
 import { BarChart3, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 
 interface RankingChartProps {
   rankings: DistrictRanking[];
+  budget: BudgetCutoffResult;
 }
 
-export const RankingChart: React.FC<RankingChartProps> = ({ rankings }) => {
+export const RankingChart: React.FC<RankingChartProps> = ({ rankings, budget }) => {
+  const statusById = Object.fromEntries(budget.rows.map((row) => [row.projectId, row]));
   return (
     <div
       style={{
@@ -31,9 +34,12 @@ export const RankingChart: React.FC<RankingChartProps> = ({ rankings }) => {
           BASELINE VS SIMULATION
         </span>
       </div>
+      <p style={{ margin: 0, fontSize: '0.75rem', fontFamily: 'JetBrains Mono, monospace', color: '#18181B' }}>
+        Provenance: {rankings[0]?.provenance ?? 'seeded-district'}. Funded spend ${(budget.cumulativeSpendUsd / 1_000_000).toFixed(2)}M. Remaining ${(budget.remainingUsd / 1_000_000).toFixed(2)}M. Shortfall ${(budget.shortfallUsd / 1_000_000).toFixed(1)}M.
+      </p>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        {rankings.map((item) => {
+        {[...rankings].sort((a, b) => a.rankSimulated - b.rankSimulated).map((item) => {
           const isRankImproved = item.rankDiff > 0;
           const isRankDropped = item.rankDiff < 0;
 
@@ -75,7 +81,7 @@ export const RankingChart: React.FC<RankingChartProps> = ({ rankings }) => {
                   {item.projectTitle}
                 </div>
                 <div style={{ fontSize: '0.7rem', color: '#71717A', fontFamily: 'JetBrains Mono, monospace' }}>
-                  CATEGORY: {item.category}
+                  CATEGORY: {item.category} | {statusById[item.projectId]?.status === 'funded' ? 'FUNDED' : 'UNFUNDED'}
                 </div>
               </div>
 

@@ -35,7 +35,7 @@ test('all five distinct pairs require valid choices, including through direct na
   assert.equal(surveyComplete(state.userChoices), true);
   assert.equal(appReducer(state, summary).viewMode, 'PERSONAL_SUMMARY');
   assert.deepEqual(state.rankings, initialAppState.rankings);
-  const html = renderToStaticMarkup(createElement(PersonalSummary, state));
+  const html = renderToStaticMarkup(createElement(PersonalSummary, { ...state, comparisons: state.comparisons }));
   assert.match(html, /choices stay in this browser session/i);
   assert.doesNotMatch(html, /submitted|aggregator/i);
   const reset = appReducer(state, { type: 'RESET_SURVEY' });

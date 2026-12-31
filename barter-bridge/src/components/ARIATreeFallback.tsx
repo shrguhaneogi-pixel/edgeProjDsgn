@@ -87,7 +87,7 @@ export const ARIATreeFallback: React.FC<ARIATreeFallbackProps> = ({
             <strong>[{node.type}]</strong> {node.label}
           </div>
           <div>
-            <span style={{ fontSize: '0.75rem', color: '#71717A' }}>BASELINE SCORE: {node.score}</span>
+            <span style={{ fontSize: '0.75rem', color: '#71717A' }}>SCORE: {node.score}</span>
           </div>
         </div>
 
@@ -116,7 +116,7 @@ export const ARIATreeFallback: React.FC<ARIATreeFallbackProps> = ({
     >
       <div style={{ borderBottom: '2px solid #000000', paddingBottom: '12px', marginBottom: '16px' }}>
         <h2 style={{ margin: 0, fontSize: '1.25rem', fontFamily: 'Space Grotesk, sans-serif', color: '#18181B' }}>
-          ACCESSIBLE AST DECISION TREEVIEW (WCAG 2.1 AA)
+          ACCESSIBLE AST DECISION TREEVIEW
         </h2>
         <p style={{ color: '#71717A', fontSize: '0.875rem', marginTop: '4px' }}>
           Full screen-reader compatible nested list hierarchy (`role="tree"`). Use `ArrowUp` / `ArrowDown` to navigate.

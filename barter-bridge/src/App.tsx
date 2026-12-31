@@ -1,6 +1,5 @@
-import { useReducer } from 'react';
+import { useEffect, useReducer } from 'react';
 import { initialAppState, appReducer, surveyComplete } from './state/appReducer';
-import { demoComparisons } from './data/demoDistrictData';
 import { Header } from './components/Header';
 import { EcosystemNav } from './components/EcosystemNav';
 import { PairwiseChoiceCard } from './components/PairwiseChoiceCard';
@@ -15,51 +14,68 @@ import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
 export default function App() {
   const [state, dispatch] = useReducer(appReducer, initialAppState);
 
-  const currentComparison = demoComparisons[state.currentSurveyStep - 1] || demoComparisons[0];
+  const currentComparison = state.comparisons[state.currentSurveyStep - 1] || state.comparisons[0];
   const selectedNode = state.selectedNodeId ? state.astNodes[state.selectedNodeId] || null : null;
-  const currentSelectedChoice = state.userChoices[currentComparison.id];
-  const canViewSummary = surveyComplete(state.userChoices);
+  const currentSelectedChoice = currentComparison ? state.userChoices[currentComparison.id] : undefined;
+  const canViewSummary = surveyComplete(state.userChoices, state.comparisons);
 
   const handleSelectChoice = (projectId: string) => {
+    if (!currentComparison) return;
     dispatch({
       type: 'RECORD_CHOICE',
       payload: { stepId: currentComparison.id, selectedProjectId: projectId },
     });
   };
 
+  useEffect(() => {
+    if (state.viewMode !== 'RESIDENT_SURVEY' || !currentComparison) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (event.key === 'a' || event.key === 'A' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        handleSelectChoice(currentComparison.projectA.id);
+      }
+      if (event.key === 'b' || event.key === 'B' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        handleSelectChoice(currentComparison.projectB.id);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [state.viewMode, currentComparison]);
+
   return (
     <div style={{ minHeight: '100vh', background: '#F9F8F6', color: '#18181B', display: 'flex', flexDirection: 'column' }}>
-      {/* Ecosystem Navigation */}
       <EcosystemNav currentApp="barter-bridge" />
 
-      {/* Navigation Header */}
       <Header
         viewMode={state.viewMode}
         canViewSummary={canViewSummary}
+        comparisonMode={state.comparisonMode}
         onSetViewMode={(mode) => dispatch({ type: 'SET_VIEW_MODE', payload: mode })}
         onOpenTestRunner={() => dispatch({ type: 'TOGGLE_TEST_MODAL' })}
+        onSetComparisonMode={(mode) => dispatch({ type: 'SET_COMPARISON_MODE', payload: mode })}
       />
 
-      {/* Main Content Body */}
       <main style={{ flex: 1, padding: '24px', maxWidth: '1400px', margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
-        {/* VIEW 1: RESIDENT FORCED-CHOICE SURVEY */}
-        {state.viewMode === 'RESIDENT_SURVEY' && (
+        {state.viewMode === 'RESIDENT_SURVEY' && currentComparison && (
           <div className="motion-view-stage">
           <div className="motion-view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '20px', alignItems: 'center' }}>
-            <p style={{ margin: 0 }}>Choose one project in each of the {demoComparisons.length} pairs. Your choices stay in this browser session.</p>
+            <p style={{ margin: 0 }}>Choose one project in each of the {state.comparisons.length} pairs. Your choices stay in this browser session. Use A/B or Left/Right arrows to select.</p>
             <div key={state.currentSurveyStep} className="motion-step-enter" style={{ width: '100%' }}>
             <PairwiseChoiceCard
               comparison={currentComparison}
               selectedProjectId={currentSelectedChoice}
               onSelectOption={handleSelectChoice}
               currentStep={state.currentSurveyStep}
-              totalSteps={demoComparisons.length}
+              totalSteps={state.comparisons.length}
             />
             </div>
 
-            {/* Step Navigation Controls */}
             <div style={{ display: 'flex', gap: '12px', maxWidth: '800px', width: '100%', justifyContent: 'space-between', flexWrap: 'wrap' }}>
               <button
+                type="button"
                 onClick={() => dispatch({ type: 'SET_SURVEY_STEP', payload: state.currentSurveyStep - 1 })}
                 disabled={state.currentSurveyStep === 1}
                 style={{
@@ -76,10 +92,11 @@ export default function App() {
                   gap: '6px',
                 }}
               >
-                <ArrowLeft size={16} /> PREVIOUS STEP
+                <ArrowLeft size={16} aria-hidden="true" /> PREVIOUS STEP
               </button>
 
               <button
+                type="button"
                 onClick={() => dispatch({ type: 'RESET_SURVEY' })}
                 style={{
                   background: '#FFFFFF',
@@ -94,11 +111,12 @@ export default function App() {
                   gap: '6px',
                 }}
               >
-                <RotateCcw size={14} /> RESET SURVEY
+                <RotateCcw size={14} aria-hidden="true" /> RESET SURVEY
               </button>
 
-              {state.currentSurveyStep < demoComparisons.length ? (
+              {state.currentSurveyStep < state.comparisons.length ? (
                 <button
+                  type="button"
                   onClick={() => dispatch({ type: 'SET_SURVEY_STEP', payload: state.currentSurveyStep + 1 })}
                   disabled={!currentSelectedChoice}
                   style={{
@@ -115,10 +133,11 @@ export default function App() {
                     gap: '6px',
                   }}
                 >
-                  NEXT STEP <ArrowRight size={16} />
+                  NEXT STEP <ArrowRight size={16} aria-hidden="true" />
                 </button>
               ) : (
                 <button
+                  type="button"
                   onClick={() => dispatch({ type: 'SET_VIEW_MODE', payload: 'PERSONAL_SUMMARY' })}
                   disabled={!canViewSummary}
                   style={{
@@ -140,13 +159,13 @@ export default function App() {
           </div>
         )}
 
-        {/* VIEW 2: PERSONAL PRIORITY SUMMARY */}
         {state.viewMode === 'PERSONAL_SUMMARY' && (
           <div className="motion-view-stage">
           <div className="motion-view-enter">
           <PersonalSummary
             userChoices={state.userChoices}
             projects={state.projects}
+            comparisons={state.comparisons}
             onRestartSurvey={() => dispatch({ type: 'RESET_SURVEY' })}
             onViewAST={() => dispatch({ type: 'SET_VIEW_MODE', payload: 'ADMIN_AST' })}
           />
@@ -154,16 +173,13 @@ export default function App() {
           </div>
         )}
 
-        {/* VIEW 3: ADMIN AST WORKSPACE */}
         {state.viewMode === 'ADMIN_AST' && (
           <div className="motion-view-stage">
           <div className="motion-view-enter" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '24px' }}>
-            {/* Left 3.5 Columns: District Rankings */}
             <div style={{ minWidth: 0 }}>
-              <RankingChart rankings={state.rankings} />
+              <RankingChart rankings={state.rankings} budget={state.budget} />
             </div>
 
-            {/* Center 5 Columns: AST Canvas */}
             <div style={{ minWidth: 0 }}>
               <ASTCanvasSVG
                 nodes={state.astNodes}
@@ -172,22 +188,23 @@ export default function App() {
               />
             </div>
 
-            {/* Right 3.5 Columns: Node Inspector */}
             <div style={{ minWidth: 0 }}>
               <ASTNodeInspector
                 selectedNode={selectedNode}
                 categoryWeights={state.categoryWeights}
+                includePersonalInSimulation={state.includePersonalInSimulation}
+                canBlendPersonal={canViewSummary}
                 onWeightChange={(cat, w) =>
                   dispatch({ type: 'UPDATE_CATEGORY_WEIGHT', payload: { category: cat, weight: w } })
                 }
                 onResetWeights={() => dispatch({ type: 'RESET_SIMULATION_WEIGHTS' })}
+                onTogglePersonal={(value) => dispatch({ type: 'SET_INCLUDE_PERSONAL', payload: value })}
               />
             </div>
           </div>
           </div>
         )}
 
-        {/* VIEW 4: ACCESSIBLE ARIA TREE VIEW */}
         {state.viewMode === 'ACCESSIBLE_TREE' && (
           <div className="motion-view-stage">
           <div className="motion-view-enter">
@@ -201,12 +218,10 @@ export default function App() {
         )}
       </main>
 
-      {/* Footer */}
       <footer style={{ background: '#FFFFFF', borderTop: '2px solid #000000', padding: '16px 24px', textAlign: 'center', fontSize: '0.75rem', color: '#71717A', fontFamily: 'JetBrains Mono, monospace' }}>
         THE BARTER BRIDGE v1.0 // CIVIC PREFERENCE AST ENGINE
       </footer>
 
-      {/* Interactive Unit Test Runner Modal */}
       <TestRunnerModal isOpen={state.isTestModalOpen} onClose={() => dispatch({ type: 'TOGGLE_TEST_MODAL' })} />
     </div>
   );

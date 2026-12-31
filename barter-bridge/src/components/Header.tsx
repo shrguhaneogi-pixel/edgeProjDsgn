@@ -1,19 +1,24 @@
 import React from 'react';
 import { ViewMode } from '../types/stateModel';
+import { ComparisonMode, DISTRICT_BUDGET_CAP_USD, FUNDING_SHORTFALL_USD, TOTAL_PROPOSAL_COST_USD } from '../data/projects';
 import { Scale, Layers, UserCheck, FileText, FlaskConical } from 'lucide-react';
 
 interface HeaderProps {
   viewMode: ViewMode;
   canViewSummary: boolean;
+  comparisonMode: ComparisonMode;
   onSetViewMode: (mode: ViewMode) => void;
   onOpenTestRunner: () => void;
+  onSetComparisonMode: (mode: ComparisonMode) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   viewMode,
   canViewSummary,
+  comparisonMode,
   onSetViewMode,
   onOpenTestRunner,
+  onSetComparisonMode,
 }) => {
   return (
     <header
@@ -55,12 +60,13 @@ export const Header: React.FC<HeaderProps> = ({
           fontWeight: 700,
         }}
       >
-        DISTRICT BUDGET: $5,000,000 USD
+        ${(DISTRICT_BUDGET_CAP_USD / 1_000_000).toFixed(1)}M CAP / ${(TOTAL_PROPOSAL_COST_USD / 1_000_000).toFixed(1)}M REQUESTED / ${(FUNDING_SHORTFALL_USD / 1_000_000).toFixed(1)}M SHORTFALL
       </div>
 
       {/* View Mode Navigation Buttons */}
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         <button
+          type="button"
           onClick={() => onSetViewMode('RESIDENT_SURVEY')}
           style={{
             background: viewMode === 'RESIDENT_SURVEY' ? '#B2FF05' : '#FFFFFF',
@@ -81,6 +87,7 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
 
         <button
+          type="button"
           onClick={() => onSetViewMode('PERSONAL_SUMMARY')}
           disabled={!canViewSummary}
           style={{
@@ -102,6 +109,7 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
 
         <button
+          type="button"
           onClick={() => onSetViewMode('ADMIN_AST')}
           style={{
             background: viewMode === 'ADMIN_AST' ? '#B2FF05' : '#FFFFFF',
@@ -122,6 +130,7 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
 
         <button
+          type="button"
           onClick={() => onSetViewMode('ACCESSIBLE_TREE')}
           style={{
             background: viewMode === 'ACCESSIBLE_TREE' ? '#B2FF05' : '#FFFFFF',
@@ -142,6 +151,24 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
 
         <button
+          type="button"
+          onClick={() => onSetComparisonMode(comparisonMode === 'quick' ? 'full' : 'quick')}
+          style={{
+            background: '#FFFFFF',
+            color: '#000000',
+            border: '2px solid #000000',
+            padding: '6px 12px',
+            fontSize: '0.8rem',
+            fontFamily: 'Space Grotesk, sans-serif',
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          {comparisonMode === 'quick' ? '5-PAIR MODE' : '10-PAIR MODE'}
+        </button>
+
+        <button
+          type="button"
           onClick={onOpenTestRunner}
           style={{
             background: '#18181B',

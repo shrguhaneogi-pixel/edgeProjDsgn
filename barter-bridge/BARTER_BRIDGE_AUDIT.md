@@ -334,3 +334,53 @@ Phase 4 must not start until Phase 2 has:
 - Tests for cutoff, ranking edge cases, weights, AST, and reset
 
 Otherwise the redesign would restyle incorrect budget, ranking, and tree data.
+
+---
+
+## Phase 2 Summary
+
+Phase 2 kept the $5.0M cap, $7.4M proposal total, and $2.4M shortfall. Project costs, seeded votes, weights, and comparison schedules now live in `src/data/projects.ts` with provenance tags. Pure engines live in `src/engine/budget.ts`, `src/engine/ranking.ts`, `src/engine/simulation.ts`, and `src/engine/ast.ts`. Personal ranking uses regularized Bradley-Terry (`lambda = 0.25`, mean-centered scores). District simulation keeps seeded votes unless `includePersonalInSimulation` is true. AST `childrenIds` resolve to project leaves and a budget-cutoff node. Survey option cards are native buttons. SVG nodes are keyboard-focusable.
+
+Exit checks (run from `barter-bridge/` unless noted):
+
+```
+git diff --stat
+ barter-bridge/index.html                           |   1 +
+ barter-bridge/package.json                         |   2 +
+ barter-bridge/src/App.tsx                          |  67 ++++---
+ barter-bridge/src/components/ARIATreeFallback.tsx  |   4 +-
+ barter-bridge/src/components/ASTCanvasSVG.tsx      |  88 +++++++---
+ barter-bridge/src/components/ASTNodeInspector.tsx  |  23 ++-
+ barter-bridge/src/components/Header.tsx            |  29 ++-
+ .../src/components/PairwiseChoiceCard.tsx          |  89 ++++------
+ barter-bridge/src/components/PersonalSummary.tsx   |  61 ++++---
+ barter-bridge/src/components/RankingChart.tsx      |  12 +-
+ barter-bridge/src/components/TestRunnerModal.tsx   |  53 +++++-
+ barter-bridge/src/data/demoDistrictData.ts         | 194 +++------------------
+ barter-bridge/src/state/appReducer.ts              | 116 ++++++++----
+ barter-bridge/src/types/index.ts                   |   5 +-
+ barter-bridge/src/types/stateModel.ts              |  17 +-
+ barter-bridge/src/utils/astEvaluator.ts            |  52 +-----
+ barter-bridge/test-a11y.mjs                        |  14 +-
+ barter-bridge/test-demo.mjs                        |   2 +-
+ 18 files changed, 432 insertions(+), 397 deletions(-)
+```
+
+Untracked at the same check: `src/data/projects.ts`, `src/engine/`, `test-engine.mjs`. `git status --short` showed no edits outside `barter-bridge/`.
+
+```
+npx tsc --noEmit
+(exit 0)
+```
+
+```
+npm test
+# test:demo 3 pass, test:a11y 2 pass, test:engine 10 pass
+```
+
+```
+npm run build
+dist/index.html                  3.69 kB │ gzip:  1.15 kB
+dist/assets/index-C6UA2AGx.js  281.55 kB │ gzip: 84.97 kB
+✓ built in 4.72s
+```
