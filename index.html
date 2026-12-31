@@ -6,31 +6,44 @@
   <title>edgeProjDsgn — 05 Modules</title>
   <meta
     name="description"
-    content="Minimalist architectural hub for edgeProjDsgn featuring a reactive 3D carousel stage and fluid dynamic bento hairline grid across five sub-projects."
+    content="Hub for five edgeProjDsgn modules: Barter Bridge, Diagnostic Liquidity, Horizon Scrape, Parametric Pulse, and Sacrificial Pathways. The hub uses port 5180 and Paper or Obsidian themes."
+  />
+  <meta name="theme-color" content="#f5f5f1" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#08080a" media="(prefers-color-scheme: dark)" />
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23111110%22%20stroke-width%3D%221.5%22%3E%3Cpath%20d%3D%22M12%202.5L21%207.7v8.6L12%2021.5%203%2016.3V7.7L12%202.5z%22%2F%3E%3Cpath%20d%3D%22M3%207.7l9%205.2%209-5.2%22%2F%3E%3Cpath%20d%3D%22M12%2012.9v8.6%22%2F%3E%3C%2Fsvg%3E"
+    type="image/svg+xml"
   />
 
   <!--
     Pre-Paint Theme Bootstrap:
-    Reads the hub "edge-theme" localStorage token before first paint so this
-    page can restore its own Paper or Obsidian choice.
+    Reads the hub "edge-theme" localStorage token before first paint.
+    If storage is blocked, follow prefers-color-scheme so the first paint
+    matches the system setting.
   -->
   <script>
     (function () {
+      var prefersDark = false;
       try {
-        var saved = localStorage.getItem("edge-theme");
-        var prefersDark =
+        prefersDark =
           window.matchMedia &&
           window.matchMedia("(prefers-color-scheme: dark)").matches;
-        var theme =
-          saved === "dark" || saved === "light"
-            ? saved
-            : prefersDark
-              ? "dark"
-              : "light";
-        document.documentElement.dataset.theme = theme;
-      } catch (_err) {
-        document.documentElement.dataset.theme = "dark";
-      }
+      } catch (_mqErr) {}
+      var theme = prefersDark ? "dark" : "light";
+      try {
+        var saved = localStorage.getItem("edge-theme");
+        if (saved === "dark" || saved === "light") theme = saved;
+      } catch (_storageErr) {}
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme;
+      document.documentElement.style.backgroundColor =
+        theme === "dark" ? "#08080a" : "#f5f5f1";
+      var live = document.createElement("meta");
+      live.setAttribute("name", "theme-color");
+      live.setAttribute("content", theme === "dark" ? "#08080a" : "#f5f5f1");
+      live.setAttribute("id", "themeColorLive");
+      document.head.appendChild(live);
     })();
   </script>
 
@@ -54,6 +67,7 @@
       --surface-subtle: #f0f0eb;
       --line: #deded6;
       --line-strong: #b9b9ae;
+      --control-line: #868682;
       --line-glow: #18181b;
       --ink: #111110;
       --ink-soft: #3f3f3a;
@@ -79,6 +93,7 @@
       --surface-subtle: #111115;
       --line: #23232a;
       --line-strong: #3f3f4a;
+      --control-line: #66666e;
       --line-glow: #e4e4e7;
       --ink: #f4f4f5;
       --ink-soft: #c7c7cf;
@@ -104,6 +119,7 @@
       -moz-osx-font-smoothing: grayscale;
       overflow-x: clip;
       max-width: 100%;
+      background-color: var(--bg);
     }
 
     body {
@@ -304,7 +320,7 @@
       gap: 0.42rem;
       min-height: 36px;
       padding: 0 0.72rem;
-      border: 1px solid var(--line);
+      border: 1px solid var(--control-line);
       background-color: var(--surface);
       font-family: var(--font-mono);
       font-size: 0.6875rem;
@@ -319,7 +335,7 @@
 
     .ctrl-btn:hover {
       background-color: var(--surface-hover);
-      border-color: var(--line-strong);
+      border-color: var(--ink);
     }
 
     .ctrl-btn.primary {
@@ -352,7 +368,7 @@
       display: none;
       font-size: 0.62rem;
       padding: 0.08rem 0.3rem;
-      border: 1px solid var(--line);
+      border: 1px solid var(--control-line);
       color: var(--muted);
       background-color: var(--surface-subtle);
       border-radius: 2px;
@@ -451,7 +467,7 @@
 
     .segmented {
       display: inline-flex;
-      border: 1px solid var(--line);
+      border: 1px solid var(--control-line);
       background-color: var(--surface-subtle);
     }
 
@@ -751,7 +767,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid var(--line);
+      border: 1px solid var(--control-line);
       color: var(--muted);
       font-family: var(--font-mono);
       font-size: 0.9rem;
@@ -805,7 +821,7 @@
       display: inline-flex;
       min-height: 32px;
       align-items: center;
-      border: 1px solid var(--line);
+      border: 1px solid var(--control-line);
       padding: 0 0.7rem;
       font-family: var(--font-mono);
       font-size: 0.66rem;
@@ -1093,7 +1109,7 @@
     }
 
     .bento-chip-btn {
-      border: 1px solid var(--line);
+      border: 1px solid var(--control-line);
       padding: 0.24rem 0.52rem;
       font-family: var(--font-mono);
       font-size: 0.62rem;
@@ -1185,7 +1201,7 @@
       flex-shrink: 0;
       width: 38px;
       height: 38px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--control-line);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1262,7 +1278,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
-      border: 1px solid var(--line);
+      border: 1px solid var(--control-line);
       background-color: var(--surface-subtle);
       padding: 0.5rem 0.7rem;
       font-family: var(--font-mono);
@@ -1277,7 +1293,7 @@
       color: var(--muted);
       letter-spacing: 0.05em;
       padding: 0.15rem 0.35rem;
-      border: 1px solid var(--line);
+      border: 1px solid var(--control-line);
       background-color: var(--surface);
       transition: color 180ms ease, border-color 180ms ease;
     }
@@ -1443,12 +1459,14 @@
       background-color: var(--backdrop);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
-      opacity: 0;
+      opacity: 1;
+      transform: translate3d(0, -100%, 0);
       pointer-events: none;
     }
 
     .overlay-backdrop.is-open {
       opacity: 1;
+      transform: none;
       pointer-events: auto;
     }
 
@@ -1461,7 +1479,7 @@
       width: min(100%, 31rem);
       max-width: 100%;
       background-color: var(--surface);
-      border-left: 1px solid var(--line);
+      border-left: 1px solid var(--control-line);
       display: flex;
       flex-direction: column;
       visibility: hidden;
@@ -1577,9 +1595,9 @@
       width: min(calc(100% - 1.5rem), 34rem);
       max-width: calc(100% - 1.5rem);
       background-color: var(--surface);
-      border: 1px solid var(--line-strong);
+      border: 1px solid var(--control-line);
       box-shadow: 0 32px 72px -20px rgba(0, 0, 0, 0.5);
-      opacity: 0;
+      opacity: 1;
       pointer-events: none;
       visibility: hidden;
       overflow: hidden;
@@ -1597,7 +1615,7 @@
       align-items: center;
       gap: 0.6rem;
       padding: 0.85rem 1rem;
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1px solid var(--control-line);
     }
 
     .cmd-input {
@@ -1700,27 +1718,73 @@
 
     @media (prefers-reduced-motion: no-preference) {
       .overlay-backdrop {
-        transition: opacity 220ms var(--ease-out);
+        transition: transform 420ms var(--ease-out);
       }
 
       .drawer {
         visibility: visible;
-        transform: translateX(100%);
-        transition: transform 320ms var(--ease-out);
+        transform: translate3d(110%, 0, 0) scale(0.86);
+        transition: transform 420ms var(--ease-out);
       }
 
       .drawer.is-open {
-        transform: translateX(0);
+        transform: translate3d(0, 0, 0) scale(1);
       }
 
       .cmd-modal {
-        visibility: visible;
-        transform: translateX(-50%) translateY(-18px) scale(0.86);
-        transition: opacity 220ms ease, transform 280ms var(--ease-out);
+        visibility: hidden;
+        transform: translateX(-50%) translate3d(0, -72px, 0) scale(0.55);
+        transition:
+          transform 420ms var(--ease-out),
+          visibility 0s linear 420ms;
       }
 
       .cmd-modal.is-open {
-        transform: translateX(-50%) translateY(0) scale(1);
+        visibility: visible;
+        transform: translateX(-50%) translate3d(0, 0, 0) scale(1);
+        transition:
+          transform 420ms var(--ease-out),
+          visibility 0s linear 0s;
+      }
+
+      @keyframes viewZoomSlide {
+        from {
+          transform: translate3d(0, 88px, 0) scale(0.68);
+        }
+        to {
+          transform: none;
+        }
+      }
+
+      @keyframes modeZoomSlide {
+        from {
+          transform: translate3d(48px, 28px, 0) scale(0.62);
+        }
+        to {
+          transform: none;
+        }
+      }
+
+      @keyframes gridParallax {
+        from {
+          transform: translate3d(-36px, -64px, 0) scale(1.18);
+        }
+        to {
+          transform: none;
+        }
+      }
+
+      .is-view-shift {
+        animation: viewZoomSlide 640ms var(--ease-out);
+      }
+
+      .stage-section.is-mode-shift .stage-world {
+        animation: modeZoomSlide 560ms var(--ease-out);
+      }
+
+      .stage-grid-bg.is-parallax,
+      .stage-section.is-mode-shift .stage-grid-bg {
+        animation: gridParallax 720ms var(--ease-out);
       }
 
       .stage-section {
@@ -2390,6 +2454,8 @@
         cmdHighlight: 0,
         filteredCmds: [],
         modalOpener: null,
+        themeFollowsSystem: true,
+        motionReady: false,
       };
 
       function resolveUrl(project) {
@@ -2561,9 +2627,39 @@
       /* -----------------------------------------------------------------------
          THEME ENGINE (hub-only localStorage["edge-theme"])
          ----------------------------------------------------------------------- */
+      function readStoredTheme() {
+        try {
+          const saved = localStorage.getItem("edge-theme");
+          if (saved === "dark" || saved === "light") return saved;
+          return null;
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      function systemTheme() {
+        try {
+          return window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        } catch (_err) {
+          return "light";
+        }
+      }
+
+      function syncThemeColor() {
+        const color = state.theme === "dark" ? "#08080a" : "#f5f5f1";
+        const live = document.getElementById("themeColorLive");
+        if (live) live.setAttribute("content", color);
+        document.documentElement.style.colorScheme = state.theme;
+        document.documentElement.style.backgroundColor = color;
+      }
+
       function renderThemeUi() {
         const isDark = state.theme === "dark";
         document.documentElement.dataset.theme = state.theme;
+        syncThemeColor();
         el.themeLabel.textContent = isDark ? "DARK" : "LIGHT";
         el.tokenReadout.textContent = isDark
           ? "THEME · OBSIDIAN (#08080A)"
@@ -2573,8 +2669,16 @@
           : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
       }
 
+      function applyResolvedTheme() {
+        const saved = readStoredTheme();
+        state.themeFollowsSystem = saved === null;
+        state.theme = saved || systemTheme();
+        renderThemeUi();
+      }
+
       function toggleTheme() {
         state.theme = state.theme === "dark" ? "light" : "dark";
+        state.themeFollowsSystem = false;
         try {
           localStorage.setItem("edge-theme", state.theme);
         } catch (_err) {
@@ -2586,6 +2690,31 @@
             ? "THEME → OBSIDIAN BLUEPRINT"
             : "THEME → ARCHITECTURAL PAPER"
         );
+      }
+
+      function playViewChange(target) {
+        if (!target) return;
+        target.scrollIntoView({
+          behavior: getReducedMotion() ? "instant" : "auto",
+          block: "start",
+        });
+        if (getReducedMotion()) return;
+        target.classList.remove("is-view-shift");
+        void target.offsetWidth;
+        target.classList.add("is-view-shift");
+        const gridBg = document.querySelector(".stage-grid-bg");
+        if (gridBg) {
+          gridBg.classList.remove("is-parallax");
+          void gridBg.offsetWidth;
+          gridBg.classList.add("is-parallax");
+        }
+      }
+
+      function playModeShift() {
+        if (!state.motionReady || getReducedMotion() || !el.stage) return;
+        el.stage.classList.remove("is-mode-shift");
+        void el.stage.offsetWidth;
+        el.stage.classList.add("is-mode-shift");
       }
 
       /* -----------------------------------------------------------------------
@@ -2777,6 +2906,7 @@
           flat: "PROJECTION · EDITORIAL DECK",
         };
         el.stageModeMeta.textContent = labels[nextMode] || labels.flat;
+        playModeShift();
         kickLoop();
       }
 
@@ -3429,6 +3559,36 @@
           );
         });
 
+        document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+          anchor.addEventListener("click", (e) => {
+            const id = anchor.getAttribute("href").slice(1);
+            const target = id ? document.getElementById(id) : null;
+            if (!target) return;
+            e.preventDefault();
+            if (history.pushState) history.pushState(null, "", `#${id}`);
+            else window.location.hash = id;
+            playViewChange(target);
+          });
+        });
+        window.addEventListener("hashchange", () => {
+          const id = window.location.hash.replace(/^#/, "");
+          const target = id ? document.getElementById(id) : null;
+          playViewChange(target);
+        });
+        if (window.matchMedia) {
+          const schemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+          const onSchemeChange = () => {
+            if (!state.themeFollowsSystem) return;
+            state.theme = systemTheme();
+            renderThemeUi();
+          };
+          if (schemeQuery.addEventListener) {
+            schemeQuery.addEventListener("change", onSchemeChange);
+          } else if (schemeQuery.addListener) {
+            schemeQuery.addListener(onSchemeChange);
+          }
+        }
+
         el.cmdInput.addEventListener("input", () => renderCmdList(el.cmdInput.value));
         el.cmdModal.addEventListener("keydown", (e) => {
           if (!state.cmdOpen) return;
@@ -3493,7 +3653,7 @@
       function init() {
         try {
           buildCarouselAndRail();
-          renderThemeUi();
+          applyResolvedTheme();
           renderEnvUi();
           renderBentoGrid(false);
           bindStageInteractions();
@@ -3501,6 +3661,7 @@
           bindControls();
           updateActiveUi(false);
           applyMotionPreference();
+          state.motionReady = true;
           updateStageTransforms();
         } catch (err) {
           console.error("edgeProjDsgn initialization error:", err);
