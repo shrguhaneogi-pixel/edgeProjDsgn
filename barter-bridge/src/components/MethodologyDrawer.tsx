@@ -28,8 +28,8 @@ export function MethodologyDrawer({ open, onClose }: MethodologyDrawerProps) {
           <DataBadge kind="Seeded Demo" />
           <p>
             The district cap is ${(DISTRICT_BUDGET_CAP_USD / 1_000_000).toFixed(1)}M. The five proposals request $
-            {(TOTAL_PROPOSAL_COST_USD / 1_000_000).toFixed(1)}M, leaving a ${(FUNDING_SHORTFALL_USD / 1_000_000).toFixed(1)}M shortfall.
-            Projects are funded in rank order only while the remaining cap can pay the next cost.
+            {(TOTAL_PROPOSAL_COST_USD / 1_000_000).toFixed(1)}M, leaving a ${(FUNDING_SHORTFALL_USD / 1_000_000).toFixed(1)}M shortfall versus proposals.
+            Projects are considered in rank order. If the next proposal exceeds the remaining cap, it is skipped and later affordable proposals may still be funded.
           </p>
           <p>
             Personal ranking uses a regularized Bradley-Terry model: P(i beats j) = sigmoid(s_i - s_j). Scores minimize

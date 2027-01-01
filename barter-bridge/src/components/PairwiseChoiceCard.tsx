@@ -63,7 +63,7 @@ export const PairwiseChoiceCard: React.FC<PairwiseChoiceCardProps> = ({
         >
           <span className="bb-tabular">{projectA.category} · ${(projectA.costUsd / 1_000_000).toFixed(1)}M</span>
           <strong>Option A: {projectA.title}</strong>
-          <span>{projectA.impactSummary}</span>
+          <span>Demo claim: {projectA.impactSummary}</span>
         </button>
         <DecisionBridge lean={selectedLean} progress={currentStep / totalSteps} />
         <button
@@ -78,7 +78,7 @@ export const PairwiseChoiceCard: React.FC<PairwiseChoiceCardProps> = ({
         >
           <span className="bb-tabular">{projectB.category} · ${(projectB.costUsd / 1_000_000).toFixed(1)}M</span>
           <strong>Option B: {projectB.title}</strong>
-          <span>{projectB.impactSummary}</span>
+          <span>Demo claim: {projectB.impactSummary}</span>
         </button>
       </div>
     </section>

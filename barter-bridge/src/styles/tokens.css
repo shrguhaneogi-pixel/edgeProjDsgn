@@ -169,6 +169,7 @@
 .bb-badge-simulated { background: var(--bb-accent); color: #111315; }
 .bb-badge-funded { color: var(--bb-funded); border-color: var(--bb-funded); }
 .bb-badge-over-cap { color: var(--bb-over-cap); border-color: var(--bb-over-cap); }
+.bb-badge-unfunded { color: var(--bb-over-cap); border-color: var(--bb-over-cap); }
 
 .bb-segmented {
   display: inline-flex;

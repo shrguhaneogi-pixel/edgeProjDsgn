@@ -35,9 +35,12 @@ function deriveSimulation(state: Pick<AppState, 'baselineRankings' | 'categoryWe
     rankings: snapshot.rankings,
     categoryWeights: state.categoryWeights,
     budget: snapshot.budget,
-    provenanceLabel: state.includePersonalInSimulation
-      ? 'Simulated ranking includes the resident ballot blended with seeded district votes.'
-      : 'Simulated ranking uses seeded district votes and current policy weights.',
+    provenanceLabel:
+      snapshot.provenance === 'simulated'
+        ? state.includePersonalInSimulation
+          ? 'Simulated ranking includes the resident ballot blended with seeded district votes.'
+          : 'Simulated ranking uses seeded district votes and current policy weights.'
+        : 'Baseline uses seeded district votes, not the current resident survey.',
   });
   return { rankings: snapshot.rankings, budget: snapshot.budget, astNodes };
 }

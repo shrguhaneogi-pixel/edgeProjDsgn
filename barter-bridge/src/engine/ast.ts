@@ -33,13 +33,18 @@ export function evaluateAst(options: {
 
   for (const project of projectList) {
     const ranking = rankingById[project.id];
+    const liveVotes = ranking?.votes ?? project.votes;
+    const voteCopy =
+      ranking?.provenance === 'simulated' && liveVotes !== project.votes
+        ? `Blended votes ${liveVotes} (seeded catalog votes ${project.votes})`
+        : `Seeded votes ${project.votes}`;
     nodes[project.id] = {
       id: project.id,
       label: project.title,
       type: 'PROJECT_LEAF',
       weight: options.categoryWeights[project.category] ?? initialCategoryWeights[project.category],
       score: ranking?.simulatedScore ?? 0,
-      description: `${project.title} leaf. Seeded votes ${project.votes}. Cost $${project.costUsd}. ${options.provenanceLabel}`,
+      description: `${project.title} leaf. ${voteCopy}. Cost $${project.costUsd}. ${options.provenanceLabel}`,
       childrenIds: [],
     };
   }
@@ -47,13 +52,16 @@ export function evaluateAst(options: {
   for (const category of CATEGORY_ORDER) {
     const project = projectList.find((item) => item.category === category);
     const ranking = project ? rankingById[project.id] : undefined;
+    const categoryWeight = options.categoryWeights[category] ?? initialCategoryWeights[category];
+    const categoryScore = ranking?.simulatedScore ?? 0;
+    const contribution = Number((categoryScore * categoryWeight).toFixed(3));
     nodes[CATEGORY_NODE_IDS[category]] = {
       id: CATEGORY_NODE_IDS[category],
       label: category.charAt(0) + category.slice(1).toLowerCase(),
       type: 'CATEGORY',
-      weight: options.categoryWeights[category] ?? initialCategoryWeights[category],
-      score: ranking?.simulatedScore ?? 0,
-      description: `Evaluates the ${category.toLowerCase()} proposal under the current policy weight.`,
+      weight: categoryWeight,
+      score: categoryScore,
+      description: `${category} category score ${categoryScore} under weight ${categoryWeight.toFixed(2)}. Weighted contribution is score × weight = ${contribution.toFixed(3)}.`,
       childrenIds: project ? [project.id] : [],
     };
   }
@@ -63,14 +71,15 @@ export function evaluateAst(options: {
       .reduce((sum, row) => sum + row.simulatedScore * (options.categoryWeights[row.category] ?? 0), 0)
       .toFixed(2)
   );
+  const cutoffRatio = options.budget.cumulativeSpendUsd / DISTRICT_BUDGET_CAP_USD;
 
   nodes['node-budget-cutoff'] = {
     id: 'node-budget-cutoff',
     label: 'Budget Cutoff',
     type: 'BUDGET_CUTOFF',
     weight: 1,
-    score: options.budget.cumulativeSpendUsd / DISTRICT_BUDGET_CAP_USD,
-    description: `Funds highest-ranked affordable projects until the $${DISTRICT_BUDGET_CAP_USD} cap. Remaining $${options.budget.remainingUsd}. Shortfall versus all proposals: $${options.budget.shortfallUsd}.`,
+    score: cutoffRatio,
+    description: `Budget cutoff output ${Number(cutoffRatio.toFixed(2))} is allocated spend $${options.budget.cumulativeSpendUsd} divided by the $${DISTRICT_BUDGET_CAP_USD} cap. Remaining $${options.budget.remainingUsd}. Shortfall versus all proposals: $${options.budget.shortfallUsd}. This sibling node does not enter the root score of ${districtScore}.`,
     childrenIds: [],
   };
 
@@ -81,7 +90,7 @@ export function evaluateAst(options: {
     operator: 'WEIGHTED_SUM',
     weight: 1,
     score: districtScore,
-    description: 'Aggregates category scores using the current policy weights.',
+    description: `This operator adds category contributions using the current policy weights. Output ${districtScore}.`,
     childrenIds: CATEGORY_ORDER.map((category) => CATEGORY_NODE_IDS[category]),
   };
 
@@ -92,7 +101,7 @@ export function evaluateAst(options: {
     operator: 'WEIGHTED_SUM',
     weight: 1,
     score: districtScore,
-    description: `Decision root. ${options.provenanceLabel}`,
+    description: `Decision root output ${districtScore} is the weighted sum of category scores: sum(project score × category weight). The budget cutoff is a sibling node and does not enter this score. ${options.provenanceLabel}`,
     childrenIds: ['node-op-weighted-sum', 'node-budget-cutoff'],
   };
 

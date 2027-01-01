@@ -71,7 +71,10 @@ export function ProjectBriefing({ projects }: ProjectBriefingProps) {
                 <p className="bb-tabular" style={{ margin: 0, color: 'var(--bb-secondary)', fontSize: '0.75rem' }}>
                   {project.category} · ${(project.costUsd / 1_000_000).toFixed(1)}M
                 </p>
-                <p style={{ margin: '8px 0', fontSize: '0.85rem' }}>{project.impactSummary}</p>
+                <p style={{ margin: '8px 0', fontSize: '0.85rem' }}>
+                  <span className="bb-tabular" style={{ color: 'var(--bb-secondary)' }}>Demo claim: </span>
+                  {project.impactSummary}
+                </p>
                 <Button variant="secondary" onClick={() => setOpenId(project.id)}>Open detail</Button>
               </article>
             ))}
@@ -82,7 +85,10 @@ export function ProjectBriefing({ projects }: ProjectBriefingProps) {
         {selected ? (
           <>
             <p className="bb-tabular">{selected.category} · ${(selected.costUsd / 1_000_000).toFixed(1)}M · {selected.votes} seeded votes</p>
-            <p>{selected.detailedDescription}</p>
+            <p>
+              <span className="bb-tabular" style={{ color: 'var(--bb-secondary)' }}>Demo claim: </span>
+              {selected.detailedDescription}
+            </p>
           </>
         ) : null}
       </Drawer>

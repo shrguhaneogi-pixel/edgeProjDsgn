@@ -61,7 +61,7 @@ export const PersonalSummary: React.FC<PersonalSummaryProps> = ({
                 {row.uncertain ? ' | UNCERTAIN' : ''}
               </div>
             </div>
-            <DataBadge kind={statusById[project.id]?.status === 'funded' ? 'Funded' : 'Over Cap'} />
+            <DataBadge kind={statusById[project.id]?.status === 'funded' ? 'Funded' : 'Unfunded'} />
             <span className="bb-tabular">${(project.costUsd / 1_000_000).toFixed(1)}M</span>
           </div>
         ))}

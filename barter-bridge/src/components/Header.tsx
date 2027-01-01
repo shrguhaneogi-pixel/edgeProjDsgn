@@ -39,7 +39,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="bb-scarcity bb-tabular">
         <span>${(DISTRICT_BUDGET_CAP_USD / 1_000_000).toFixed(1)}M District Cap</span>
         <span>vs ${(TOTAL_PROPOSAL_COST_USD / 1_000_000).toFixed(1)}M Proposed</span>
-        <span>${(FUNDING_SHORTFALL_USD / 1_000_000).toFixed(1)}M Shortfall</span>
+        <span>${(FUNDING_SHORTFALL_USD / 1_000_000).toFixed(1)}M Shortfall versus proposals</span>
         <DataBadge kind="Seeded Demo" />
       </div>
 

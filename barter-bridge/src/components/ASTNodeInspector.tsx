@@ -11,14 +11,6 @@ interface ASTNodeInspectorProps {
   onTogglePersonal: (value: boolean) => void;
 }
 
-function plainLanguage(node: ASTNode): string {
-  if (node.type === 'ROOT') return 'This is the district decision root. It combines category scores and the budget cutoff.';
-  if (node.type === 'CATEGORY') return `This category currently contributes weight ${node.weight.toFixed(2)} and score ${node.score}.`;
-  if (node.type === 'PROJECT_LEAF') return `This proposal currently evaluates to ${node.score} under the active policy weight.`;
-  if (node.type === 'BUDGET_CUTOFF') return node.description;
-  return 'This operator adds the category scores using the current policy weights.';
-}
-
 export const ASTNodeInspector: React.FC<ASTNodeInspectorProps> = ({
   selectedNode,
   categoryWeights,
@@ -44,7 +36,7 @@ export const ASTNodeInspector: React.FC<ASTNodeInspectorProps> = ({
         <div>
           <p className="bb-tabular" style={{ margin: 0, color: 'var(--bb-secondary)' }}>{selectedNode.type}</p>
           <strong>{selectedNode.label}</strong>
-          <p>{plainLanguage(selectedNode)}</p>
+          <p>{selectedNode.description}</p>
           <p className="bb-tabular">Weight {selectedNode.weight.toFixed(2)} · Output {selectedNode.score}</p>
         </div>
       ) : (

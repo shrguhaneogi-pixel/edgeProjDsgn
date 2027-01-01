@@ -16,6 +16,8 @@ import { MethodologyDrawer } from './components/MethodologyDrawer';
 import { Button, DataBadge, SegmentedControl, SurfacePanel } from './components/ui';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { ComparisonMode } from './data/projects';
+import { solveBudgetCutoff } from './engine/budget';
+import { weightsMatchBaseline } from './engine/simulation';
 
 export default function App() {
   const [state, dispatch] = useReducer(appReducer, initialAppState);
@@ -35,6 +37,11 @@ export default function App() {
   const canViewSummary = surveyComplete(state.userChoices, state.comparisons);
   const studioMode: StudioMode =
     state.viewMode === 'ADMIN_AST' || state.viewMode === 'ACCESSIBLE_TREE' ? 'simulate' : 'decide';
+  const baselineBudget = solveBudgetCutoff(
+    state.baselineRankings.map((row) => ({ projectId: row.projectId, costUsd: row.costUsd ?? 0 }))
+  );
+  const rankingProvenance = state.rankings[0]?.provenance ?? 'seeded-district';
+  const baselineWeightsActive = weightsMatchBaseline(state.categoryWeights) && !state.includePersonalInSimulation;
 
   const handleSelectChoice = (projectId: string) => {
     if (!currentComparison) return;
@@ -167,11 +174,16 @@ export default function App() {
                 <SurfacePanel variant="hairline" style={{ padding: 16, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
                   <DataBadge kind="Seeded Demo" />
                   <span>Seeded District Baseline stays fixed.</span>
-                  <DataBadge kind="Simulated" />
-                  <span>Simulated Policy Outcome uses current weights{state.includePersonalInSimulation ? ' and your blended ballot' : ''}.</span>
+                  <DataBadge kind={rankingProvenance === 'simulated' ? 'Simulated' : 'Seeded Demo'} />
+                  <span>
+                    Current ranking provenance: {rankingProvenance}.
+                    {baselineWeightsActive
+                      ? ' Policy weights match the seeded baseline, so district scores stay at the seeded demo values.'
+                      : ` Simulated Policy Outcome uses current weights${state.includePersonalInSimulation ? ' and your blended ballot' : ''}.`}
+                  </span>
                 </SurfacePanel>
                 <div className="bb-sim-grid">
-                  <RankingChart rankings={state.rankings} budget={state.budget} />
+                  <RankingChart rankings={state.rankings} budget={state.budget} baselineBudget={baselineBudget} />
                   <ASTNodeInspector
                     selectedNode={selectedNode}
                     categoryWeights={state.categoryWeights}
