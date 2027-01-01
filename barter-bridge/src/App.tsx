@@ -1,7 +1,9 @@
-import { useReducer } from 'react';
+import { useEffect, useReducer, useState } from 'react';
+import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
+import { applyTheme, persistTheme, readResolvedTheme, subscribeTheme } from './design/theme';
+import { BbTheme } from './design/tokens';
 import { initialAppState, appReducer, surveyComplete } from './state/appReducer';
-import { demoComparisons } from './data/demoDistrictData';
-import { Header } from './components/Header';
+import { Header, StudioMode } from './components/Header';
 import { EcosystemNav } from './components/EcosystemNav';
 import { PairwiseChoiceCard } from './components/PairwiseChoiceCard';
 import { PersonalSummary } from './components/PersonalSummary';
@@ -9,205 +11,202 @@ import { ASTCanvasSVG } from './components/ASTCanvasSVG';
 import { ASTNodeInspector } from './components/ASTNodeInspector';
 import { RankingChart } from './components/RankingChart';
 import { ARIATreeFallback } from './components/ARIATreeFallback';
-import { TestRunnerModal } from './components/TestRunnerModal';
-import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
+import { ProjectBriefing } from './components/ProjectBriefing';
+import { MethodologyDrawer } from './components/MethodologyDrawer';
+import { Button, DataBadge, SegmentedControl, SurfacePanel } from './components/ui';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ComparisonMode } from './data/projects';
 
 export default function App() {
   const [state, dispatch] = useReducer(appReducer, initialAppState);
+  const [theme, setTheme] = useState<BbTheme>(() =>
+    typeof document === 'undefined' ? 'light' : readResolvedTheme()
+  );
+  const [methodologyOpen, setMethodologyOpen] = useState(false);
 
-  const currentComparison = demoComparisons[state.currentSurveyStep - 1] || demoComparisons[0];
+  useEffect(() => {
+    applyTheme(readResolvedTheme());
+    return subscribeTheme(setTheme);
+  }, []);
+
+  const currentComparison = state.comparisons[state.currentSurveyStep - 1] || state.comparisons[0];
   const selectedNode = state.selectedNodeId ? state.astNodes[state.selectedNodeId] || null : null;
-  const currentSelectedChoice = state.userChoices[currentComparison.id];
-  const canViewSummary = surveyComplete(state.userChoices);
+  const currentSelectedChoice = currentComparison ? state.userChoices[currentComparison.id] : undefined;
+  const canViewSummary = surveyComplete(state.userChoices, state.comparisons);
+  const studioMode: StudioMode =
+    state.viewMode === 'ADMIN_AST' || state.viewMode === 'ACCESSIBLE_TREE' ? 'simulate' : 'decide';
 
   const handleSelectChoice = (projectId: string) => {
+    if (!currentComparison) return;
     dispatch({
       type: 'RECORD_CHOICE',
       payload: { stepId: currentComparison.id, selectedProjectId: projectId },
     });
   };
 
+  useEffect(() => {
+    if (studioMode !== 'decide' || !currentComparison) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (event.defaultPrevented) return;
+      if (methodologyOpen) return;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (target?.closest('[role="radiogroup"], [role="dialog"]')) return;
+      if (event.key === 'a' || event.key === 'A' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        handleSelectChoice(currentComparison.projectA.id);
+      }
+      if (event.key === 'b' || event.key === 'B' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        handleSelectChoice(currentComparison.projectB.id);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [studioMode, currentComparison, methodologyOpen]);
+
   return (
-    <div style={{ minHeight: '100vh', background: '#F9F8F6', color: '#18181B', display: 'flex', flexDirection: 'column' }}>
-      {/* Ecosystem Navigation */}
-      <EcosystemNav currentApp="barter-bridge" />
-
-      {/* Navigation Header */}
-      <Header
-        viewMode={state.viewMode}
-        canViewSummary={canViewSummary}
-        onSetViewMode={(mode) => dispatch({ type: 'SET_VIEW_MODE', payload: mode })}
-        onOpenTestRunner={() => dispatch({ type: 'TOGGLE_TEST_MODAL' })}
-      />
-
-      {/* Main Content Body */}
-      <main style={{ flex: 1, padding: '24px', maxWidth: '1400px', margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
-        {/* VIEW 1: RESIDENT FORCED-CHOICE SURVEY */}
-        {state.viewMode === 'RESIDENT_SURVEY' && (
-          <div className="motion-view-stage">
-          <div className="motion-view-enter" style={{ display: 'flex', flexDirection: 'column', gap: '20px', alignItems: 'center' }}>
-            <p style={{ margin: 0 }}>Choose one project in each of the {demoComparisons.length} pairs. Your choices stay in this browser session.</p>
-            <div key={state.currentSurveyStep} className="motion-step-enter" style={{ width: '100%' }}>
-            <PairwiseChoiceCard
-              comparison={currentComparison}
-              selectedProjectId={currentSelectedChoice}
-              onSelectOption={handleSelectChoice}
-              currentStep={state.currentSurveyStep}
-              totalSteps={demoComparisons.length}
-            />
-            </div>
-
-            {/* Step Navigation Controls */}
-            <div style={{ display: 'flex', gap: '12px', maxWidth: '800px', width: '100%', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-              <button
-                onClick={() => dispatch({ type: 'SET_SURVEY_STEP', payload: state.currentSurveyStep - 1 })}
-                disabled={state.currentSurveyStep === 1}
-                style={{
-                  background: '#FFFFFF',
-                  color: state.currentSurveyStep === 1 ? '#A1A1AA' : '#18181B',
-                  border: '2px solid #000000',
-                  padding: '10px 16px',
-                  fontWeight: 700,
-                  fontFamily: 'Space Grotesk, sans-serif',
-                  fontSize: '0.875rem',
-                  cursor: state.currentSurveyStep === 1 ? 'not-allowed' : 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                <ArrowLeft size={16} /> PREVIOUS STEP
-              </button>
-
-              <button
-                onClick={() => dispatch({ type: 'RESET_SURVEY' })}
-                style={{
-                  background: '#FFFFFF',
-                  color: '#71717A',
-                  border: '2px solid #000000',
-                  padding: '10px 16px',
-                  fontSize: '0.85rem',
-                  fontFamily: 'Space Grotesk, sans-serif',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                <RotateCcw size={14} /> RESET SURVEY
-              </button>
-
-              {state.currentSurveyStep < demoComparisons.length ? (
-                <button
-                  onClick={() => dispatch({ type: 'SET_SURVEY_STEP', payload: state.currentSurveyStep + 1 })}
-                  disabled={!currentSelectedChoice}
-                  style={{
-                    background: currentSelectedChoice ? '#B2FF05' : '#E4E4E7',
-                    color: '#000000',
-                    border: '2px solid #000000',
-                    padding: '10px 20px',
-                    fontWeight: 700,
-                    fontFamily: 'Space Grotesk, sans-serif',
-                    fontSize: '0.875rem',
-                    cursor: currentSelectedChoice ? 'pointer' : 'not-allowed',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                  }}
-                >
-                  NEXT STEP <ArrowRight size={16} />
-                </button>
-              ) : (
-                <button
-                  onClick={() => dispatch({ type: 'SET_VIEW_MODE', payload: 'PERSONAL_SUMMARY' })}
-                  disabled={!canViewSummary}
-                  style={{
-                    background: canViewSummary ? '#10B981' : '#E4E4E7',
-                    color: '#000000',
-                    border: '2px solid #000000',
-                    padding: '10px 20px',
-                    fontWeight: 700,
-                    fontFamily: 'Space Grotesk, sans-serif',
-                    fontSize: '0.875rem',
-                    cursor: canViewSummary ? 'pointer' : 'not-allowed',
-                  }}
-                >
-                  VIEW MY SUMMARY
-                </button>
-              )}
-            </div>
-          </div>
-          </div>
-        )}
-
-        {/* VIEW 2: PERSONAL PRIORITY SUMMARY */}
-        {state.viewMode === 'PERSONAL_SUMMARY' && (
-          <div className="motion-view-stage">
-          <div className="motion-view-enter">
-          <PersonalSummary
-            userChoices={state.userChoices}
-            projects={state.projects}
-            onRestartSurvey={() => dispatch({ type: 'RESET_SURVEY' })}
-            onViewAST={() => dispatch({ type: 'SET_VIEW_MODE', payload: 'ADMIN_AST' })}
+    <MotionConfig reducedMotion="user">
+      <LazyMotion features={domAnimation}>
+        <div className="bb-app" style={{ display: 'flex', flexDirection: 'column' }}>
+          <EcosystemNav currentApp="barter-bridge" />
+          <Header
+            mode={studioMode}
+            themeLabel={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+            onSetMode={(mode) =>
+              dispatch({ type: 'SET_VIEW_MODE', payload: mode === 'simulate' ? 'ADMIN_AST' : 'RESIDENT_SURVEY' })
+            }
+            onOpenMethodology={() => setMethodologyOpen(true)}
+            onReset={() => dispatch({ type: 'RESET_SURVEY' })}
+            onToggleTheme={() => {
+              const next = theme === 'dark' ? 'light' : 'dark';
+              persistTheme(next);
+              setTheme(next);
+            }}
           />
-          </div>
-          </div>
-        )}
 
-        {/* VIEW 3: ADMIN AST WORKSPACE */}
-        {state.viewMode === 'ADMIN_AST' && (
-          <div className="motion-view-stage">
-          <div className="motion-view-enter" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '24px' }}>
-            {/* Left 3.5 Columns: District Rankings */}
-            <div style={{ minWidth: 0 }}>
-              <RankingChart rankings={state.rankings} />
-            </div>
+          <main className="bb-studio" style={{ flex: 1 }}>
+            {studioMode === 'decide' && currentComparison && (
+              <>
+                <ProjectBriefing projects={state.projects} />
+                <div className="bb-decide-grid">
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                      <SegmentedControl
+                        label="Comparison schedule"
+                        value={state.comparisonMode}
+                        options={[
+                          { id: 'quick', label: '5-pair quick pass' },
+                          { id: 'full', label: '10-pair full pass' },
+                        ]}
+                        onChange={(mode: ComparisonMode) => dispatch({ type: 'SET_COMPARISON_MODE', payload: mode })}
+                      />
+                      <span className="bb-tabular">
+                        {Object.keys(state.userChoices).length}/{state.comparisons.length} choices recorded
+                      </span>
+                    </div>
+                    <p style={{ margin: 0 }}>
+                      Choose one project in each pair. Use A/B or Left/Right arrows. You can go back and edit a previous choice.
+                    </p>
+                    <PairwiseChoiceCard
+                      comparison={currentComparison}
+                      selectedProjectId={currentSelectedChoice}
+                      onSelectOption={handleSelectChoice}
+                      currentStep={state.currentSurveyStep}
+                      totalSteps={state.comparisons.length}
+                    />
+                    <div style={{ display: 'flex', gap: 12, justifyContent: 'space-between', flexWrap: 'wrap' }}>
+                      <Button
+                        variant="secondary"
+                        onClick={() => dispatch({ type: 'SET_SURVEY_STEP', payload: state.currentSurveyStep - 1 })}
+                        disabled={state.currentSurveyStep === 1}
+                      >
+                        <ArrowLeft size={16} aria-hidden="true" /> Previous
+                      </Button>
+                      {state.currentSurveyStep < state.comparisons.length ? (
+                        <Button
+                          variant="primary"
+                          onClick={() => dispatch({ type: 'SET_SURVEY_STEP', payload: state.currentSurveyStep + 1 })}
+                          disabled={!currentSelectedChoice}
+                        >
+                          Next <ArrowRight size={16} aria-hidden="true" />
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="primary"
+                          onClick={() => dispatch({ type: 'SET_VIEW_MODE', payload: 'PERSONAL_SUMMARY' })}
+                          disabled={!canViewSummary}
+                        >
+                          Review personal priorities
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                  <div>
+                    {canViewSummary ? (
+                      <PersonalSummary
+                        userChoices={state.userChoices}
+                        projects={state.projects}
+                        comparisons={state.comparisons}
+                        onRestartSurvey={() => dispatch({ type: 'RESET_SURVEY' })}
+                        onViewAST={() => dispatch({ type: 'SET_VIEW_MODE', payload: 'ADMIN_AST' })}
+                      />
+                    ) : (
+                      <SurfacePanel variant="hairline" style={{ padding: 16 }}>
+                        <DataBadge kind="Personal" />
+                        <p>Finish every pair to unlock the Bradley-Terry ranking, tie flags, and personal $5.0M cutoff.</p>
+                      </SurfacePanel>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
 
-            {/* Center 5 Columns: AST Canvas */}
-            <div style={{ minWidth: 0 }}>
-              <ASTCanvasSVG
-                nodes={state.astNodes}
-                selectedNodeId={state.selectedNodeId}
-                onSelectNode={(id) => dispatch({ type: 'SELECT_AST_NODE', payload: id })}
-              />
-            </div>
+            {studioMode === 'simulate' && (
+              <>
+                <SurfacePanel variant="hairline" style={{ padding: 16, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <DataBadge kind="Seeded Demo" />
+                  <span>Seeded District Baseline stays fixed.</span>
+                  <DataBadge kind="Simulated" />
+                  <span>Simulated Policy Outcome uses current weights{state.includePersonalInSimulation ? ' and your blended ballot' : ''}.</span>
+                </SurfacePanel>
+                <div className="bb-sim-grid">
+                  <RankingChart rankings={state.rankings} budget={state.budget} />
+                  <ASTNodeInspector
+                    selectedNode={selectedNode}
+                    categoryWeights={state.categoryWeights}
+                    includePersonalInSimulation={state.includePersonalInSimulation}
+                    canBlendPersonal={canViewSummary}
+                    onWeightChange={(cat, w) =>
+                      dispatch({ type: 'UPDATE_CATEGORY_WEIGHT', payload: { category: cat, weight: w } })
+                    }
+                    onResetWeights={() => dispatch({ type: 'RESET_SIMULATION_WEIGHTS' })}
+                    onTogglePersonal={(value) => dispatch({ type: 'SET_INCLUDE_PERSONAL', payload: value })}
+                  />
+                </div>
+                <ASTCanvasSVG
+                  nodes={state.astNodes}
+                  selectedNodeId={state.selectedNodeId}
+                  onSelectNode={(id) => dispatch({ type: 'SELECT_AST_NODE', payload: id })}
+                />
+                <div className="bb-ast-fallback-mobile">
+                  <ARIATreeFallback
+                    nodes={state.astNodes}
+                    selectedNodeId={state.selectedNodeId}
+                    onSelectNode={(id) => dispatch({ type: 'SELECT_AST_NODE', payload: id })}
+                  />
+                </div>
+              </>
+            )}
+          </main>
 
-            {/* Right 3.5 Columns: Node Inspector */}
-            <div style={{ minWidth: 0 }}>
-              <ASTNodeInspector
-                selectedNode={selectedNode}
-                categoryWeights={state.categoryWeights}
-                onWeightChange={(cat, w) =>
-                  dispatch({ type: 'UPDATE_CATEGORY_WEIGHT', payload: { category: cat, weight: w } })
-                }
-                onResetWeights={() => dispatch({ type: 'RESET_SIMULATION_WEIGHTS' })}
-              />
-            </div>
-          </div>
-          </div>
-        )}
+          <footer className="bb-tabular" style={{ borderTop: '1px solid var(--bb-hairline)', padding: '16px 24px', textAlign: 'center', fontSize: '0.75rem', color: 'var(--bb-secondary)' }}>
+            Civic budget prioritization studio. Seeded demo data stays local to this session.
+          </footer>
 
-        {/* VIEW 4: ACCESSIBLE ARIA TREE VIEW */}
-        {state.viewMode === 'ACCESSIBLE_TREE' && (
-          <div className="motion-view-stage">
-          <div className="motion-view-enter">
-          <ARIATreeFallback
-            nodes={state.astNodes}
-            selectedNodeId={state.selectedNodeId}
-            onSelectNode={(id) => dispatch({ type: 'SELECT_AST_NODE', payload: id })}
-          />
-          </div>
-          </div>
-        )}
-      </main>
-
-      {/* Footer */}
-      <footer style={{ background: '#FFFFFF', borderTop: '2px solid #000000', padding: '16px 24px', textAlign: 'center', fontSize: '0.75rem', color: '#71717A', fontFamily: 'JetBrains Mono, monospace' }}>
-        THE BARTER BRIDGE v1.0 // CIVIC PREFERENCE AST ENGINE
-      </footer>
-
-      {/* Interactive Unit Test Runner Modal */}
-      <TestRunnerModal isOpen={state.isTestModalOpen} onClose={() => dispatch({ type: 'TOGGLE_TEST_MODAL' })} />
-    </div>
+          <MethodologyDrawer open={methodologyOpen} onClose={() => setMethodologyOpen(false)} />
+        </div>
+      </LazyMotion>
+    </MotionConfig>
   );
 }

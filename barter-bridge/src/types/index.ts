@@ -10,6 +10,7 @@ export interface DistrictProject {
   impactSummary: string;
   detailedDescription: string;
   votes: number;
+  provenance?: 'personal' | 'seeded-district' | 'simulated';
 }
 
 export interface PairwiseComparison {
@@ -20,7 +21,7 @@ export interface PairwiseComparison {
   tradeoffRationale: string;
 }
 
-export type ASTNodeType = 'ROOT' | 'OPERATOR' | 'CATEGORY' | 'PROJECT_LEAF';
+export type ASTNodeType = 'ROOT' | 'OPERATOR' | 'CATEGORY' | 'PROJECT_LEAF' | 'BUDGET_CUTOFF';
 export type ASTOperator = 'WEIGHTED_SUM' | 'AND' | 'THRESHOLD_FILTER';
 
 export interface ASTNode {
@@ -40,9 +41,11 @@ export interface DistrictRanking {
   projectTitle: string;
   category: ProjectCategory;
   votes: number;
+  costUsd?: number;
   baselineScore: number;
   simulatedScore: number;
   rankBaseline: number;
   rankSimulated: number;
   rankDiff: number; // e.g. +1, -2
+  provenance?: 'personal' | 'seeded-district' | 'simulated';
 }

@@ -1,165 +1,63 @@
 import React from 'react';
-import { ViewMode } from '../types/stateModel';
-import { Scale, Layers, UserCheck, FileText, FlaskConical } from 'lucide-react';
+import { DISTRICT_BUDGET_CAP_USD, FUNDING_SHORTFALL_USD, TOTAL_PROPOSAL_COST_USD } from '../data/projects';
+import { Button, DataBadge, SegmentedControl, Tooltip } from './ui';
+
+export type StudioMode = 'decide' | 'simulate';
 
 interface HeaderProps {
-  viewMode: ViewMode;
-  canViewSummary: boolean;
-  onSetViewMode: (mode: ViewMode) => void;
-  onOpenTestRunner: () => void;
+  mode: StudioMode;
+  themeLabel: string;
+  onSetMode: (mode: StudioMode) => void;
+  onOpenMethodology: () => void;
+  onReset: () => void;
+  onToggleTheme: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
-  viewMode,
-  canViewSummary,
-  onSetViewMode,
-  onOpenTestRunner,
+  mode,
+  themeLabel,
+  onSetMode,
+  onOpenMethodology,
+  onReset,
+  onToggleTheme,
 }) => {
   return (
-    <header
-      style={{
-        background: '#FFFFFF',
-        borderBottom: '2px solid #000000',
-        padding: '16px 24px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '12px',
-        boxShadow: '0 2px 0px #000000',
-      }}
-    >
-      {/* Brand & District Title */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-        <div style={{ background: '#B2FF05', border: '2px solid #000000', padding: '8px', display: 'flex' }}>
-          <Scale size={20} color="#000000" />
+    <header className="bb-studio-header">
+      <div className="bb-brand">
+        <div className="bb-brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 22 22">
+            <path d="M2 16 C6 16, 7 6, 11 6 C15 6, 16 16, 20 16" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M2 16 H20" stroke="currentColor" strokeWidth="1.4" />
+          </svg>
         </div>
         <div>
-          <h1 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, fontFamily: 'Space Grotesk, sans-serif', color: '#18181B' }}>
-            THE BARTER BRIDGE
-          </h1>
-          <span style={{ fontSize: '0.75rem', color: '#71717A', fontFamily: 'JetBrains Mono, monospace' }}>
-            CIVIC PREFERENCE AST ENGINE // DISTRICT 4 CONSULTATION
-          </span>
+          <h1 className="bb-display" style={{ margin: 0, fontSize: '1.7rem' }}>Barter Bridge</h1>
+          <p style={{ margin: 0, color: 'var(--bb-secondary)', fontSize: '0.85rem' }}>Civic Budget Prioritization Studio</p>
         </div>
       </div>
 
-      {/* Budget Allocation Pill */}
-      <div
-        style={{
-          background: '#F9F8F6',
-          border: '2px solid #000000',
-          padding: '4px 12px',
-          fontSize: '0.8rem',
-          fontFamily: 'JetBrains Mono, monospace',
-          fontWeight: 700,
-        }}
-      >
-        DISTRICT BUDGET: $5,000,000 USD
+      <div className="bb-scarcity bb-tabular">
+        <span>${(DISTRICT_BUDGET_CAP_USD / 1_000_000).toFixed(1)}M District Cap</span>
+        <span>vs ${(TOTAL_PROPOSAL_COST_USD / 1_000_000).toFixed(1)}M Proposed</span>
+        <span>${(FUNDING_SHORTFALL_USD / 1_000_000).toFixed(1)}M Shortfall</span>
+        <DataBadge kind="Seeded Demo" />
       </div>
 
-      {/* View Mode Navigation Buttons */}
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-        <button
-          onClick={() => onSetViewMode('RESIDENT_SURVEY')}
-          style={{
-            background: viewMode === 'RESIDENT_SURVEY' ? '#B2FF05' : '#FFFFFF',
-            color: '#000000',
-            border: '2px solid #000000',
-            padding: '6px 12px',
-            fontSize: '0.8rem',
-            fontFamily: 'Space Grotesk, sans-serif',
-            fontWeight: 700,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
-        >
-          <Layers size={14} />
-          SURVEY FLOW
-        </button>
-
-        <button
-          onClick={() => onSetViewMode('PERSONAL_SUMMARY')}
-          disabled={!canViewSummary}
-          style={{
-            background: viewMode === 'PERSONAL_SUMMARY' ? '#B2FF05' : '#FFFFFF',
-            color: canViewSummary ? '#000000' : '#71717A',
-            border: '2px solid #000000',
-            padding: '6px 12px',
-            fontSize: '0.8rem',
-            fontFamily: 'Space Grotesk, sans-serif',
-            fontWeight: 700,
-            cursor: canViewSummary ? 'pointer' : 'not-allowed',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
-        >
-          <UserCheck size={14} />
-          MY SUMMARY
-        </button>
-
-        <button
-          onClick={() => onSetViewMode('ADMIN_AST')}
-          style={{
-            background: viewMode === 'ADMIN_AST' ? '#B2FF05' : '#FFFFFF',
-            color: '#000000',
-            border: '2px solid #000000',
-            padding: '6px 12px',
-            fontSize: '0.8rem',
-            fontFamily: 'Space Grotesk, sans-serif',
-            fontWeight: 700,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
-        >
-          <Scale size={14} />
-          ADMIN AST
-        </button>
-
-        <button
-          onClick={() => onSetViewMode('ACCESSIBLE_TREE')}
-          style={{
-            background: viewMode === 'ACCESSIBLE_TREE' ? '#B2FF05' : '#FFFFFF',
-            color: '#000000',
-            border: '2px solid #000000',
-            padding: '6px 12px',
-            fontSize: '0.8rem',
-            fontFamily: 'Space Grotesk, sans-serif',
-            fontWeight: 700,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
-        >
-          <FileText size={14} />
-          ARIA TREE
-        </button>
-
-        <button
-          onClick={onOpenTestRunner}
-          style={{
-            background: '#18181B',
-            color: '#B2FF05',
-            border: '2px solid #000000',
-            padding: '6px 12px',
-            fontSize: '0.8rem',
-            fontFamily: 'Space Grotesk, sans-serif',
-            fontWeight: 700,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
-        >
-          <FlaskConical size={14} />
-          RUN TESTS
-        </button>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        <SegmentedControl
+          label="Studio mode"
+          value={mode}
+          options={[
+            { id: 'decide', label: '1. Decide' },
+            { id: 'simulate', label: '2. Simulate & Inspect' },
+          ]}
+          onChange={onSetMode}
+        />
+        <Button variant="secondary" onClick={onOpenMethodology}>Methodology</Button>
+        <Button variant="ghost" onClick={onReset}>Reset</Button>
+        <Tooltip content="Standalone theme fallback. Hub pages also write edge-theme.">
+          <Button variant="ghost" onClick={onToggleTheme} aria-label={themeLabel}>{themeLabel}</Button>
+        </Tooltip>
       </div>
     </header>
   );

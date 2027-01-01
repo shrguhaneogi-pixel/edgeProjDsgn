@@ -16,18 +16,25 @@ test('tree keyboard helper moves through the visible AST order', () => {
     'node-root',
     'node-op-weighted-sum',
     'node-cat-safety',
+    'proj-safety-1',
     'node-cat-sust',
+    'proj-sust-2',
     'node-cat-health',
+    'proj-health-4',
     'node-cat-infra',
+    'proj-infra-3',
     'node-cat-edu',
+    'proj-edu-5',
+    'node-budget-cutoff',
   ]);
   const parents = tree.parentMap(demoASTNodes);
   const children = Object.fromEntries(Object.values(demoASTNodes).map((node) => [node.id, node.childrenIds ?? []]));
   assert.equal(tree.nextTreeFocusId(ids, 'node-root', 'ArrowDown', parents, children), 'node-op-weighted-sum');
-  assert.equal(tree.nextTreeFocusId(ids, 'node-cat-edu', 'ArrowDown', parents, children), 'node-cat-edu');
+  assert.equal(tree.nextTreeFocusId(ids, 'node-budget-cutoff', 'ArrowDown', parents, children), 'node-budget-cutoff');
+  assert.equal(tree.nextTreeFocusId(ids, 'node-cat-edu', 'ArrowDown', parents, children), 'proj-edu-5');
   assert.equal(tree.nextTreeFocusId(ids, 'node-cat-safety', 'ArrowUp', parents, children), 'node-op-weighted-sum');
   assert.equal(tree.nextTreeFocusId(ids, 'node-root', 'Home', parents, children), 'node-root');
-  assert.equal(tree.nextTreeFocusId(ids, 'node-root', 'End', parents, children), 'node-cat-edu');
+  assert.equal(tree.nextTreeFocusId(ids, 'node-root', 'End', parents, children), 'node-budget-cutoff');
   assert.equal(tree.nextTreeFocusId(ids, 'node-op-weighted-sum', 'ArrowRight', parents, children), 'node-cat-safety');
   assert.equal(tree.nextTreeFocusId(ids, 'node-cat-safety', 'ArrowLeft', parents, children), 'node-op-weighted-sum');
 });
@@ -46,6 +53,9 @@ test('accessible tree items are keyboard reachable and weight sliders are labell
     categoryWeights: initialCategoryWeights,
     onWeightChange() {},
     onResetWeights() {},
+    includePersonalInSimulation: false,
+    canBlendPersonal: false,
+    onTogglePersonal() {},
   }));
   for (const category of Object.keys(initialCategoryWeights)) {
     assert.match(inspector, new RegExp(`for="weight-${category}"`));

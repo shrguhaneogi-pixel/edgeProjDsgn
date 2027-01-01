@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./studio.css";
+
+@theme {
+  --color-bb-canvas: var(--bb-canvas);
+  --color-bb-paper: var(--bb-paper);
+  --color-bb-ink: var(--bb-ink);
+  --color-bb-secondary: var(--bb-secondary);
+  --color-bb-accent: var(--bb-accent);
+  --font-bb-serif: var(--bb-font-serif);
+  --font-bb-sans: var(--bb-font-sans);
+  --font-bb-mono: var(--bb-font-mono);
+}

@@ -9,12 +9,17 @@
     "typecheck": "tsc --noEmit",
     "test:demo": "node test-demo.mjs",
     "test:a11y": "node --test test-a11y.mjs",
+    "test:engine": "node --test test-engine.mjs",
+    "test": "npm run test:demo && npm run test:a11y && npm run test:engine",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "lucide-react": "^0.475.0",
+    "motion": "^15.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "lucide-react": "^0.475.0"
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@types/react": "^19.0.8",

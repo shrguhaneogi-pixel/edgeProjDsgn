@@ -52,7 +52,6 @@ export const ARIATreeFallback: React.FC<ARIATreeFallbackProps> = ({
     if (!node) return null;
 
     const isSelected = selectedNodeId === nodeId;
-    const paddingLeft = `${level * 24 + 16}px`;
 
     return (
       <li
@@ -60,6 +59,8 @@ export const ARIATreeFallback: React.FC<ARIATreeFallbackProps> = ({
         ref={(el) => {
           itemRefs.current[node.id] = el;
         }}
+        className="bb-tree-item"
+        data-level={level}
         role="treeitem"
         tabIndex={focusedId === node.id ? 0 : -1}
         aria-selected={isSelected}
@@ -69,30 +70,19 @@ export const ARIATreeFallback: React.FC<ARIATreeFallbackProps> = ({
           onSelectNode(node.id);
         }}
         onKeyDown={(e) => handleKeyDown(e, node.id)}
-        style={{
-          listStyle: 'none',
-          padding: '10px 16px',
-          paddingLeft,
-          background: isSelected ? '#B2FF05' : '#FFFFFF',
-          border: '1px solid #000000',
-          marginBottom: '6px',
-          borderRadius: '4px',
-          cursor: 'pointer',
-          fontFamily: 'JetBrains Mono, monospace',
-          fontSize: '0.85rem',
-        }}
+        style={{ marginLeft: level === 0 ? 0 : Math.min(level, 3) * 8 }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <div className="bb-tree-item-row">
           <div>
             <strong>[{node.type}]</strong> {node.label}
           </div>
           <div>
-            <span style={{ fontSize: '0.75rem', color: '#71717A' }}>BASELINE SCORE: {node.score}</span>
+            <span className="bb-tree-score">SCORE: {node.score}</span>
           </div>
         </div>
 
         {node.childrenIds && node.childrenIds.length > 0 && (
-          <ul role="group" style={{ padding: 0, marginTop: '8px', marginBottom: 0 }}>
+          <ul role="group" className="bb-tree-group">
             {node.childrenIds.map((childId) => renderTreeNode(childId, level + 1))}
           </ul>
         )}
@@ -101,25 +91,11 @@ export const ARIATreeFallback: React.FC<ARIATreeFallbackProps> = ({
   };
 
   return (
-    <div
-      style={{
-        background: '#FFFFFF',
-        border: '2px solid #000000',
-        boxShadow: '4px 4px 0px #000000',
-        borderRadius: '4px',
-        padding: '24px',
-        maxWidth: '900px',
-        margin: '0 auto',
-        boxSizing: 'border-box',
-        width: '100%',
-      }}
-    >
-      <div style={{ borderBottom: '2px solid #000000', paddingBottom: '12px', marginBottom: '16px' }}>
-        <h2 style={{ margin: 0, fontSize: '1.25rem', fontFamily: 'Space Grotesk, sans-serif', color: '#18181B' }}>
-          ACCESSIBLE AST DECISION TREEVIEW (WCAG 2.1 AA)
-        </h2>
-        <p style={{ color: '#71717A', fontSize: '0.875rem', marginTop: '4px' }}>
-          Full screen-reader compatible nested list hierarchy (`role="tree"`). Use `ArrowUp` / `ArrowDown` to navigate.
+    <div className="bb-tree-panel">
+      <div style={{ borderBottom: '1px solid var(--bb-hairline)', paddingBottom: '12px', marginBottom: '16px' }}>
+        <h2>Accessible AST decision tree</h2>
+        <p>
+          Nested list hierarchy for screen readers. Use ArrowUp / ArrowDown to navigate.
         </p>
       </div>
 
