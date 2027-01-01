@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>B · Computational Intelligence · Landing</title>
+  <link rel="stylesheet" href="./atelier.css" />
+</head>
+<body>
+  <div class="frame">
+    <div class="hud mono">
+      <span>BB-CI · INSTRUMENT 00</span>
+      <span>CAP 5.00 · PROPOSALS 7.40 · SHORTFALL 2.40</span>
+      <a href="./shell.html">OPEN STUDIO</a>
+    </div>
+    <section class="hero">
+      <aside class="readout">
+        <p class="mono">Measured scarcity</p>
+        <h1 class="serif">Read the loads before you choose.</h1>
+        <p>Each proposal is a catalog cost on a $5.0M span. Ranking and allocation stay inspectable.</p>
+        <div class="metric"><span>Proposal total</span><strong class="mono">$7.4M</strong></div>
+        <div class="metric"><span>Published cap</span><strong class="mono">$5.0M</strong></div>
+        <div class="metric"><span>Shortfall versus proposals</span><strong class="mono">$2.4M</strong></div>
+        <div class="metric"><span>Baseline allocation</span><strong class="mono">$4.80M</strong></div>
+        <div class="metric"><span>Remaining</span><strong class="mono">$0.20M</strong></div>
+      </aside>
+      <figure class="plot">
+        <p class="mono">FORCE DIAGRAM · COSTS AS LOADS · MILLIONS</p>
+        <svg viewBox="0 0 760 430" width="100%" height="430" role="img" aria-label="Force diagram of project costs on the civic span">
+          <line x1="40" y1="168" x2="720" y2="168" stroke="#102018" stroke-width="3"/>
+          <rect x="48" y="148" width="36" height="40" fill="#102018"/>
+          <rect x="676" y="148" width="36" height="40" fill="#102018"/>
+          <line x1="150" y1="168" x2="150" y2="210" stroke="#102018"/>
+          <rect x="126" y="210" width="48" height="84" fill="#1f6b4a"/>
+          <text x="118" y="314" font-size="11" font-family="IBM Plex Mono">FL 2.1</text>
+          <line x1="250" y1="168" x2="250" y2="210" stroke="#102018"/>
+          <rect x="226" y="210" width="48" height="60" fill="#1f6b4a"/>
+          <text x="218" y="314" font-size="11" font-family="IBM Plex Mono">CL 1.5</text>
+          <line x1="350" y1="168" x2="350" y2="210" stroke="#102018"/>
+          <rect x="326" y="210" width="48" height="72" fill="#9a3412"/>
+          <text x="318" y="314" font-size="11" font-family="IBM Plex Mono">SO 1.8</text>
+          <line x1="450" y1="168" x2="450" y2="210" stroke="#102018"/>
+          <rect x="426" y="210" width="48" height="48" fill="#1f6b4a"/>
+          <text x="418" y="314" font-size="11" font-family="IBM Plex Mono">RD 1.2</text>
+          <line x1="550" y1="168" x2="550" y2="210" stroke="#102018"/>
+          <rect x="526" y="210" width="48" height="32" fill="#9a3412"/>
+          <text x="518" y="314" font-size="11" font-family="IBM Plex Mono">LI 0.8</text>
+          <line x1="48" y1="360" x2="712" y2="360" stroke="#102018"/>
+          <rect x="48" y="352" width="664" height="16" fill="#c5d0c8"/>
+          <rect x="48" y="352" width="431" height="16" fill="#102018"/>
+          <line x1="496" y1="344" x2="496" y2="376" stroke="#9a3412" stroke-width="2"/>
+          <text x="48" y="398" font-size="11" font-family="IBM Plex Mono">0</text>
+          <text x="430" y="398" font-size="11" font-family="IBM Plex Mono">ALLOC 4.80</text>
+          <text x="478" y="340" font-size="11" font-family="IBM Plex Mono">CAP 5.0</text>
+          <text x="668" y="398" font-size="11" font-family="IBM Plex Mono">7.4</text>
+          <text x="48" y="40" font-size="12" font-family="IBM Plex Mono">GREEN FUNDED · CLAY SKIPPED OR UNFUNDED</text>
+        </svg>
+        <p class="note">Load heights are proportional to catalog cost. The lower ruler runs from $0 to proposal total $7.4M. Ink fill is baseline allocation $4.80M. The gap from allocation to the clay cap mark is remaining $0.20M. Only the pale span past the $5.0M cap is the $2.4M shortfall versus proposals.</p>
+      </figure>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,76 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif&display=swap");
+
+:root {
+  --plot: #e4ebe6;
+  --panel: #f6faf7;
+  --ink: #102018;
+  --grid: rgba(16, 32, 24, 0.09);
+  --line: #1f6b4a;
+  --alert: #9a3412;
+  --tick: #4b5d54;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; color: var(--ink); font-family: "IBM Plex Sans", sans-serif; background:
+  linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 20px 20px,
+  linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 20px 20px,
+  var(--plot); }
+a { color: inherit; text-decoration: none; }
+.mono { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+.serif { font-family: "Instrument Serif", serif; }
+
+.frame { min-height: 100vh; padding: 16px; }
+.hud {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--ink); color: #e7ece8; padding: 10px 14px; font-size: 12px;
+}
+.hud a { color: #d6f36a; }
+.hero { display: grid; grid-template-columns: 340px 1fr; gap: 14px; margin-top: 14px; }
+.readout, .plot, .panel, .side { background: var(--panel); border: 1px solid #c5d0c8; padding: 18px; }
+.readout h1 { font-size: 40px; line-height: 1; margin: 8px 0 14px; }
+.metric { display: flex; justify-content: space-between; border-top: 1px solid #c5d0c8; padding: 10px 0; gap: 12px; }
+.plot { min-height: 620px; }
+.note { color: var(--tick); font-size: 12px; margin-top: 10px; }
+
+.shell { display: grid; grid-template-rows: auto 1fr auto; min-height: 100vh; }
+.shell main { display: grid; grid-template-columns: 1fr 300px; gap: 12px; padding: 12px; }
+.chips { display: flex; gap: 8px; margin-top: 16px; }
+.chip, a.chip { display: inline-block; border: 1px solid var(--ink); padding: 6px 8px; font-family: "IBM Plex Mono", monospace; font-size: 12px; background: white; }
+.chip.on, a.chip.on { background: var(--ink); color: white; }
+
+.explorer { display: grid; grid-template-columns: 320px 1fr; min-height: 680px; background: var(--panel); border: 1px solid #c5d0c8; }
+.index { border-right: 1px solid #c5d0c8; }
+.row { display: grid; grid-template-columns: 36px 1fr auto; gap: 8px; padding: 14px 12px; border-bottom: 1px solid #d5ddd7; }
+.row.active { background: #dce8df; }
+.specimen { padding: 28px; }
+.specimen h2 { font-size: 34px; margin: 0 0 10px; line-height: 1.1; }
+.spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 22px; }
+.spec { border-top: 1px solid #c5d0c8; padding-top: 10px; }
+
+.district { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 12px; margin-top: 12px; }
+.waterfall { display: flex; align-items: flex-end; gap: 18px; height: 320px; padding: 18px 8px 8px; border-left: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.col { width: 78px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+.col b { display: block; background: var(--line); }
+.col.defer b { background: var(--alert); }
+.col span { display: block; margin-top: 8px; font-size: 11px; font-family: "IBM Plex Mono", monospace; }
+.cumul { margin-top: 16px; height: 18px; background: #d5ddd7; position: relative; }
+.cumul i { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
+.cumul em { position: absolute; top: -18px; font-style: normal; font-size: 11px; font-family: "IBM Plex Mono", monospace; }
+
+.studio-pair { display: grid; grid-template-columns: 1fr 56px 1fr; gap: 12px; margin-top: 20px; }
+.choice { border: 1px solid #c5d0c8; background: white; padding: 16px; min-height: 220px; }
+.choice button, .studio-actions button {
+  border: 1px solid var(--ink); background: var(--ink); color: white; padding: 8px 12px; font: 500 12px "IBM Plex Mono", monospace; cursor: pointer;
+}
+.studio-actions { display: flex; gap: 8px; margin-top: 12px; }
+.studio-actions button.ghost { background: white; color: var(--ink); }
+.engine { display: grid; grid-template-columns: 1fr 320px; gap: 12px; margin-top: 12px; }
+.graph svg { width: 100%; height: auto; }
+@media (max-width: 900px) {
+  .hero, .shell main, .explorer, .district, .engine, .studio-pair, .spec-grid { grid-template-columns: 1fr; }
+  .hud { flex-wrap: wrap; gap: 8px; }
+  .readout h1 { font-size: 32px; }
+}
+.graph { min-height: 640px; background: var(--panel); border: 1px solid #c5d0c8; padding: 20px; }
+.level { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.chip.root { background: var(--ink); color: white; }

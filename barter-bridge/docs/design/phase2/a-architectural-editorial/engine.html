@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>A · Architectural Editorial · Engine</title>
+  <link rel="stylesheet" href="./atelier.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <p class="kicker">Decision Engine</p>
+      <h1 class="serif">Figure</h1>
+      <p class="caption">Thirteen nodes. Seeded baseline. An accessible tree remains the reading path.</p>
+    </aside>
+    <main class="stage">
+      <section class="sheet">
+        <div class="ast">
+          <p class="kicker">Annotated drawing · existing AST</p>
+          <div class="tree">
+            <svg viewBox="0 0 760 430" role="img" aria-label="Thirteen-node decision tree with root 0.52 and cutoff sibling 0.96">
+              <g fill="none" stroke="#171512">
+                <path d="M380 42 V70 H250 V98"/>
+                <path d="M380 70 H560 V98"/>
+                <path d="M250 126 V154 H80 V182"/>
+                <path d="M250 154 H200 V182"/>
+                <path d="M250 154 H320 V182"/>
+                <path d="M250 154 H440 V182"/>
+                <path d="M250 154 H560 V182"/>
+                <path d="M80 214 V250"/>
+                <path d="M200 214 V250"/>
+                <path d="M320 214 V250"/>
+                <path d="M440 214 V250"/>
+                <path d="M560 214 V250"/>
+              </g>
+              <rect x="330" y="14" width="100" height="28" fill="#171512"/>
+              <text x="348" y="33" fill="#f3eee3" font-size="12" font-family="JetBrains Mono">ROOT 0.52</text>
+              <rect x="188" y="98" width="124" height="28" fill="#ece4d4" stroke="#171512"/>
+              <text x="198" y="117" font-size="11" font-family="JetBrains Mono">WEIGHTED_SUM</text>
+              <rect x="500" y="98" width="120" height="28" fill="#f3eee3" stroke="#171512"/>
+              <text x="512" y="117" font-size="11" font-family="JetBrains Mono">CUTOFF 0.96</text>
+              <rect x="36" y="182" width="88" height="32" fill="#f3eee3" stroke="#171512"/>
+              <text x="44" y="202" font-size="10" font-family="JetBrains Mono">SAFETY 0.183</text>
+              <rect x="156" y="182" width="88" height="32" fill="#f3eee3" stroke="#171512"/>
+              <text x="164" y="202" font-size="10" font-family="JetBrains Mono">SUST 0.133</text>
+              <rect x="276" y="182" width="88" height="32" fill="#f3eee3" stroke="#171512"/>
+              <text x="284" y="202" font-size="10" font-family="JetBrains Mono">HEALTH 0.108</text>
+              <rect x="396" y="182" width="88" height="32" fill="#f3eee3" stroke="#171512"/>
+              <text x="404" y="202" font-size="10" font-family="JetBrains Mono">INFRA 0.065</text>
+              <rect x="516" y="182" width="88" height="32" fill="#f3eee3" stroke="#171512"/>
+              <text x="524" y="202" font-size="10" font-family="JetBrains Mono">EDU 0.033</text>
+              <rect x="28" y="250" width="104" height="48" fill="#f3eee3" stroke="#171512"/>
+              <text x="36" y="270" font-size="10" font-family="JetBrains Mono">Flood 0.61</text>
+              <text x="36" y="286" font-size="10" font-family="JetBrains Mono">185 catalog</text>
+              <rect x="148" y="250" width="104" height="48" fill="#f3eee3" stroke="#171512"/>
+              <text x="156" y="270" font-size="10" font-family="JetBrains Mono">Solar 0.53</text>
+              <text x="156" y="286" font-size="10" font-family="JetBrains Mono">162 catalog</text>
+              <rect x="268" y="250" width="104" height="48" fill="#f3eee3" stroke="#171512"/>
+              <text x="276" y="270" font-size="10" font-family="JetBrains Mono">Clinic 0.54</text>
+              <text x="276" y="286" font-size="10" font-family="JetBrains Mono">175 catalog</text>
+              <rect x="388" y="250" width="104" height="48" fill="#f3eee3" stroke="#171512"/>
+              <text x="396" y="270" font-size="10" font-family="JetBrains Mono">Roads 0.43</text>
+              <text x="396" y="286" font-size="10" font-family="JetBrains Mono">140 catalog</text>
+              <rect x="508" y="250" width="104" height="48" fill="#f3eee3" stroke="#171512"/>
+              <text x="516" y="270" font-size="10" font-family="JetBrains Mono">Library 0.33</text>
+              <text x="516" y="286" font-size="10" font-family="JetBrains Mono">110 catalog</text>
+              <text x="28" y="340" font-size="12" font-family="JetBrains Mono">Category figures are weighted contributions, not raw scores.</text>
+              <text x="28" y="362" font-size="12" font-family="JetBrains Mono">0.52 = Σ (projectScore × categoryWeight). Cutoff is a sibling.</text>
+              <text x="28" y="384" font-size="12" font-family="JetBrains Mono">Accessible tree: Root → Weighted sum + Budget cutoff → categories → projects.</text>
+            </svg>
+          </div>
+        </div>
+        <aside class="note">
+          <p class="kicker">Inspector</p>
+          <h2 class="serif" style="font-size:32px">Root 0.52</h2>
+          <p>The root is the weighted sum of category scores. Flood’s contribution is 0.61 × 0.30 = 0.183. The budget cutoff 0.96 is allocated spend $4.80M divided by the $5.0M cap.</p>
+          <p class="mono">Catalog votes remain until Simulate District blends resident choices.</p>
+        </aside>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

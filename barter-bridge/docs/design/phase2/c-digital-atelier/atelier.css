@@ -1,0 +1,74 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap");
+
+:root {
+  --table: #d4c4aa;
+  --sheet: #f7f0e3;
+  --ink: #221c16;
+  --sage: #66765c;
+  --clay: #b56845;
+  --lime: #c6e85a;
+  --shadow: 0 18px 40px rgba(34, 28, 22, 0.16);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--table); color: var(--ink); font-family: "Source Sans 3", sans-serif; }
+a { color: inherit; text-decoration: none; }
+.mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+.display { font-family: Fraunces, serif; }
+
+.studio { min-height: 100vh; padding: 22px; }
+.board { background: var(--sheet); box-shadow: var(--shadow); min-height: calc(100vh - 44px); padding: 28px 32px 32px; position: relative; }
+.tape { position: absolute; top: -10px; left: 48px; width: 92px; height: 22px; background: rgba(198, 232, 90, 0.75); transform: rotate(-4deg); }
+.hero { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 28px; margin-top: 20px; }
+.hero h1 { font-size: 64px; line-height: 0.92; margin: 8px 0 16px; }
+.model { min-height: 500px; background: #eadfcb; border: 1px solid #cbbda6; padding: 24px; }
+.swatches { display: flex; gap: 10px; margin-top: 18px; }
+.swatch { width: 42px; height: 42px; border: 1px solid var(--ink); }
+.figures { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.figures div { background: white; padding: 12px 14px; border: 1px solid #d8ccb8; min-width: 118px; }
+.shellbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.pills { display: flex; gap: 8px; }
+.pills a, .pills span { padding: 7px 12px; background: #efe4d0; font-size: 13px; }
+.pills .on { background: var(--ink); color: var(--sheet); }
+
+.atelier-grid { display: grid; grid-template-columns: 1.35fr 0.75fr; gap: 16px; }
+.piece { background: white; border: 1px solid #d8ccb8; padding: 18px; box-shadow: 5px 7px 0 rgba(34,28,22,0.07); }
+.piece.tall { min-height: 460px; }
+.stack { display: grid; gap: 16px; }
+.piece h2 { margin: 8px 0; }
+.lower { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+
+.strips { display: grid; gap: 12px; margin-top: 24px; }
+.strip { display: grid; grid-template-columns: 220px 1fr 72px; gap: 12px; align-items: center; }
+.track { height: 26px; background: #efe4d0; }
+.fill { height: 100%; background: var(--sage); }
+.fill.out { background: var(--clay); }
+.capline { margin-top: 18px; height: 14px; background: #efe4d0; position: relative; }
+.capline i { display: block; height: 100%; width: 96%; background: var(--ink); }
+
+.bench { display: grid; grid-template-columns: 1fr 300px; gap: 16px; }
+.canvas { min-height: 560px; background: #fffdf8; border: 1px dashed #b7aa96; padding: 20px; }
+.worknote { background: #efe4d0; padding: 18px; }
+.level { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.chip { display: inline-block; padding: 8px 10px; background: white; border: 1px solid var(--ink); font-size: 13px; }
+.chip.root { background: var(--ink); color: var(--sheet); }
+.canvas svg { width: 100%; height: auto; }
+.studio-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+.studio-pair button, .studio-actions button {
+  margin-top: 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--sheet);
+  padding: 8px 12px; font: 600 13px "Source Sans 3", sans-serif; cursor: pointer;
+}
+.studio-actions { display: flex; gap: 10px; margin-top: 14px; }
+.studio-actions button.ghost { background: white; color: var(--ink); }
+@media (max-width: 900px) {
+  .hero, .atelier-grid, .bench, .rooms, .studio-pair, .lower, .strip { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 42px; }
+}
+@media (max-width: 480px) {
+  .hero h1 { font-size: 34px; }
+  .studio { padding: 12px; }
+  .board { padding: 18px; }
+}
+
+.rooms { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; margin-top: 24px; }
+.ticket { background: white; border: 1px solid #d8ccb8; padding: 16px; }

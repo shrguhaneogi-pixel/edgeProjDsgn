@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>B · Computational Intelligence · Engine</title>
+  <link rel="stylesheet" href="./atelier.css" />
+</head>
+<body>
+  <div class="frame">
+    <div class="hud mono"><span>COMPUTATION GRAPH · 13 NODES</span><span>ROOT 0.52 · CUTOFF 0.96</span></div>
+    <section class="engine">
+      <div class="graph">
+        <svg viewBox="0 0 760 430" role="img" aria-label="Computation graph of the existing thirteen-node AST">
+          <g fill="none" stroke="#102018">
+            <path d="M380 42 V70 H250 V98"/>
+            <path d="M380 70 H560 V98"/>
+            <path d="M250 126 V154 H80 V182"/>
+            <path d="M250 154 H200 V182"/>
+            <path d="M250 154 H320 V182"/>
+            <path d="M250 154 H440 V182"/>
+            <path d="M250 154 H560 V182"/>
+            <path d="M80 214 V250"/>
+            <path d="M200 214 V250"/>
+            <path d="M320 214 V250"/>
+            <path d="M440 214 V250"/>
+            <path d="M560 214 V250"/>
+          </g>
+          <rect x="330" y="14" width="100" height="28" fill="#102018"/>
+          <text x="348" y="33" fill="#e7ece8" font-size="12" font-family="IBM Plex Mono">ROOT 0.52</text>
+          <rect x="188" y="98" width="124" height="28" fill="#dce8df" stroke="#102018"/>
+          <text x="198" y="117" font-size="11" font-family="IBM Plex Mono">WEIGHTED_SUM</text>
+          <rect x="500" y="98" width="120" height="28" fill="#f6faf7" stroke="#102018"/>
+          <text x="512" y="117" font-size="11" font-family="IBM Plex Mono">CUTOFF 0.96</text>
+          <rect x="36" y="182" width="88" height="32" fill="#f6faf7" stroke="#102018"/>
+          <text x="42" y="202" font-size="10" font-family="IBM Plex Mono">SAF 0.183</text>
+          <rect x="156" y="182" width="88" height="32" fill="#f6faf7" stroke="#102018"/>
+          <text x="164" y="202" font-size="10" font-family="IBM Plex Mono">SUS 0.133</text>
+          <rect x="276" y="182" width="88" height="32" fill="#f6faf7" stroke="#102018"/>
+          <text x="284" y="202" font-size="10" font-family="IBM Plex Mono">HEA 0.108</text>
+          <rect x="396" y="182" width="88" height="32" fill="#f6faf7" stroke="#102018"/>
+          <text x="404" y="202" font-size="10" font-family="IBM Plex Mono">INF 0.065</text>
+          <rect x="516" y="182" width="88" height="32" fill="#f6faf7" stroke="#102018"/>
+          <text x="524" y="202" font-size="10" font-family="IBM Plex Mono">EDU 0.033</text>
+          <rect x="28" y="250" width="104" height="48" fill="#f6faf7" stroke="#102018"/>
+          <text x="36" y="270" font-size="10" font-family="IBM Plex Mono">FL 0.61 · 185</text>
+          <text x="36" y="286" font-size="10" font-family="IBM Plex Mono">catalog votes</text>
+          <rect x="148" y="250" width="104" height="48" fill="#f6faf7" stroke="#102018"/>
+          <text x="156" y="270" font-size="10" font-family="IBM Plex Mono">SO 0.53 · 162</text>
+          <text x="156" y="286" font-size="10" font-family="IBM Plex Mono">catalog votes</text>
+          <rect x="268" y="250" width="104" height="48" fill="#f6faf7" stroke="#102018"/>
+          <text x="276" y="270" font-size="10" font-family="IBM Plex Mono">CL 0.54 · 175</text>
+          <text x="276" y="286" font-size="10" font-family="IBM Plex Mono">catalog votes</text>
+          <rect x="388" y="250" width="104" height="48" fill="#f6faf7" stroke="#102018"/>
+          <text x="396" y="270" font-size="10" font-family="IBM Plex Mono">RD 0.43 · 140</text>
+          <text x="396" y="286" font-size="10" font-family="IBM Plex Mono">catalog votes</text>
+          <rect x="508" y="250" width="104" height="48" fill="#f6faf7" stroke="#102018"/>
+          <text x="516" y="270" font-size="10" font-family="IBM Plex Mono">LI 0.33 · 110</text>
+          <text x="516" y="286" font-size="10" font-family="IBM Plex Mono">catalog votes</text>
+          <text x="28" y="340" font-size="12" font-family="IBM Plex Mono">Category nodes show weighted contribution = score × weight.</text>
+          <text x="28" y="362" font-size="12" font-family="IBM Plex Mono">0.133 is 0.53 × 0.25 rounded from 0.1325. Cutoff does not enter 0.52.</text>
+        </svg>
+      </div>
+      <aside class="panel">
+        <p class="mono">INSPECTOR</p>
+        <h2 class="serif">Root 0.52</h2>
+        <p>Sum of projectScore × categoryWeight. Flood contributes 0.61 × 0.30 = 0.183.</p>
+        <p>Cutoff 0.96 is a sibling and does not enter 0.52.</p>
+        <p class="mono">Leaf votes remain catalog values until simulation blends resident choices.</p>
+      </aside>
+    </section>
+  </div>
+</body>
+</html>
