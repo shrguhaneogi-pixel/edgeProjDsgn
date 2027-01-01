@@ -1,0 +1,17 @@
+---
+description: Barter Bridge Civic Intelligence Atelier constraints for engine math, provenance, route, and local-only Git
+globs: barter-bridge/**,.cursor/**
+alwaysApply: false
+---
+
+# Barter Bridge overhaul
+
+Work on Barter Bridge must preserve verified engine math, provenance labels, and the `/barter-bridge/` route.
+
+- Keep regularized Bradley–Terry, greedy `$5.0M` cutoff, project costs, seeded votes, and session-only personal choices.
+- Never invent civic metrics or explanations that the engines did not produce.
+- Keep changes in `barter-bridge/` and authorized `.cursor/` config. Do not edit sibling apps.
+- Local commits after verified milestones are allowed. Do not push, open PRs, merge, force, or deploy.
+- Do not overwrite `barter-bridge/BARTER_BRIDGE_AUDIT.md`.
+- Do not start production landing implementation before the Phase 2 visual-direction approval gate.
+- Visual target is 90/100 on real screenshots. Correctness and accessibility outrank decoration.
