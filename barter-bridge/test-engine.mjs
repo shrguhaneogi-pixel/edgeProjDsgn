@@ -67,6 +67,14 @@ test('ties and incomplete ballots set explicit flags', () => {
   const incomplete = ranking.solveBradleyTerry(ids, [{ winnerId: ids[0], loserId: ids[1] }]);
   assert.equal(incomplete.incomplete, true);
   assert.equal(incomplete.rows.find((row) => row.projectId === ids[4]).uncertain, true);
+  const completeQuick = ranking.solveBradleyTerry(
+    ids,
+    data.quickComparisons.map((pair) => ({ winnerId: pair.projectA.id, loserId: pair.projectB.id })),
+    [],
+    data.BRADLEY_TERRY_LAMBDA,
+    data.quickComparisons.length
+  );
+  assert.equal(completeQuick.incomplete, false);
 
   const tied = ranking.solveBradleyTerry(
     ids,

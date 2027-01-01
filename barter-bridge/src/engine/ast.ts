@@ -49,7 +49,7 @@ export function evaluateAst(options: {
     const ranking = project ? rankingById[project.id] : undefined;
     nodes[CATEGORY_NODE_IDS[category]] = {
       id: CATEGORY_NODE_IDS[category],
-      label: `${category.charAt(0)}${category.slice(1).toLowerCase()} Category Node`,
+      label: category.charAt(0) + category.slice(1).toLowerCase(),
       type: 'CATEGORY',
       weight: options.categoryWeights[category] ?? initialCategoryWeights[category],
       score: ranking?.simulatedScore ?? 0,

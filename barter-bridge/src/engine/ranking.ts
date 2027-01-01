@@ -98,7 +98,8 @@ export function solveBradleyTerry(
   projectIds: string[],
   outcomes: PairwiseOutcome[],
   ties: TieOutcome[] = [],
-  lambda: number = BRADLEY_TERRY_LAMBDA
+  lambda: number = BRADLEY_TERRY_LAMBDA,
+  expectedComparisons: number = (projectIds.length * (projectIds.length - 1)) / 2
 ): BradleyTerryResult {
   const ids = [...projectIds];
   const scores: Record<string, number> = {};
@@ -177,7 +178,6 @@ export function solveBradleyTerry(
     };
   });
 
-  const expectedComparisons = (ids.length * (ids.length - 1)) / 2;
   return {
     scores,
     rows,

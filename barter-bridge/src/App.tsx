@@ -85,7 +85,7 @@ export default function App() {
             }}
           />
 
-          <main className="bb-studio" style={{ flex: 1, padding: '24px', maxWidth: '1400px', margin: '0 auto', width: '100%' }}>
+          <main className="bb-studio" style={{ flex: 1 }}>
             {studioMode === 'decide' && currentComparison && (
               <>
                 <ProjectBriefing projects={state.projects} />
@@ -172,31 +172,29 @@ export default function App() {
                 </SurfacePanel>
                 <div className="bb-sim-grid">
                   <RankingChart rankings={state.rankings} budget={state.budget} />
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                    <ASTCanvasSVG
-                      nodes={state.astNodes}
-                      selectedNodeId={state.selectedNodeId}
-                      onSelectNode={(id) => dispatch({ type: 'SELECT_AST_NODE', payload: id })}
-                    />
-                    <div className="bb-ast-fallback-mobile">
-                      <ARIATreeFallback
-                        nodes={state.astNodes}
-                        selectedNodeId={state.selectedNodeId}
-                        onSelectNode={(id) => dispatch({ type: 'SELECT_AST_NODE', payload: id })}
-                      />
-                    </div>
-                    <ASTNodeInspector
-                      selectedNode={selectedNode}
-                      categoryWeights={state.categoryWeights}
-                      includePersonalInSimulation={state.includePersonalInSimulation}
-                      canBlendPersonal={canViewSummary}
-                      onWeightChange={(cat, w) =>
-                        dispatch({ type: 'UPDATE_CATEGORY_WEIGHT', payload: { category: cat, weight: w } })
-                      }
-                      onResetWeights={() => dispatch({ type: 'RESET_SIMULATION_WEIGHTS' })}
-                      onTogglePersonal={(value) => dispatch({ type: 'SET_INCLUDE_PERSONAL', payload: value })}
-                    />
-                  </div>
+                  <ASTNodeInspector
+                    selectedNode={selectedNode}
+                    categoryWeights={state.categoryWeights}
+                    includePersonalInSimulation={state.includePersonalInSimulation}
+                    canBlendPersonal={canViewSummary}
+                    onWeightChange={(cat, w) =>
+                      dispatch({ type: 'UPDATE_CATEGORY_WEIGHT', payload: { category: cat, weight: w } })
+                    }
+                    onResetWeights={() => dispatch({ type: 'RESET_SIMULATION_WEIGHTS' })}
+                    onTogglePersonal={(value) => dispatch({ type: 'SET_INCLUDE_PERSONAL', payload: value })}
+                  />
+                </div>
+                <ASTCanvasSVG
+                  nodes={state.astNodes}
+                  selectedNodeId={state.selectedNodeId}
+                  onSelectNode={(id) => dispatch({ type: 'SELECT_AST_NODE', payload: id })}
+                />
+                <div className="bb-ast-fallback-mobile">
+                  <ARIATreeFallback
+                    nodes={state.astNodes}
+                    selectedNodeId={state.selectedNodeId}
+                    onSelectNode={(id) => dispatch({ type: 'SELECT_AST_NODE', payload: id })}
+                  />
                 </div>
               </>
             )}

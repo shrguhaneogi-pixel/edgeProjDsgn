@@ -228,13 +228,15 @@
 .bb-tooltip-bubble {
   position: absolute;
   bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
+  right: 0;
+  left: auto;
+  transform: none;
   background: var(--bb-ink);
   color: var(--bb-canvas);
   padding: 6px 8px;
   border-radius: var(--bb-radius-sm);
   font-size: 0.75rem;
-  white-space: nowrap;
+  white-space: normal;
+  max-width: min(16rem, calc(100vw - 24px));
   z-index: 20;
 }

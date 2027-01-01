@@ -24,12 +24,13 @@ export function systemTheme(): BbTheme {
 }
 
 export function readResolvedTheme(): BbTheme {
-  const attr = document.documentElement.dataset.theme;
+  const attr = document.documentElement?.dataset.theme;
   if (isTheme(attr)) return attr;
   return readStoredTheme() ?? systemTheme();
 }
 
 export function applyTheme(theme: BbTheme): void {
+  if (!document.documentElement) return;
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
 }

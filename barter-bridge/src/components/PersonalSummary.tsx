@@ -1,7 +1,7 @@
 import { DistrictProject, PairwiseComparison } from '../types';
 import { outcomesFromChoices, solveBradleyTerry } from '../engine/ranking';
 import { solveBudgetCutoff } from '../engine/budget';
-import { DISTRICT_BUDGET_CAP_USD } from '../data/projects';
+import { BRADLEY_TERRY_LAMBDA, DISTRICT_BUDGET_CAP_USD } from '../data/projects';
 import { Button, DataBadge, SurfacePanel } from './ui';
 
 interface PersonalSummaryProps {
@@ -23,7 +23,9 @@ export const PersonalSummary: React.FC<PersonalSummaryProps> = ({
   const ranking = solveBradleyTerry(
     projects.map((project) => project.id),
     outcomes,
-    ties
+    ties,
+    BRADLEY_TERRY_LAMBDA,
+    comparisons.length
   );
   const rankedProjects = ranking.rows
     .map((row) => ({ row, project: projects.find((project) => project.id === row.projectId) }))

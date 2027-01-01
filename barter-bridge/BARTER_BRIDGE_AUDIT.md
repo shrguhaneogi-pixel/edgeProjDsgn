@@ -426,3 +426,116 @@ dist/assets/index-DTdpsytr.css   13.27 kB │ gzip:  3.67 kB
 dist/assets/index-BdmFbRnM.js   280.85 kB │ gzip: 85.82 kB
 ✓ built in 6.26s
 ```
+
+---
+
+## Phase 5 Verified Release Report
+
+Verified on branch `redesign/barter-bridge` after the final Phase 5 edits. Commands ran from `barter-bridge/` unless noted. No Three.js, React Three Fiber, or GSAP packages are present in `package.json`. `git status --short` from the repo root showed changes only under `barter-bridge/`.
+
+Phase 5 fixes applied before this run:
+- Complete 5-pair ballots no longer flagged incomplete.
+- Ranking chart groups funded projects above the `$5.0M` cutoff line when greedy skip funds a later cheaper project.
+- AST canvas uses short leaf labels that fit inside nodes.
+- Theme init guards a missing `document.documentElement`.
+- 320px layout: studio padding, wrapping theme tooltip, and a mobile AST tree that stays inside the viewport.
+
+### Scope
+
+```
+git status --short
+ M barter-bridge/BARTER_BRIDGE_AUDIT.md
+ M barter-bridge/src/App.tsx
+ M barter-bridge/src/components/ARIATreeFallback.tsx
+ M barter-bridge/src/components/ASTCanvasSVG.tsx
+ M barter-bridge/src/components/PersonalSummary.tsx
+ M barter-bridge/src/components/RankingChart.tsx
+ M barter-bridge/src/design/theme.ts
+ M barter-bridge/src/engine/ast.ts
+ M barter-bridge/src/engine/ranking.ts
+ M barter-bridge/src/main.tsx
+ M barter-bridge/src/styles/studio.css
+ M barter-bridge/src/styles/tokens.css
+ M barter-bridge/test-engine.mjs
+?? barter-bridge/qa_viewports.py
+```
+
+```
+git diff --stat
+ barter-bridge/BARTER_BRIDGE_AUDIT.md              | 113 ++++++++++++++++++++++
+ barter-bridge/src/App.tsx                         |  50 +++++-----
+ barter-bridge/src/components/ARIATreeFallback.tsx |  46 +++------
+ barter-bridge/src/components/ASTCanvasSVG.tsx     |  32 +++---
+ barter-bridge/src/components/PersonalSummary.tsx  |   6 +-
+ barter-bridge/src/components/RankingChart.tsx     |  46 +++++----
+ barter-bridge/src/design/theme.ts                 |   3 +-
+ barter-bridge/src/engine/ast.ts                   |   2 +-
+ barter-bridge/src/engine/ranking.ts               |   4 +-
+ barter-bridge/src/main.tsx                        |   2 +-
+ barter-bridge/src/styles/studio.css               | 106 +++++++++++++++++++-
+ barter-bridge/src/styles/tokens.css               |   8 +-
+ barter-bridge/test-engine.mjs                     |   8 ++
+ 13 files changed, 315 insertions(+), 111 deletions(-)
+```
+
+`package.json` dependencies: `@tailwindcss/vite`, `lucide-react`, `motion`, `react`, `react-dom`, `tailwindcss`.
+
+### Static and functional checks
+
+```
+npx tsc --noEmit
+(exit 0)
+```
+
+```
+npm test
+# test:demo 3 pass, test:a11y 2 pass, test:engine 10 pass
+```
+
+Engine coverage includes $5.0M cutoff / $2.4M shortfall, undefeated and winless Bradley-Terry (finite scores), ties and incomplete ballots, category-weight rank deltas, AST childrenId integrity, AST evaluation, personal-blend default off, and reset.
+
+```
+npm run build
+dist/index.html                   3.77 kB │ gzip:   1.18 kB
+dist/assets/index-DYxF-KUX.css   16.47 kB │ gzip:   4.37 kB
+dist/assets/index-DvJ3-p6R.js   371.90 kB │ gzip: 122.57 kB
+✓ built in 11.92s
+```
+
+Main JS gzip size: **122.57 kB**.
+
+### 5-viewport browser check
+
+Server: `vite preview` at `http://localhost:5173/barter-bridge/`. Script: `python qa_viewports.py` and `python qa_viewports.py --reduced`. Each case completed a 5-pair keyboard ballot, checked personal scores for NaN/Infinity, switched to Simulate & Inspect, toggled blend, moved a weight slider, focused AST nodes, opened Methodology and closed it with Escape, checked horizontal overflow, console/page errors, and visible-button clipping.
+
+| Viewport | Theme | Overflow | Console errors | Keyboard 5-pair | Simulate / blend / slider / AST / Escape | Clearance | Result |
+|---|---|---|---|---|---|---|---|
+| 1440x900 | light | pass | none | pass | pass | pass | pass |
+| 1440x900 | dark | pass | none | pass | pass | pass | pass |
+| 1280x720 | light | pass | none | pass | pass | pass | pass |
+| 1280x720 | dark | pass | none | pass | pass | pass | pass |
+| 768x1024 | light | pass | none | pass | pass | pass | pass |
+| 768x1024 | dark | pass | none | pass | pass | pass | pass |
+| 390x844 | light | pass | none | pass | pass | pass | pass |
+| 390x844 | dark | pass | none | pass | pass | pass | pass |
+| 320x740 | light | pass | none | pass | pass | pass | pass |
+| 320x740 | dark | pass | none | pass | pass | pass | pass |
+
+Reduced motion (`reducedMotion: 'reduce'`), same viewports and themes:
+
+| Viewport | Theme | Result |
+|---|---|---|
+| 1440x900 | light / dark | pass / pass |
+| 1280x720 | light / dark | pass / pass |
+| 768x1024 | light / dark | pass / pass |
+| 390x844 | light / dark | pass / pass |
+| 320x740 | light / dark | pass / pass |
+
+All 20 cases passed. Console arrays were empty.
+
+### Remaining known limitations
+
+- Personal choices live in reducer memory for the current browser session. Reload or Reset clears them.
+- District votes and project metadata are a seeded demo dataset, not a live municipal feed.
+- The $5.0M cutoff is greedy in rank order: a later cheaper project can be funded after an earlier project is skipped for insufficient remaining cap.
+- Completing the active comparison schedule is treated as a complete ballot for that schedule; the unused 10-pair round-robin is optional.

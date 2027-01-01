@@ -24,6 +24,14 @@ const NODE_ORDER = [
   'proj-edu-5',
 ];
 
+const CANVAS_LABELS: Record<string, string> = {
+  'proj-safety-1': 'Flood Barrier',
+  'proj-sust-2': 'Solar Microgrid',
+  'proj-infra-3': 'Road Resurfacing',
+  'proj-health-4': 'Medical Clinic',
+  'proj-edu-5': 'Library Tech Hub',
+};
+
 const NODE_FILL: Record<string, string> = {
   ROOT: 'var(--bb-ink)',
   OPERATOR: 'var(--bb-secondary)',
@@ -45,16 +53,16 @@ export const ASTCanvasSVG: React.FC<ASTCanvasSVGProps> = ({
     'node-root': { x: 400, y: 42, width: 260, height: 44 },
     'node-op-weighted-sum': { x: 280, y: 130, width: 220, height: 40 },
     'node-budget-cutoff': { x: 560, y: 130, width: 180, height: 40 },
-    'node-cat-safety': { x: 120, y: 250, width: 140, height: 46 },
-    'node-cat-sust': { x: 260, y: 250, width: 140, height: 46 },
-    'node-cat-health': { x: 400, y: 250, width: 140, height: 46 },
-    'node-cat-infra': { x: 540, y: 250, width: 140, height: 46 },
-    'node-cat-edu': { x: 680, y: 250, width: 140, height: 46 },
-    'proj-safety-1': { x: 120, y: 370, width: 130, height: 42 },
-    'proj-sust-2': { x: 260, y: 370, width: 130, height: 42 },
-    'proj-health-4': { x: 400, y: 370, width: 130, height: 42 },
-    'proj-infra-3': { x: 540, y: 370, width: 130, height: 42 },
-    'proj-edu-5': { x: 680, y: 370, width: 130, height: 42 },
+    'node-cat-safety': { x: 90, y: 250, width: 120, height: 46 },
+    'node-cat-sust': { x: 230, y: 250, width: 140, height: 46 },
+    'node-cat-health': { x: 380, y: 250, width: 120, height: 46 },
+    'node-cat-infra': { x: 530, y: 250, width: 140, height: 46 },
+    'node-cat-edu': { x: 690, y: 250, width: 120, height: 46 },
+    'proj-safety-1': { x: 90, y: 370, width: 120, height: 42 },
+    'proj-sust-2': { x: 230, y: 370, width: 130, height: 42 },
+    'proj-health-4': { x: 380, y: 370, width: 120, height: 42 },
+    'proj-infra-3': { x: 530, y: 370, width: 130, height: 42 },
+    'proj-edu-5': { x: 690, y: 370, width: 120, height: 42 },
   };
 
   const edges = [
@@ -120,7 +128,7 @@ export const ASTCanvasSVG: React.FC<ASTCanvasSVGProps> = ({
             const pos = nodeLayouts[nodeId];
             const nodeData = nodes[nodeId];
             const isSelected = selectedNodeId === nodeId;
-            const label = nodeData?.label ?? nodeId;
+            const label = CANVAS_LABELS[nodeId] ?? nodeData?.label ?? nodeId;
             const fill = NODE_FILL[nodeData?.type ?? ''] ?? 'var(--bb-paper)';
             const textFill = nodeData?.type === 'ROOT' || nodeData?.type === 'OPERATOR' ? 'var(--bb-canvas)' : 'var(--bb-ink)';
             return (
@@ -168,7 +176,7 @@ export const ASTCanvasSVG: React.FC<ASTCanvasSVGProps> = ({
                   fontSize="11"
                   fontFamily="var(--bb-font-mono)"
                 >
-                  {label.length > 20 ? `${label.slice(0, 18)}...` : label}
+                  {label}
                 </text>
               </g>
             );
