@@ -10,7 +10,8 @@
     "test:demo": "node test-demo.mjs",
     "test:a11y": "node --test test-a11y.mjs",
     "test:engine": "node --test test-engine.mjs",
-    "test": "npm run test:demo && npm run test:a11y && npm run test:engine",
+    "test:correctness": "node --test test-correctness.mjs",
+    "test": "npm run test:demo && npm run test:a11y && npm run test:engine && npm run test:correctness",
     "preview": "vite preview"
   },
   "dependencies": {

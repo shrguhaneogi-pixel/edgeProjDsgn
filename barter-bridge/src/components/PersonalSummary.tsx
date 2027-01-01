@@ -1,6 +1,7 @@
 import { DistrictProject, PairwiseComparison } from '../types';
 import { outcomesFromChoices, solveBradleyTerry } from '../engine/ranking';
 import { solveBudgetCutoff } from '../engine/budget';
+import { formatPersonalCategoryBreakdown, personalCategoryBreakdown } from '../engine/personalCategoryBreakdown';
 import { BRADLEY_TERRY_LAMBDA, DISTRICT_BUDGET_CAP_USD } from '../data/projects';
 import { Button, DataBadge, SurfacePanel } from './ui';
 
@@ -32,10 +33,7 @@ export const PersonalSummary: React.FC<PersonalSummaryProps> = ({
     .filter((item): item is { row: (typeof ranking.rows)[number]; project: DistrictProject } => Boolean(item.project));
   const budget = solveBudgetCutoff(rankedProjects.map((item) => ({ projectId: item.project.id, costUsd: item.project.costUsd })));
   const statusById = Object.fromEntries(budget.rows.map((row) => [row.projectId, row]));
-  const categoryCounts = rankedProjects.reduce<Record<string, number>>((acc, item) => {
-    acc[item.project.category] = (acc[item.project.category] ?? 0) + 1;
-    return acc;
-  }, {});
+  const categoryBreakdown = personalCategoryBreakdown(userChoices, comparisons, projects);
 
   return (
     <SurfacePanel variant="elevated" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -47,7 +45,7 @@ export const PersonalSummary: React.FC<PersonalSummaryProps> = ({
         Projects are ranked with a regularized Bradley-Terry model from your pairwise choices.
         Your choices stay in this browser session. Reloading or resetting clears them.
         They do not change the seeded district demo rankings unless you opt in on the district view.
-        Personal ranking provenance: personal. District cutoff uses the $
+        Personal ranking provenance: personal. Personal ranking cutoff uses the $
         {(DISTRICT_BUDGET_CAP_USD / 1_000_000).toFixed(1)}M cap.
       </p>
       {ranking.incomplete ? <p className="bb-tabular">Ballot incomplete: unanswered pairs keep some scores uncertain.</p> : null}
@@ -69,7 +67,7 @@ export const PersonalSummary: React.FC<PersonalSummaryProps> = ({
         ))}
       </div>
       <div className="bb-tabular" style={{ fontSize: '0.8rem' }}>
-        Category count: {Object.entries(categoryCounts).map(([category, count]) => `${category} ${count}`).join(' · ')}
+        Resident selections (personal): {formatPersonalCategoryBreakdown(categoryBreakdown)}
       </div>
       <div>
         <h3 style={{ marginBottom: 8 }}>Choice history</h3>

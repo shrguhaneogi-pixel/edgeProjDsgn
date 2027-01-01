@@ -56,7 +56,7 @@ npm run dev
 # Typecheck
 npm run typecheck
 
-# Run full test suite (demo, accessibility, engine)
+# Run full test suite (demo, accessibility, engine, correctness)
 npm test
 
 # Production build
