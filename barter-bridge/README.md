@@ -1,84 +1,75 @@
 # The Barter Bridge
-> **Civic Preference AST Engine & Trade-Off Simulator**  
-> Turn conflicting community priorities into an auditable, inspectable decision process.
+> **Civic Budget Prioritization Studio & AST Decision Engine**  
+> Turn competing municipal infrastructure proposals into an inspectable trade-off and budget cutoff model.
 
-![Status](https://img.shields.io/badge/status-completed_prototype-success) ![Stack](https://img.shields.io/badge/stack-React_19_|_TypeScript_|_SVG_AST-B2FF05)
-
----
-
-## 1. Product Overview & Core Narrative
-The Barter Bridge is a civic participation experience that helps residents express trade-offs when a municipality or district cannot fund every desirable infrastructure project. Rather than asking for a vague upvote or star rating, it guides people through structured forced pairwise choices—such as *Stormwater Drainage* versus *Road Resurfacing*—and converts responses into a visible priority model.
-
-Complete all five pairs to unlock the personal summary. Your choices stay in this browser session and clear on reset or reload. They are not sent anywhere or added to the district demo.
-
-The tree shows the baseline. The district chart uses the same score for both baseline and simulation: `0.5 × (seeded votes / 200) + 0.5 × category weight`, rounded to two decimal places. Restoring a weight restores its original score.
+![Stack](https://img.shields.io/badge/stack-React_19_|_TypeScript_|_Tailwind_v4_|_Motion-4D6B00)
 
 ---
 
-## 2. Implemented Features & Signature Components
-- **PairwiseChoiceCard (`src/components/PairwiseChoiceCard.tsx`):** Interactive Neo-Brutalist forced-choice survey component comparing two projects at a time with category tags, $USD costs, impact summaries, and high-visibility selection triggers (`2px solid #000000`, background `#B2FF05`).
-- **ASTCanvasSVG (`src/components/ASTCanvasSVG.tsx`):** Interactive SVG visualizer for the Abstract Syntax Tree rendering Root, Operator, Category, and Leaf nodes with connecting vector edges and selectable node highlights.
-- **ASTNodeInspector (`src/components/ASTNodeInspector.tsx`):** Side drawer inspecting selected AST node attributes and tuning category policy weights.
-- **RankingChart (`src/components/RankingChart.tsx`):** Bar chart comparing baseline public preference rankings with policy simulation overrides and rank diff badges (`+1`, `-1`).
-- **PersonalSummary (`src/components/PersonalSummary.tsx`):** Individual participant priority matrix card summarizing survey choices.
-- **ARIATreeFallback (`src/components/ARIATreeFallback.tsx`):** Nested HTML tree (`role="tree"`) with keyboard selection. Screen-reader use is NOT VERIFIED.
-- **TestRunnerModal (`src/components/TestRunnerModal.tsx`):** In-app checks for district rankings and policy simulation rank changes.
+## 1. Product Overview & Scarcity Model
+The Barter Bridge is a civic budget prioritization studio for districts where desirable infrastructure proposals exceed available capital. Instead of unconstrained ratings, residents make structured pairwise trade-offs and inspect how individual preferences, seeded district votes, policy category weights, and a hard budget cap interact.
+
+- **Fixed Scarcity:** Five municipal proposals request **$7.4M** combined against a **$5.0M** district cap, creating an intentional **$2.4M funding shortfall**.
+- **Single Source of Truth (`src/data/projects.ts`):** Project definitions, costs, seeded district baseline votes, default category weights, and comparison schedules are centralized with explicit provenance tags (`personal`, `seeded-district`, `simulated`).
+- **Session Privacy & Data Separation:** Personal pairwise choices remain in browser reducer memory and clear on reset or reload. They never mutate seeded district votes; they enter the district simulation only when the user opts in via **Blend my ballot into simulation**.
 
 ---
 
-## 3. Technology Stack & Architecture
-- **Framework:** React 19 + TypeScript + Vite (`barter-bridge/`)
-- **Rendering Layer:** Custom SVG AST Canvas + Neo-Brutalist HTML Choice Cards
-- **Visual System:** Warm Off-White (`#F9F8F6`), Deep Charcoal (`#18181B`), Vibrant Lime Accent (`#B2FF05`), 2px Solid Black Borders (`#000000`)
-- **Data Boundary:** 100% Deterministic Local Data Modules (`src/data/demoDistrictData.ts`) — Zero required external paid APIs.
+## 2. Core Engines & Architecture
+- **Regularized Bradley–Terry Ranking (`src/engine/ranking.ts`):** Computes personal priority scores from pairwise choices using `P(i beats j) = sigmoid(s_i - s_j)` with L2 regularization (`lambda = 0.25`) and zero mean-centering. Supports the default **5-pair quick pass** (connected cycle across all 5 projects) and an optional **10-pair full pass** (full round-robin), keeping scores finite for undefeated/winless projects and flagging ties or incomplete ballots.
+- **Deterministic Budget Cutoff Solver (`src/engine/budget.ts`):** Evaluates ranked projects in priority order against the `$5.0M` cap, funding affordable proposals until remaining funds cannot cover the next project, and reporting cumulative spend, remaining balance, `$2.4M` shortfall, and per-project skip/funding reasons.
+- **Policy Simulation & AST Engine (`src/engine/simulation.ts`, `src/engine/ast.ts`):** Recalculates district scores (`0.5 × (votes / 200) + 0.5 × categoryWeight`, rounded to two decimals), rank deltas (`+n` / `-n` / `0`), and a full 13-node AST (`ROOT`, `OPERATOR`, `BUDGET_CUTOFF`, 5 `CATEGORY` nodes, and 5 `PROJECT_LEAF` nodes) where every `childrenId` resolves to a node.
 
 ---
 
-## 4. Installation & Local Execution
+## 3. Studio Views & Key Components
+1. **1. Decide:**
+   - `ProjectBriefing`: Collapsible, searchable, category-filterable briefing strip with detail drawers for all five proposals.
+   - `PairwiseChoiceCard` + `DecisionBridge`: Semantic `<button>` pairwise stage with an interactive SVG decision bridge (`motion/react` `pathLength`/`pathOffset` animation), keyboard voting (`A`/`B`, `ArrowLeft`/`ArrowRight`), 5-pair/10-pair mode switch, and Back/Edit navigation.
+   - `PersonalSummary`: Regularized Bradley–Terry ranking, tie/uncertainty indicators, personal `$5.0M` cutoff status, choice history, and CTA into simulation.
+2. **2. Simulate & Inspect:**
+   - `RankingChart`: Animated horizontal ranking bars (`motion/react` `layout`) grouped above and below the `$5.0M Funding Cutoff Line`, displaying rank badges, greedy-skip explanations, and rank deltas.
+   - `ASTCanvasSVG` + `ASTNodeInspector`: Pan/zoom SVG decision tree with keyboard traversal, plain-language node inspector, accessible category weight sliders, opt-in personal ballot blend switch, and `ARIATreeFallback` (`role="tree"`) for narrow viewports and screen readers.
+3. **Methodology Drawer (`MethodologyDrawer`):**
+   - Explains the `$5.0M` scarcity cap, regularized Bradley–Terry math, seeded vs. simulated boundaries, and session limitations, and hosts the in-app **Test runner** tab.
+
+---
+
+## 4. Visual System & Hub Integration
+- **Stack:** React 19, TypeScript, Vite, Tailwind CSS v4 (`@tailwindcss/vite`), Lucide icons, and `motion/react` (`LazyMotion` + `domAnimation` + `<MotionConfig reducedMotion="user">`). No Three.js, React Three Fiber, or GSAP.
+- **Civic Intelligence Atelier Tokens (`src/styles/tokens.css`, `src/design/tokens.ts`):** Scoped `--bb-*` tokens for light (warm ivory `#F7F5F0`, ink `#111315`, lime-ink `#4D6B00`) and dark (obsidian `#0E1012`, ivory `#F4F2EC`, electric lime `#C8FF2E`) modes, with tabular monospace figures (`tabular-nums`).
+- **Hub Compatibility (`src/design/theme.ts`):** Syncs with `html[data-theme]` and `localStorage["edge-theme"]` from the `edgeProjDsgn` hub, falls back to `prefers-color-scheme`, provides a standalone Light/Dark toggle, and reserves safe-area clearance for the shared floating utility dock.
+
+---
+
+## 5. Local Development & Verification
 
 ```bash
-# Navigate to project directory
 cd barter-bridge
 
 # Install locked dependencies
 npm ci
 
-# Run development server (Port 5173)
+# Start dev server (Port 5173, base /barter-bridge/)
 npm run dev
 
-# Check survey completion and district scoring, including the existing ranking suite
-npm run test:demo
-
-# Run TypeScript type check
+# Typecheck
 npm run typecheck
 
-# Build production bundle
+# Run full test suite (demo, accessibility, engine)
+npm test
+
+# Production build
 npm run build
 ```
 
 ---
 
-## 5. Two-Minute Live Demonstration Script
-1. **Introduction (0:00 - 0:20):** Open the workspace. Explain the core problem: traditional public polls ask what people want without exposing trade-offs. The Barter Bridge makes budget constraints explicit.
-2. **Resident Forced-Choice Survey (0:20 - 0:50):** Step through the 5-step pairwise choice survey. Compare Option A (*River Basin Flood Barrier* [$2.1M]) vs Option B (*Solar Microgrid* [$1.8M]). Select choices and click **VIEW MY SUMMARY**.
-3. **Personal Priority Matrix (0:50 - 1:10):** Review the participant summary card showing derived personal project rankings based on pairwise choices. Click **INSPECT DISTRICT AST**.
-4. **Admin AST Workspace & Node Inspection (1:10 - 1:40):** Point to the SVG AST Canvas. Select Node `node-cat-safety`. The AST Node Inspector populates raw inputs, operator `WEIGHTED_SUM`, and current category weight (0.30).
-5. **Policy Weight Simulation Sandbox (1:40 - 2:00):** Adjust the *Sustainability* weight slider from 0.25 to 0.60. Watch the District Priority Ranking Chart update in real time with rank diff badges (`+1`, `-1`). Click **RUN TESTS** to execute the unit test runner.
+## 6. Seeded Municipal Proposals ($7.4M Requested vs. $5.0M Cap)
+1. **River Basin Flood Barrier & Drainage** — Safety · `$2.1M` · 185 seeded votes
+2. **Community Solar Power Microgrid** — Sustainability · `$1.8M` · 162 seeded votes
+3. **Main Street Transit & Road Resurfacing** — Infrastructure · `$1.2M` · 140 seeded votes
+4. **Regional Emergency Medical Clinic** — Health · `$1.5M` · 175 seeded votes
+5. **Public Library Digital & Tech Hub** — Education · `$0.8M` · 110 seeded votes
 
----
-
-## 6. Deterministic Demo Dataset
-- **5 Municipal Projects ($5.0M Total Budget):**
-  1. *River Basin Flood Barrier & Drainage* ($2.1M, Safety)
-  2. *Regional Emergency Medical Clinic* ($1.5M, Health)
-  3. *Community Solar Power Microgrid* ($1.8M, Sustainability)
-  4. *Main Street Transit & Road Resurfacing* ($1.2M, Infrastructure)
-  5. *Public Library Digital & Tech Hub* ($0.8M, Education)
-- **Seeded votes:** Each project has a fixed demo vote count independent of the current survey.
-
----
-
-## 7. Accessibility & Keyboard Support
-- Contrast ratios and WCAG 2.1 AA compliance: NOT VERIFIED in this README.
-- **Keyboard Navigation:** Choice selection via `KeyA`/`KeyB` or `ArrowLeft`/`ArrowRight`.
-- **ARIA Treeview:** Click **ARIA TREE** in the header for a nested tree view with `ArrowUp`/`ArrowDown` keyboard navigation. Screen-reader checks: NOT VERIFIED.
+Baseline priority order funds `#1` Flood Barrier (`$2.1M`), `#2` Medical Clinic (`$1.5M`), skips `#3` Solar Microgrid (`$1.8M` exceeds remaining `$1.4M`), and funds `#4` Road Resurfacing (`$1.2M`) for `$4.8M` spent and `$0.2M` remaining.
